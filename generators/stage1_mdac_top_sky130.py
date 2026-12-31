@@ -29,6 +29,7 @@ from generators.telescopic_ota_sky130 import (
 )
 from generators.mdac_mim_cap_array_sky130 import build_diff_stage1_mim_array
 from generators.mdac_switches_sky130 import build_stage1_switch_bank
+from generators.telescopic_ota_strip_sky130 import build_routed_telescopic_ota_strip
 
 gf.gpdk.PDK.activate()
 
@@ -144,7 +145,7 @@ def build_stage1_mdac_top() -> gf.Component:
 
     sw_bank = build_stage1_switch_bank()
     mim_arr = build_diff_stage1_mim_array()
-    ota_strip = build_compact_tierA_ota_strip()
+    ota_strip = build_routed_telescopic_ota_strip(export_spice=None)
     comp_log = build_comp_and_logic_strip()
 
     # Align all 4 sub-macros horizontally along X, centered in Y inside [0, Y_max]

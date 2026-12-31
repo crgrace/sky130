@@ -1,0 +1,13 @@
+* GigaSphere Tier-A 3.3 V Telescopic Cascode OTA (Horizontal Strip, SKY130 g5v0d10v5)
+* Auto-generated from telescopic_ota_strip_sky130.py for KLayout LVS signoff
+.subckt gigasphere_tierA_telescopic_ota_strip_sky130 VDDA3P3 VSSA INP INN OUTP OUTN VB_TAIL VB_NCAS VB_PCAS VB_PLOAD
+M9 VTAIL VB_TAIL VSSA VSSA sky130_fd_pr__nfet_g5v0d10v5 L=0.7750u W=272.0000u
+M1 NCASP INP VTAIL VSSA sky130_fd_pr__nfet_g5v0d10v5 L=1.1400u W=224.0000u
+M2 NCASN INN VTAIL VSSA sky130_fd_pr__nfet_g5v0d10v5 L=1.1400u W=224.0000u
+M3 OUTN VB_NCAS NCASP VSSA sky130_fd_pr__nfet_g5v0d10v5 L=1.1850u W=240.0000u
+M4 OUTP VB_NCAS NCASN VSSA sky130_fd_pr__nfet_g5v0d10v5 L=1.1850u W=240.0000u
+M5 OUTN VB_PCAS PCASP VDDA3P3 sky130_fd_pr__pfet_g5v0d10v5 L=1.0150u W=608.0000u
+M6 OUTP VB_PCAS PCASN VDDA3P3 sky130_fd_pr__pfet_g5v0d10v5 L=1.0150u W=608.0000u
+M7 PCASP VB_PLOAD VDDA3P3 VDDA3P3 sky130_fd_pr__pfet_g5v0d10v5 L=1.3700u W=256.0000u
+M8 PCASN VB_PLOAD VDDA3P3 VDDA3P3 sky130_fd_pr__pfet_g5v0d10v5 L=1.3700u W=256.0000u
+.ends gigasphere_tierA_telescopic_ota_strip_sky130
