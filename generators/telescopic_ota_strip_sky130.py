@@ -149,11 +149,11 @@ def build_routed_telescopic_ota_strip(
 
     top = gf.Component("gigasphere_tierA_telescopic_ota_strip_sky130")
 
-    m9_c, m9_i = build_mos_block("M9", False, devs["M9"]["w_actual_um"], devs["M9"]["l_eff_um"], R)
-    m1_c, m1_i = build_mos_block("M12h", False, devs["M1_2"]["w_actual_um"] / 2.0, devs["M1_2"]["l_eff_um"], R)
-    m3_c, m3_i = build_mos_block("M34", False, devs["M3_4"]["w_actual_um"], devs["M3_4"]["l_eff_um"], R)
-    m5_c, m5_i = build_mos_block("M56", True, devs["M5_6"]["w_actual_um"], devs["M5_6"]["l_eff_um"], R)
-    m7_c, m7_i = build_mos_block("M78", True, devs["M7_8"]["w_actual_um"], devs["M7_8"]["l_eff_um"], R)
+    m9_c, m9_i = build_mos_block("M9", False, devs["M9"]["w_actual_um"], devs["M9"]["l_eff_um"], R, n_dummy=2)
+    m1_c, m1_i = build_mos_block("M12h", False, devs["M1_2"]["w_actual_um"] / 2.0, devs["M1_2"]["l_eff_um"], R, n_dummy=2)
+    m3_c, m3_i = build_mos_block("M34", False, devs["M3_4"]["w_actual_um"], devs["M3_4"]["l_eff_um"], R, n_dummy=2)
+    m5_c, m5_i = build_mos_block("M56", True, devs["M5_6"]["w_actual_um"], devs["M5_6"]["l_eff_um"], R, n_dummy=2)
+    m7_c, m7_i = build_mos_block("M78", True, devs["M7_8"]["w_actual_um"], devs["M7_8"]["l_eff_um"], R, n_dummy=2)
 
     def place_box(comp: gf.Component, info: dict[str, float], x_left: float, y_bottom: float) -> dict[str, float]:
         ref = top.add_ref(comp)
@@ -205,9 +205,9 @@ def build_routed_telescopic_ota_strip(
     # --- Substrate PTAP guard ring (compact vertical margins to fit 3.0 um EM/IR rails in Y <= 65 um) ---
     nmos_ring = add_tap_ring(
         top,
-        snap(w_m3["xmin"] - 1.6),
+        snap(w_m3["xmin"] - 2.2),
         snap(y_nmos - 1.3),
-        snap(w_m4["xmax"] + 1.6),
+        snap(w_m4["xmax"] + 2.2),
         snap(y_nmos_top + 1.3),
         is_ntap=False,
         rules=R,
@@ -224,10 +224,11 @@ def build_routed_telescopic_ota_strip(
     y_pmos = snap(y_vb_pcas + 2.8)
 
     # --- Symmetric PMOS Strip directly above M3 (-x) and M4 (+x) ---
-    w_m5 = place_box(m5_c, m5_i, snap(w_m3["xmin"]), y_pmos)
+    # Offset by +/- 1.0 um so M3/M5 and M4/M6 drain via2s on OUTN/OUTP stay cleanly separated
+    w_m5 = place_box(m5_c, m5_i, snap(w_m3["xmin"] - 1.0), y_pmos)
     w_m7 = place_box(m7_c, m7_i, snap(w_m5["xmax"] + x_gap), y_pmos)
 
-    w_m6 = place_right_edge(m5_c, m5_i, snap(w_m4["xmax"]), y_pmos)
+    w_m6 = place_right_edge(m5_c, m5_i, snap(w_m4["xmax"] + 1.0), y_pmos)
     w_m8 = place_right_edge(m7_c, m7_i, snap(w_m6["xmin"] - x_gap), y_pmos)
 
     y_pmos_top = max(w["ymax"] for w in (w_m5, w_m6, w_m7, w_m8))
@@ -235,21 +236,21 @@ def build_routed_telescopic_ota_strip(
     # Full 4-sided NTAP guard ring around the entire PMOS strip
     pmos_ring = add_tap_ring(
         top,
-        snap(w_m5["xmin"] - 1.6),
+        snap(w_m5["xmin"] - 2.2),
         snap(y_pmos - 1.3),
-        snap(w_m6["xmax"] + 1.6),
+        snap(w_m6["xmax"] + 2.2),
         snap(y_pmos_top + 1.3),
         is_ntap=True,
         rules=R,
     )
 
-    all_xmin = min(w_m3["xmin"], w_m5["xmin"]) - 1.6
-    all_xmax = max(w_m4["xmax"], w_m6["xmax"]) + 1.6
+    all_xmin = min(w_m3["xmin"], w_m5["xmin"]) - 2.2
+    all_xmax = max(w_m4["xmax"], w_m6["xmax"]) + 2.2
 
     # Unified NWELL enclosing PMOS strip + NTAP ring
     nw_e = R["nwell_enc"]
-    add_rect(top, w_m5["xmin"] - 1.6 - nw_e - 0.5, y_pmos - 1.3 - nw_e - 0.5,
-             w_m6["xmax"] + 1.6 + nw_e + 0.5, y_pmos_top + 1.3 + nw_e + 0.5, L["nwell"])
+    add_rect(top, w_m5["xmin"] - 2.2 - nw_e - 0.5, y_pmos - 1.3 - nw_e - 0.5,
+             w_m6["xmax"] + 2.2 + nw_e + 0.5, y_pmos_top + 1.3 + nw_e + 0.5, L["nwell"])
     # Unified HVI enclosing entire 3.3 V thick-oxide OTA
     hvi_e = R["hvi_enc"]
     add_rect(top, all_xmin - hvi_e - 0.6, y_nmos - 1.3 - hvi_e - 0.4,

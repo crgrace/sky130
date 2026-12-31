@@ -98,37 +98,33 @@ def _build_single_side(prefix: str, unit: gf.Component, R: dict = SKY130_MIM_RUL
     p = R["unit_pitch"]
     cw = R["capm_w"]
 
-    # 4 x 10 common-centroid checkerboard (20 F, 19 S, 1 D)
-    pattern = [
+    # 6 x 12 matrix: 1-unit perimeter dummy ring ('D') surrounding the 4 x 10 active core (20 F, 19 S, 1 center D)
+    active_core = [
         ["F", "S", "F", "S", "F", "S", "F", "S", "F", "S"],
         ["S", "F", "S", "F", "D", "F", "S", "F", "S", "F"],
         ["F", "S", "F", "S", "S", "S", "F", "S", "F", "S"],
         ["S", "F", "S", "F", "F", "F", "S", "F", "S", "F"],
     ]
-    # Wait: let's verify exact counts!
-    # Row 0: 5F, 5S
-    # Row 1: 5F, 4S, 1D
-    # Row 2: 4F, 6S -> total 14F, 15S
-    # Row 3: 6F, 4S -> total 20F, 19S, 1D! EXACT!
-    n_f = sum(row.count("F") for row in pattern)
-    n_s = sum(row.count("S") for row in pattern)
+    n_f = sum(row.count("F") for row in active_core)
+    n_s = sum(row.count("S") for row in active_core)
     assert n_f == 20 and n_s == 19, f"Got {n_f} F, {n_s} S"
 
+    pattern = [["D"] * 12] + [["D"] + row + ["D"] for row in active_core] + [["D"] * 12]
+    n_rows, n_cols = len(pattern), len(pattern[0])
     c = gf.Component(f"mim_side_{prefix}")
-    n_rows, n_cols = 4, 10
     x_right = snap((n_cols - 1) * p + cw)
 
-    # Top plates (met4): all C_F and C_S units share the OTA virtual ground V_SUM on met4!
+    # Active core row indices are 1..4 (rows 0 and 5 are perimeter dummy rows)
     for r in range(n_rows):
         y0 = snap(r * p)
-        y_m4 = snap(y0 + 0.5 * cw)
-        add_rect(c, 0.10, y_m4 - 0.25, x_right - 0.10, y_m4 + 0.25, L["m4"])
+        if 1 <= r <= 4:
+            y_m4 = snap(y0 + 0.5 * cw)
+            add_rect(c, snap(p + 0.10), y_m4 - 0.25, snap(10 * p + cw - 0.10), y_m4 + 0.25, L["m4"])
 
-        # Bottom-plate met2 horizontal buses (underneath m3, zero m3/capm spacing conflict!)
-        y_m2_cs = snap(y0 + 0.50)
-        y_m2_cf = snap(y0 - 0.65)
-        add_rect(c, 0.0, y_m2_cs - 0.20, x_right, y_m2_cs + 0.20, L["m2"])
-        add_rect(c, 0.0, y_m2_cf - 0.20, x_right, y_m2_cf + 0.20, L["m2"])
+            y_m2_cs = snap(y0 + 0.50)
+            y_m2_cf = snap(y0 - 0.65)
+            add_rect(c, snap(p), y_m2_cs - 0.20, x_right, y_m2_cs + 0.20, L["m2"])
+            add_rect(c, snap(p), y_m2_cf - 0.20, x_right, y_m2_cf + 0.20, L["m2"])
 
         for col in range(n_cols):
             x0 = snap(col * p)
@@ -136,38 +132,35 @@ def _build_single_side(prefix: str, unit: gf.Component, R: dict = SKY130_MIM_RUL
             ref.dmove((x0, y0))
             kind = pattern[r][col]
             if kind == "F":
-                # Route unit's bottom-plate m2 tap down to y_m2_cf
                 add_rect(c, x0 + 0.30, y_m2_cf - 0.20, x0 + 0.70, y0 + 0.70, L["m2"])
-            elif kind == "S":
-                # Already lands right on y_m2_cs (y0 + 0.50)!
-                pass
 
-    # Left vertical M4 collector for V_SUM (top plate)
-    y_bot_m4 = snap(0.5 * cw)
-    y_top_m4 = snap(3 * p + 0.5 * cw)
-    add_rect(c, -1.00, y_bot_m4 - 0.25, -0.40, y_top_m4 + 0.25, L["m4"])
-    for r in range(n_rows):
+    # Left vertical M4 collector for V_SUM (top plate, active rows 1..4)
+    x_vsum = snap(p - 0.70)
+    y_bot_m4 = snap(1 * p + 0.5 * cw)
+    y_top_m4 = snap(4 * p + 0.5 * cw)
+    add_rect(c, snap(x_vsum - 0.30), y_bot_m4 - 0.25, snap(x_vsum + 0.30), y_top_m4 + 0.25, L["m4"])
+    for r in range(1, 5):
         ym = snap(r * p + 0.5 * cw)
-        add_rect(c, -1.00, ym - 0.25, 0.20, ym + 0.25, L["m4"])
-    c.add_label(f"V_SUM_{prefix}", position=(-0.70, snap(0.5 * (y_bot_m4 + y_top_m4))), layer=L["m4_lbl"])
+        add_rect(c, snap(x_vsum - 0.30), ym - 0.25, snap(p + 0.20), ym + 0.25, L["m4"])
+    c.add_label(f"V_SUM_{prefix}", position=(x_vsum, snap(0.5 * (y_bot_m4 + y_top_m4))), layer=L["m4_lbl"])
 
     # Right vertical M2 collectors for CS_BOT (380 fF) and CF_BOT (400 fF)
     x_cs = snap(x_right + 0.80)
     x_cf = snap(x_right + 1.80)
-    add_rect(c, x_cs - 0.20, 0.30, x_cs + 0.20, snap(3 * p + 0.70), L["m2"])
-    add_rect(c, x_cf - 0.20, -0.85, x_cf + 0.20, snap(3 * p - 0.45), L["m2"])
-    for r in range(n_rows):
+    add_rect(c, x_cs - 0.20, snap(1 * p + 0.30), x_cs + 0.20, snap(4 * p + 0.70), L["m2"])
+    add_rect(c, x_cf - 0.20, snap(1 * p - 0.85), x_cf + 0.20, snap(4 * p - 0.45), L["m2"])
+    for r in range(1, 5):
         y0 = snap(r * p)
         add_rect(c, x_right - 0.20, y0 + 0.30, x_cs + 0.20, y0 + 0.70, L["m2"])
         add_rect(c, x_right - 0.20, y0 - 0.85, x_cf + 0.20, y0 - 0.45, L["m2"])
 
-    c.add_label(f"CS_{prefix}_380FF", position=(x_cs, snap(1.5 * p)), layer=L["m3_lbl"])
-    c.add_label(f"CF_{prefix}_400FF", position=(x_cf, snap(1.5 * p)), layer=L["m3_lbl"])
+    c.add_label(f"CS_{prefix}_380FF", position=(x_cs, snap(2.5 * p)), layer=L["m3_lbl"])
+    c.add_label(f"CF_{prefix}_400FF", position=(x_cf, snap(2.5 * p)), layer=L["m3_lbl"])
     return c
 
 
 def build_diff_stage1_mim_array(R: dict = SKY130_MIM_RULES) -> gf.Component:
-    """Assemble differential (P + N) 380/400 fF MIM array inside Y <= 50 um."""
+    """Assemble differential (P + N) 6x12 perimeter-dummy MIM arrays side-by-side in Y <= 32 um."""
     unit = build_mim_unit("mim_unit_20ff", R)
     side_p = _build_single_side("P", unit, R)
     side_n = _build_single_side("N", unit, R)
@@ -176,7 +169,7 @@ def build_diff_stage1_mim_array(R: dict = SKY130_MIM_RULES) -> gf.Component:
     r_n = top.add_ref(side_n)
     r_n.dmove((0.0, 0.0))
     r_p = top.add_ref(side_p)
-    r_p.dmove((0.0, snap(r_n.dymax + 3.00)))
+    r_p.dmove((snap(r_n.dxmax + 3.00), 0.0))
     return top
 
 

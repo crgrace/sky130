@@ -138,6 +138,7 @@ def build_mos_block(
     w_tot_um: float,
     l_um: float,
     rules: dict = SKY130_RULES,
+    n_dummy: int = 0,
 ) -> tuple[gf.Component, dict[str, float]]:
     """Build a 5nm-grid-snapped, DRC-clean multi-finger SKY130 thick-oxide MOSFET.
 
@@ -199,6 +200,16 @@ def build_mos_block(
             add_rect(c, gx, y_g_bar0, gx + l_g, y_diff1 + endcap, L["poly"])
         # Connect all gates horizontally on poly
         add_rect(c, gate_xs[0], y_g_bar0, gate_xs[-1] + l_g, y_g_bar1, L["poly"])
+
+        # Outer perimeter poly dummy fingers (for uniform poly etch / pitch relief)
+        # Placed outside active diff (>= 0.34 um clearance) so zero parasitic FETs extract in LVS
+        if n_dummy > 0:
+            pitch_g = snap(l_g + sd)
+            for d in range(1, n_dummy + 1):
+                dx_l = snap(-0.34 - (d - 1) * pitch_g - l_g)
+                dx_r = snap(diff_w + 0.34 + (d - 1) * pitch_g)
+                add_rect(c, dx_l, y_diff0 - endcap, dx_l + l_g, y_diff1 + endcap, L["poly"])
+                add_rect(c, dx_r, y_diff0 - endcap, dx_r + l_g, y_diff1 + endcap, L["poly"])
 
         # Gate poly contacts (licon + npc + li1 + mcon + m1 gate bus)
         y_gc = snap(0.5 * (y_g_bar0 + y_g_bar1))

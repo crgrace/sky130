@@ -2,6 +2,10 @@
 
 Living guide capturing all rules, patterns, signoff checklists, power-bus sizing equations, and tooling tips for AI-assisted programmatic analog layout in `crgrace/sky130`.
 
+### Block-Specific Signoff Playbooks
+- **[AFE, CSA & Amplifier Signoff Playbook](SIGNOFF_AFE_AMP.md)** — matching, dummies, summing-node shielding, guard rings, DNW trade-offs, and PEX checks.
+- **[ADC, DAC, MDAC & Comparator Signoff Playbook](SIGNOFF_ADC_DAC.md)** — 3-domain partitioning, MIM cap arrays with perimeter dummies, comparator kickback/clock shielding, and reference routing.
+
 ---
 
 ## 1. 3-Tier Hierarchical Generator Architecture
