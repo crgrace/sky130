@@ -202,26 +202,26 @@ def build_routed_telescopic_ota_strip(
 
     y_nmos_top = max(w["ymax"] for w in (w_m9, w_m1a, w_m2a, w_m2b, w_m1b, w_m3, w_m4))
 
-    # Full 4-sided PTAP guard ring around the entire NMOS strip
+    # --- Substrate PTAP guard ring (compact vertical margins to fit 3.0 um EM/IR rails in Y <= 65 um) ---
     nmos_ring = add_tap_ring(
         top,
         snap(w_m3["xmin"] - 1.6),
-        snap(y_nmos - 1.6),
+        snap(y_nmos - 1.3),
         snap(w_m4["xmax"] + 1.6),
-        snap(y_nmos_top + 1.6),
+        snap(y_nmos_top + 1.3),
         is_ntap=False,
         rules=R,
     )
 
     # --- Center M3 Routing Channel (6 tracks @ 1.3 um pitch) ---
-    y_c0 = snap(y_nmos_top + 3.2)
+    y_c0 = snap(y_nmos_top + 2.8)
     y_ncasp = y_c0
     y_ncasn = snap(y_c0 + 1.3)
     y_vb_ncas = snap(y_c0 + 2.6)
     y_outn = snap(y_c0 + 3.9)
     y_outp = snap(y_c0 + 5.2)
     y_vb_pcas = snap(y_c0 + 6.5)
-    y_pmos = snap(y_vb_pcas + 3.2)
+    y_pmos = snap(y_vb_pcas + 2.8)
 
     # --- Symmetric PMOS Strip directly above M3 (-x) and M4 (+x) ---
     w_m5 = place_box(m5_c, m5_i, snap(w_m3["xmin"]), y_pmos)
@@ -236,9 +236,9 @@ def build_routed_telescopic_ota_strip(
     pmos_ring = add_tap_ring(
         top,
         snap(w_m5["xmin"] - 1.6),
-        snap(y_pmos - 1.6),
+        snap(y_pmos - 1.3),
         snap(w_m6["xmax"] + 1.6),
-        snap(y_pmos_top + 1.6),
+        snap(y_pmos_top + 1.3),
         is_ntap=True,
         rules=R,
     )
@@ -248,31 +248,33 @@ def build_routed_telescopic_ota_strip(
 
     # Unified NWELL enclosing PMOS strip + NTAP ring
     nw_e = R["nwell_enc"]
-    add_rect(top, w_m5["xmin"] - 1.6 - nw_e - 0.5, y_pmos - 1.6 - nw_e - 0.5,
-             w_m6["xmax"] + 1.6 + nw_e + 0.5, y_pmos_top + 1.6 + nw_e + 0.5, L["nwell"])
+    add_rect(top, w_m5["xmin"] - 1.6 - nw_e - 0.5, y_pmos - 1.3 - nw_e - 0.5,
+             w_m6["xmax"] + 1.6 + nw_e + 0.5, y_pmos_top + 1.3 + nw_e + 0.5, L["nwell"])
     # Unified HVI enclosing entire 3.3 V thick-oxide OTA
     hvi_e = R["hvi_enc"]
-    add_rect(top, all_xmin - hvi_e - 0.6, y_nmos - 1.6 - hvi_e - 0.4,
-             all_xmax + hvi_e + 0.6, y_pmos_top + 1.6 + hvi_e + 0.5, L["hvi"])
+    add_rect(top, all_xmin - hvi_e - 0.6, y_nmos - 1.3 - hvi_e - 0.4,
+             all_xmax + hvi_e + 0.6, y_pmos_top + 1.3 + hvi_e + 0.5, L["hvi"])
 
     # -----------------------------------------------------------------------
     # Bottom M3 Channel (below PTAP guard ring)
+    # Power rail width = 3.00 um (sized for EM + <1 mV DC IR drop, 3x via2 drops)
     # -----------------------------------------------------------------------
-    y_bot0 = snap(y_nmos - 3.0)
+    rail_w = 3.00
+    y_bot0 = snap(y_nmos - 2.6)
     y_inn = y_bot0
-    y_inp = snap(y_bot0 - 1.3)
-    y_vtail = snap(y_bot0 - 2.6)
-    y_vb_tail = snap(y_bot0 - 3.9)
-    y_vssa = snap(y_bot0 - 5.7)
+    y_inp = snap(y_bot0 - 1.2)
+    y_vtail = snap(y_bot0 - 2.4)
+    y_vb_tail = snap(y_bot0 - 3.6)
+    y_vssa = snap(y_bot0 - 6.0)
 
-    add_rect(top, all_xmin, y_vssa - 0.80, all_xmax, y_vssa + 0.80, L["m3"])
-    add_pin_m3(top, "VSSA", 0.0, y_vssa, w=2.0, h=1.2)
-    # Tie PTAP guard ring (left & right + M9 source) directly to VSSA rail on M2
+    add_rect(top, all_xmin, y_vssa - 0.5 * rail_w, all_xmax, y_vssa + 0.5 * rail_w, L["m3"])
+    add_pin_m3(top, "VSSA", 0.0, y_vssa, w=2.0, h=1.8)
+    # Tie PTAP guard ring (left & right + M9 source) to VSSA rail with 3-via EM-safe arrays
     for xt in (nmos_ring["x_left_mid"], w_m9["x_src"], nmos_ring["x_right_mid"]):
         add_via1(top, xt, nmos_ring["y_bot_mid"], R)
         y_hi = w_m9["y_src_bot"] + 0.20 if abs(xt - w_m9["x_src"]) < 0.01 else nmos_ring["y_bot_mid"] + 0.20
-        add_rect(top, xt - 0.22, y_vssa - 0.20, xt + 0.22, y_hi, L["m2"])
-        add_via2(top, xt, y_vssa, R)
+        add_rect(top, xt - 0.30, y_vssa - 0.5 * rail_w + 0.20, xt + 0.30, y_hi, L["m2"])
+        add_via2(top, xt, y_vssa, R, nx=1, ny=3)
 
     route_m2_to_m3_bus(top, [(w_m9["x_gate"], w_m9["y_gate_bot"])], y_vb_tail, "VB_TAIL", R)
     route_m2_to_m3_bus(
@@ -310,19 +312,19 @@ def build_routed_telescopic_ota_strip(
     # -----------------------------------------------------------------------
     # Top M3 Channel (above NTAP guard ring)
     # -----------------------------------------------------------------------
-    y_top0 = snap(y_pmos_top + 3.0)
+    y_top0 = snap(y_pmos_top + 2.6)
     y_pcasp = y_top0
-    y_pcasn = snap(y_top0 + 1.3)
-    y_vb_pload = snap(y_top0 + 2.6)
-    y_vdda = snap(y_top0 + 4.4)
+    y_pcasn = snap(y_top0 + 1.2)
+    y_vb_pload = snap(y_top0 + 2.4)
+    y_vdda = snap(y_top0 + 4.8)
 
     route_m2_to_m3_bus(top, [(w_m5["x_src"], w_m5["y_src_bot"]), (w_m7["x_drn"], w_m7["y_drn_top"])], y_pcasp, None, R, m3_w=0.60)
     route_m2_to_m3_bus(top, [(w_m6["x_src"], w_m6["y_src_bot"]), (w_m8["x_drn"], w_m8["y_drn_top"])], y_pcasn, None, R, m3_w=0.60)
     route_m2_to_m3_bus(top, [(w_m7["x_gate"], w_m7["y_gate_bot"]), (w_m8["x_gate"], w_m8["y_gate_bot"])], y_vb_pload, "VB_PLOAD", R)
 
-    add_rect(top, all_xmin, y_vdda - 0.80, all_xmax, y_vdda + 0.80, L["m3"])
-    add_pin_m3(top, "VDDA3P3", 0.0, y_vdda, w=2.0, h=1.2)
-    # Tie NTAP guard ring (left & right + M7/M8 sources) directly to VDDA3P3 rail on M2
+    add_rect(top, all_xmin, y_vdda - 0.5 * rail_w, all_xmax, y_vdda + 0.5 * rail_w, L["m3"])
+    add_pin_m3(top, "VDDA3P3", 0.0, y_vdda, w=2.0, h=1.8)
+    # Tie NTAP guard ring (left & right + M7/M8 sources) to VDDA3P3 rail with 3-via EM-safe arrays
     for xt, y_lo in [
         (pmos_ring["x_left_mid"], pmos_ring["y_top_mid"] - 0.20),
         (w_m7["x_src"], w_m7["y_src_bot"] - 0.20),
@@ -330,8 +332,8 @@ def build_routed_telescopic_ota_strip(
         (pmos_ring["x_right_mid"], pmos_ring["y_top_mid"] - 0.20),
     ]:
         add_via1(top, xt, pmos_ring["y_top_mid"], R)
-        add_rect(top, xt - 0.22, y_lo, xt + 0.22, y_vdda + 0.20, L["m2"])
-        add_via2(top, xt, y_vdda, R)
+        add_rect(top, xt - 0.30, y_lo, xt + 0.30, y_vdda + 0.5 * rail_w - 0.20, L["m2"])
+        add_via2(top, xt, y_vdda, R, nx=1, ny=3)
 
     if export_spice is not None:
         export_spice.parent.mkdir(parents=True, exist_ok=True)
