@@ -1,5 +1,5 @@
-* GigaSphere Tier-A 3.3 V Telescopic Cascode OTA (Horizontal Strip, SKY130 g5v0d10v5)
-* Auto-generated from telescopic_ota_strip_sky130.py for KLayout LVS signoff
+* GigaSphere Tier-A 3.3 V Telescopic Cascode OTA (Symmetric x=0 Strip, SKY130 g5v0d10v5)
+* Auto-generated from telescopic_ota_strip_sky130.py for KLayout & Magic/Netgen LVS signoff
 .subckt gigasphere_tierA_telescopic_ota_strip_sky130 VDDA3P3 VSSA INP INN OUTP OUTN VB_TAIL VB_NCAS VB_PCAS VB_PLOAD
 M9 VTAIL VB_TAIL VSSA VSSA sky130_fd_pr__nfet_g5v0d10v5 L=0.7750u W=272.0000u
 M1 NCASP INP VTAIL VSSA sky130_fd_pr__nfet_g5v0d10v5 L=1.1400u W=224.0000u
