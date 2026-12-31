@@ -280,6 +280,9 @@ def build_mos_block(
 
     info = {
         "diff_w": diff_w,
+        "nf_total": nf * n_rows,
+        "w_total_um": snap(nf * n_rows * wf),
+        "l_um": l_g,
         "x_src": x_s_tie,
         "x_gate": x_g_tie,
         "x_drn": x_d_tie,
@@ -325,7 +328,7 @@ def route_m2_to_m3_bus(
     c: gf.Component,
     m2_ports_xy: list[tuple[float, float]],
     y_m3_bus: float,
-    label: str,
+    label: str | None = None,
     rules: dict = SKY130_RULES,
     m3_w: float | None = None,
 ) -> None:
@@ -344,7 +347,8 @@ def route_m2_to_m3_bus(
 
     x_lo, x_hi = min(xs_used) - 0.30, max(xs_used) + 0.30
     add_rect(c, x_lo, y_bus - 0.5 * mw3, x_hi, y_bus + 0.5 * mw3, L["m3"])
-    c.add_label(label, position=(snap(0.5 * (x_lo + x_hi)), y_bus), layer=L["m3_lbl"])
+    if label:
+        c.add_label(label, position=(snap(0.5 * (x_lo + x_hi)), y_bus), layer=L["m3_lbl"])
 
 
 def build_telescopic_ota(sizing_json: Path = DEFAULT_SIZING) -> gf.Component:
@@ -476,7 +480,7 @@ def build_telescopic_ota(sizing_json: Path = DEFAULT_SIZING) -> gf.Component:
     y_vb_tail = snap(y_ptap - 0.9)
     route_m2_to_m3_bus(top, [(w_m9["x_gate"], w_m9["y_gate_bot"])], y_vb_tail, "VB_TAIL")
 
-    # 3. VTAIL: M9 drain -> M1A, M2A, M2B, M1B sources (horizontal M3 in ch1)
+    # 3. VTAIL (internal): M9 drain -> M1A, M2A, M2B, M1B sources (horizontal M3 in ch1)
     route_m2_to_m3_bus(
         top,
         [
@@ -487,7 +491,7 @@ def build_telescopic_ota(sizing_json: Path = DEFAULT_SIZING) -> gf.Component:
             (w_m1b["x_src"], w_m1b["y_src_bot"]),
         ],
         y_ch1,
-        "VTAIL",
+        None,
         m3_w=0.80,
     )
 
@@ -505,19 +509,19 @@ def build_telescopic_ota(sizing_json: Path = DEFAULT_SIZING) -> gf.Component:
         "INN",
     )
 
-    # 5. NCASP (M1A, M1B drains -> M3 source) & NCASN (M2A, M2B drains -> M4 source) in ch2
+    # 5. NCASP & NCASN (internal) in ch2
     route_m2_to_m3_bus(
         top,
         [(w_m1a["x_drn"], w_m1a["y_drn_top"]), (w_m1b["x_drn"], w_m1b["y_drn_top"]), (w_m3["x_src"], w_m3["y_src_bot"])],
         y_ch2,
-        "NCASP",
+        None,
         m3_w=0.70,
     )
     route_m2_to_m3_bus(
         top,
         [(w_m2a["x_drn"], w_m2a["y_drn_top"]), (w_m2b["x_drn"], w_m2b["y_drn_top"]), (w_m4["x_src"], w_m4["y_src_bot"])],
         snap(y_ch2 + 1.4),
-        "NCASN",
+        None,
         m3_w=0.70,
     )
 
@@ -553,19 +557,19 @@ def build_telescopic_ota(sizing_json: Path = DEFAULT_SIZING) -> gf.Component:
         "VB_PCAS",
     )
 
-    # 9. PCASP (M5 source <-> M7 drain) & PCASN (M6 source <-> M8 drain) in ch4
+    # 9. PCASP & PCASN (internal) in ch4
     route_m2_to_m3_bus(
         top,
         [(w_m5["x_src"], w_m5["y_src_top"]), (w_m7["x_drn"], w_m7["y_drn_bot"])],
         y_ch4,
-        "PCASP",
+        None,
         m3_w=0.70,
     )
     route_m2_to_m3_bus(
         top,
         [(w_m6["x_src"], w_m6["y_src_top"]), (w_m8["x_drn"], w_m8["y_drn_bot"])],
         snap(y_ch4 + 1.4),
-        "PCASN",
+        None,
         m3_w=0.70,
     )
 
@@ -584,6 +588,28 @@ def build_telescopic_ota(sizing_json: Path = DEFAULT_SIZING) -> gf.Component:
         add_via1(top, wm["x_src"], y_ntap, R)
         add_rect(top, wm["x_src"] - 0.25, wm["y_src_top"] - 0.25, wm["x_src"] + 0.25, y_vdda + 0.25, L["m2"])
         add_via2(top, wm["x_src"], y_vdda, R)
+
+    # Export matching LVS schematic SPICE netlist directly from laid-out dimensions
+    lvs_spice = Path("/Users/tito/Projects/sky130/circuits/gigasphere_tierA_telescopic_ota.spice")
+    lvs_spice.parent.mkdir(parents=True, exist_ok=True)
+    m1_w_tot = snap(2.0 * m1_i["w_total_um"])
+    lvs_spice.write_text(
+        f"""* GigaSphere Tier-A 3.3 V Telescopic Cascode OTA (SKY130 g5v0d10v5)
+* Auto-generated from telescopic_ota_sky130.py for KLayout LVS signoff
+.subckt gigasphere_tierA_telescopic_ota_sky130 VDDA3P3 VSSA INP INN OUTP OUTN VB_TAIL VB_NCAS VB_PCAS VB_PLOAD
+M9 VTAIL VB_TAIL VSSA VSSA sky130_fd_pr__nfet_g5v0d10v5 L={m9_i['l_um']:.4f}u W={m9_i['w_total_um']:.4f}u
+M1 NCASP INP VTAIL VSSA sky130_fd_pr__nfet_g5v0d10v5 L={m1_i['l_um']:.4f}u W={m1_w_tot:.4f}u
+M2 NCASN INN VTAIL VSSA sky130_fd_pr__nfet_g5v0d10v5 L={m1_i['l_um']:.4f}u W={m1_w_tot:.4f}u
+M3 OUTN VB_NCAS NCASP VSSA sky130_fd_pr__nfet_g5v0d10v5 L={m3_i['l_um']:.4f}u W={m3_i['w_total_um']:.4f}u
+M4 OUTP VB_NCAS NCASN VSSA sky130_fd_pr__nfet_g5v0d10v5 L={m3_i['l_um']:.4f}u W={m3_i['w_total_um']:.4f}u
+M5 OUTN VB_PCAS PCASP VDDA3P3 sky130_fd_pr__pfet_g5v0d10v5 L={m5_i['l_um']:.4f}u W={m5_i['w_total_um']:.4f}u
+M6 OUTP VB_PCAS PCASN VDDA3P3 sky130_fd_pr__pfet_g5v0d10v5 L={m5_i['l_um']:.4f}u W={m5_i['w_total_um']:.4f}u
+M7 PCASP VB_PLOAD VDDA3P3 VDDA3P3 sky130_fd_pr__pfet_g5v0d10v5 L={m7_i['l_um']:.4f}u W={m7_i['w_total_um']:.4f}u
+M8 PCASN VB_PLOAD VDDA3P3 VDDA3P3 sky130_fd_pr__pfet_g5v0d10v5 L={m7_i['l_um']:.4f}u W={m7_i['w_total_um']:.4f}u
+.ends gigasphere_tierA_telescopic_ota_sky130
+""",
+        encoding="utf-8",
+    )
 
     return top
 
