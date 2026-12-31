@@ -1,0 +1,21 @@
+# Local Python / caches
+.venv/
+.cache/
+__pycache__/
+*.py[cod]
+.DS_Store
+
+# Mirrored PDKs and third-party EDA repos (installed via bootstrap_env.sh)
+pdk/
+skywater-pdk/
+repos/
+
+# Scratch simulation & DRC outputs
+scratch/
+*.lyrdb
+*.raw
+*.vcd
+*.fst
+
+# Private NDA foundry adapters (never push to GitHub)
+pdk_adapters/tsmc180/

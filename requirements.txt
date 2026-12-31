@@ -1,0 +1,11 @@
+ciel>=3.3.0
+gdsfactory>=9.50.0
+sky130>=0.13.0
+klayout>=0.30.14
+PySpice>=1.5
+numpy>=2.0.0
+scipy>=1.14.0
+matplotlib>=3.9.0
+pyyaml>=6.0.0
+h5py>=3.11.0
+pytest>=8.0.0
