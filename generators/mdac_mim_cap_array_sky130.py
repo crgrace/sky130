@@ -115,6 +115,38 @@ def _build_single_side(prefix: str, unit: gf.Component, R: dict = SKY130_MIM_RUL
     x_right = snap((n_cols - 1) * p + cw)
 
     # Active core row indices are 1..4 (rows 0 and 5 are perimeter dummy rows)
+    # Outer VSSA tie ring on M2 + M4 (shorted together via a single via2/via3 post far outside capm!)
+    vssa_y_top = snap(5 * p + cw + 1.00)
+    vssa_y_bot = snap(-1.50)
+    vssa_x_l = snap(-1.90)
+    vssa_x_r = snap(x_right + 3.00)
+
+    for ml in (L["m2"], L["m4"]):
+        add_rect(c, vssa_x_l, vssa_y_bot - 0.30, vssa_x_r, vssa_y_bot + 0.30, ml)
+        add_rect(c, vssa_x_l, vssa_y_top - 0.30, vssa_x_r, vssa_y_top + 0.30, ml)
+        add_rect(c, vssa_x_l - 0.30, vssa_y_bot, vssa_x_l + 0.30, vssa_y_top, ml)
+        add_rect(c, vssa_x_r - 0.30, vssa_y_bot, vssa_x_r + 0.30, vssa_y_top, ml)
+    # Single clean M2 <-> M3 <-> M4 short at outer bottom-left corner (>= 1.4 um away from every capm!)
+    add_rect(c, vssa_x_l - 0.10, vssa_y_bot - 0.10, vssa_x_l + 0.10, vssa_y_bot + 0.10, L["via2"])
+    add_rect(c, vssa_x_l - 0.35, vssa_y_bot - 0.35, vssa_x_l + 0.35, vssa_y_bot + 0.35, L["m2"])
+    add_rect(c, vssa_x_l - 0.35, vssa_y_bot - 0.35, vssa_x_l + 0.35, vssa_y_bot + 0.35, L["m3"])
+    add_rect(c, vssa_x_l - 0.10, vssa_y_bot - 0.10, vssa_x_l + 0.10, vssa_y_bot + 0.10, L["via3"])
+    add_rect(c, vssa_x_l - 0.35, vssa_y_bot - 0.35, vssa_x_l + 0.35, vssa_y_bot + 0.35, L["m4"])
+    c.add_label(f"VSSA_{prefix}", position=(snap(0.5 * (vssa_x_l + vssa_x_r)), vssa_y_bot), layer=L["m4_lbl"])
+
+    def _tie_dummy_both_plates_to_vssa(x0: float, y0: float, connect_y: float | None = None, connect_x: float | None = None) -> None:
+        """Route dummy bottom plate (m2) AND top plate (m4) straight to the VSSA M2/M4 ring."""
+        ty = snap(y0 + 0.50)
+        tx = snap(x0 + 0.50)
+        if connect_y is not None:
+            add_rect(c, tx - 0.20, min(ty, connect_y) - 0.20, tx + 0.20, max(ty, connect_y) + 0.20, L["m2"])
+            mx = snap(x0 + 0.5 * cw)
+            add_rect(c, mx - 0.20, min(y0 + 0.20, connect_y) - 0.20, mx + 0.20, max(y0 + cw - 0.20, connect_y) + 0.20, L["m4"])
+        if connect_x is not None:
+            add_rect(c, min(tx, connect_x) - 0.20, ty - 0.20, max(tx, connect_x) + 0.20, ty + 0.20, L["m2"])
+            my = snap(y0 + 0.5 * cw)
+            add_rect(c, min(x0 + 0.20, connect_x) - 0.20, my - 0.20, max(x0 + cw - 0.20, connect_x) + 0.20, my + 0.20, L["m4"])
+
     for r in range(n_rows):
         y0 = snap(r * p)
         if 1 <= r <= 4:
@@ -133,6 +165,19 @@ def _build_single_side(prefix: str, unit: gf.Component, R: dict = SKY130_MIM_RUL
             kind = pattern[r][col]
             if kind == "F":
                 add_rect(c, x0 + 0.30, y_m2_cf - 0.20, x0 + 0.70, y0 + 0.70, L["m2"])
+            elif kind == "D":
+                if r == 0:
+                    _tie_dummy_both_plates_to_vssa(x0, y0, connect_y=vssa_y_bot)
+                elif r == 5:
+                    _tie_dummy_both_plates_to_vssa(x0, y0, connect_y=vssa_y_top)
+                elif col == 0:
+                    _tie_dummy_both_plates_to_vssa(x0, y0, connect_x=vssa_x_l)
+                elif col == 11:
+                    # Connect right-edge dummy up to vssa_y_top via vertical m4 on right of unit
+                    _tie_dummy_both_plates_to_vssa(x0, y0, connect_x=vssa_x_r)
+                else:
+                    # Center dummy (r=2, col=5): short both plates to a dedicated M4 tie rail running up to VSSA_top
+                    _tie_dummy_both_plates_to_vssa(x0, y0, connect_y=vssa_y_top)
 
     # Left vertical M4 collector for V_SUM (top plate, active rows 1..4)
     x_vsum = snap(p - 0.70)
