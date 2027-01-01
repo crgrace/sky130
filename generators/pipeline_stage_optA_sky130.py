@@ -278,8 +278,8 @@ def build_optA_stage(
         "OUTP":     [("OTA", "OUTP"), ("CMFB", "OUTP"), ("SW", "OUTP")],
         "OUTN":     [("OTA", "OUTN"), ("CMFB", "OUTN"), ("SW", "OUTN")],
         "VB_PLOAD": [("OTA", "VB_PLOAD"), ("CMFB", "VB_PLOAD")],
-        "VSUM_P":   [("OTA", "INP"), ("MIM", "VSUM_P"), ("SW", "VSUM_P")],
-        "VSUM_N":   [("OTA", "INN"), ("MIM", "VSUM_N"), ("SW", "VSUM_N")],
+        "VSUM_P":   [("OTA", "INN"), ("MIM", "VSUM_P"), ("SW", "VSUM_P")],
+        "VSUM_N":   [("OTA", "INP"), ("MIM", "VSUM_N"), ("SW", "VSUM_N")],
         "CS_P":     [("MIM", "CS_P"), ("SW", "CS_P")],
         "CS_N":     [("MIM", "CS_N"), ("SW", "CS_N")],
         "CF_P":     [("MIM", "CF_P"), ("SW", "CF_P")],
@@ -444,7 +444,7 @@ def build_optA_stage(
     # Export golden hierarchical SPICE netlist
     ota_txt = re.sub(r"\b([wl]=[\d.]+)u\b", r"\1", ota_sp.read_text(encoding="utf-8"), flags=re.IGNORECASE)
     ota_port_map = {
-        "VSSA": "VSSA", "VB_TAIL": "VB_TAIL", "INP": "VSUM_P", "INN": "VSUM_N",
+        "VSSA": "VSSA", "VB_TAIL": "VB_TAIL", "INP": "VSUM_N", "INN": "VSUM_P",
         "VB_NCAS": "VB_NCAS", "OUTN": "OUTN", "OUTP": "OUTP",
         "VB_PCAS": "VB_PCAS", "VB_PLOAD": "VB_PLOAD", "VDDA3P3": "VDDA3P3",
     }
