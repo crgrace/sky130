@@ -93,13 +93,13 @@ class MoAStageSpec:
 
 # K = 3 Dual-Domain Architecture (3.3 V Front-End S1-S3 + 1.8 V 80fF Tier-C Back-End S4-S17):
 #   S1    : Tier A (3.3V) 10x4 @ 3.20 um (19:20 -> 389 / 410 fF, bootstrapped + cal)
-#   S2    : Tier B (3.3V) 10x4 @ 2.26 um (19:20 -> 194 / 204 fF, 2x flip-around + cal)
-#   S3    : Tier B 1x Handoff (3.3V -> 1.8V) 5x4 @ 2.26 um (9:10 -> 92 / 102 fF, 0.95x non-flip-around!)
+#   S2    : Tier B (3.3V) 10x4 @ 2.26 um (20:20 CS=CF -> 204 / 204 fF, 2x flip-around + cal)
+#   S3    : Tier B 1x Handoff (3.3V -> 1.8V) 5x4 @ 2.26 um (10:10 CS=CF -> 102 / 102 fF, 1x non-flip-around!)
 #   S4-17 : Tier C (1.8V thin-oxide, 80/80 fF MIM) built by pipeline_stage_moa_1v8_sky130.py!
 MOA_SPECS: list[MoAStageSpec] = [
-    MoAStageSpec("gigasphere_moa_stage1_tierA_sky130",            "M1", 1.00, 48, 8.0, 10, 4, 3.20, True, True,  True, 8.0, 16.0, False, False),
-    MoAStageSpec("gigasphere_moa_stage2_tierB_sky130",            "M2", 0.50, 24, 8.0, 10, 4, 2.26, True, False, True, 8.0, 16.0, False, False),
-    MoAStageSpec("gigasphere_moa_stage3_tierB_1x_handoff_sky130", "M3", 0.50, 24, 8.0,  5, 4, 2.26, True, False, True, 8.0, 16.0, False, True),
+    MoAStageSpec("gigasphere_moa_stage1_tierA_sky130",            "M1", 1.00, 48, 8.0, 10, 4, 3.20, True,  True,  True, 8.0, 16.0, False, False),
+    MoAStageSpec("gigasphere_moa_stage2_tierB_sky130",            "M2", 0.50, 24, 8.0, 10, 4, 2.26, False, False, True, 8.0, 16.0, False, False),
+    MoAStageSpec("gigasphere_moa_stage3_tierB_1x_handoff_sky130", "M3", 0.50, 24, 8.0,  5, 4, 2.26, False, False, True, 8.0, 16.0, False, True),
 ]
 
 
