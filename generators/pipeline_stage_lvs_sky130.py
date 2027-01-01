@@ -255,7 +255,7 @@ def build_param_tgate_switch_bank(
 ) -> tuple[gf.Component, str, list[str]]:
     """Build DRC+LVS-clean 3.3 V thick-oxide TGATE switch bank for Stages 2-17."""
     R = dict(SKY130_RULES)
-    R["unit_finger_w_um"] = min(4.0, w_n)
+    R["unit_finger_w_um"] = 2.0 if w_n <= 4.0 else 4.0
     R["max_nf_per_row"] = 16
     L = R["layers"]
 

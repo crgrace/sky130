@@ -23,6 +23,7 @@ def main() -> int:
     ap.add_argument("gds", type=Path)
     ap.add_argument("schematic", type=Path)
     ap.add_argument("top_cell", type=str)
+    ap.add_argument("--hierarchical", action="store_true", help="Preserve 1-level macro hierarchy instead of flattening top")
     args = ap.parse_args()
 
     gds = args.gds.resolve()
@@ -34,13 +35,17 @@ def main() -> int:
     tcl_p = ROOT / "scratch" / f"{top}_lvs_ext.tcl"
     rep_p = ROOT / "scratch" / f"{top}_netgen_lvs.out"
 
-    ly = kdb.Layout()
-    ly.read(str(gds))
-    ly.top_cell().flatten(-1, True)
-    ly.write(str(flat_gds))
+    if args.hierarchical:
+        gds_for_magic = gds.relative_to(ROOT)
+    else:
+        ly = kdb.Layout()
+        ly.read(str(gds))
+        ly.top_cell().flatten(-1, True)
+        ly.write(str(flat_gds))
+        gds_for_magic = flat_gds.relative_to(ROOT)
 
     tcl_p.write_text(
-        f"""gds read /workspace/scratch/{flat_gds.name}
+        f"""gds read /workspace/{gds_for_magic}
 load {top}
 select top cell
 extract do local
@@ -74,7 +79,10 @@ quit -noprompt
     ]
     proc = subprocess.run(cmd, capture_output=True, text=True)
     rep_txt = rep_p.read_text(encoding="utf-8", errors="replace") if rep_p.exists() else ""
-    matched = "Circuits match uniquely." in rep_txt or "Netlists match uniquely." in rep_txt
+    matched = (
+        "Final result: Circuits match uniquely." in rep_txt
+        and "The following cells had property errors:" not in rep_txt
+    )
     if matched:
         print(f"[LVS PASS] {top}: Circuits match uniquely! (report: {rep_p.relative_to(ROOT)})")
         return 0

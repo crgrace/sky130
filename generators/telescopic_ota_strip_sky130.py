@@ -354,7 +354,7 @@ def build_routed_telescopic_ota_strip(
         export_spice.write_text(
             f"""* GigaSphere Tier-A 3.3 V Telescopic Cascode OTA (Symmetric x=0 Strip, SKY130 g5v0d10v5)
 * Auto-generated from telescopic_ota_strip_sky130.py for KLayout & Magic/Netgen LVS signoff
-.subckt gigasphere_tierA_telescopic_ota_strip_sky130 VDDA3P3 VSSA INP INN OUTP OUTN VB_TAIL VB_NCAS VB_PCAS VB_PLOAD
+.subckt {cell_name} VDDA3P3 VSSA INP INN OUTP OUTN VB_TAIL VB_NCAS VB_PCAS VB_PLOAD
 M9 VTAIL VB_TAIL VSSA VSSA sky130_fd_pr__nfet_g5v0d10v5 L={m9_i['l_um']:.4f}u W={m9_i['w_total_um']:.4f}u
 M1 NCASP INP VTAIL VSSA sky130_fd_pr__nfet_g5v0d10v5 L={m1_i['l_um']:.4f}u W={m1_w_tot:.4f}u
 M2 NCASN INN VTAIL VSSA sky130_fd_pr__nfet_g5v0d10v5 L={m1_i['l_um']:.4f}u W={m1_w_tot:.4f}u
@@ -364,7 +364,7 @@ M5 OUTN VB_PCAS PCASP VDDA3P3 sky130_fd_pr__pfet_g5v0d10v5 L={m5_i['l_um']:.4f}u
 M6 OUTP VB_PCAS PCASN VDDA3P3 sky130_fd_pr__pfet_g5v0d10v5 L={m5_i['l_um']:.4f}u W={m5_i['w_total_um']:.4f}u
 M7 PCASP VB_PLOAD VDDA3P3 VDDA3P3 sky130_fd_pr__pfet_g5v0d10v5 L={m7_i['l_um']:.4f}u W={m7_i['w_total_um']:.4f}u
 M8 PCASN VB_PLOAD VDDA3P3 VDDA3P3 sky130_fd_pr__pfet_g5v0d10v5 L={m7_i['l_um']:.4f}u W={m7_i['w_total_um']:.4f}u
-.ends gigasphere_tierA_telescopic_ota_strip_sky130
+.ends {cell_name}
 """,
             encoding="utf-8",
         )
