@@ -202,14 +202,42 @@ def build_mos_block(
         add_rect(c, gate_xs[0], y_g_bar0, gate_xs[-1] + l_g, y_g_bar1, L["poly"])
 
         # Outer perimeter poly dummy fingers (for uniform poly etch / pitch relief)
-        # Placed outside active diff (>= 0.34 um clearance) so zero parasitic FETs extract in LVS
+        # Placed outside active diff (>= 0.34 um clearance) so zero parasitic FETs extract in LVS.
+        # Contacted to M1 and tied to the quiet bulk rail (VSSA for NMOS, VDDA for PMOS) -> V_GS = 0 V.
         if n_dummy > 0:
             pitch_g = snap(l_g + sd)
+            npc_e = rules["npc_enc"]
             for d in range(1, n_dummy + 1):
                 dx_l = snap(-0.34 - (d - 1) * pitch_g - l_g)
                 dx_r = snap(diff_w + 0.34 + (d - 1) * pitch_g)
-                add_rect(c, dx_l, y_diff0 - endcap, dx_l + l_g, y_diff1 + endcap, L["poly"])
-                add_rect(c, dx_r, y_diff0 - endcap, dx_r + l_g, y_diff1 + endcap, L["poly"])
+                for dx_d in (dx_l, dx_r):
+                    if not is_pmos:
+                        y_p0 = snap(y_diff0 - 2.05) if r == 0 else snap(y_diff0 - endcap)
+                        add_rect(c, dx_d, y_p0, dx_d + l_g, y_diff1 + endcap, L["poly"])
+                        if r == 0:
+                            yc_d = snap(y_p0 + 0.25)
+                            xc_d = snap(dx_d + 0.5 * l_g)
+                            add_rect(c, xc_d - 0.5 * lic, yc_d - 0.5 * lic, xc_d + 0.5 * lic, yc_d + 0.5 * lic, L["licon"])
+                            add_rect(c, xc_d - 0.5 * lic, yc_d - 0.5 * lic, xc_d + 0.5 * lic, yc_d + 0.5 * lic, L["mcon"])
+                            add_rect(c, xc_d - 0.5 * lic - npc_e, yc_d - 0.5 * lic - npc_e, xc_d + 0.5 * lic + npc_e, yc_d + 0.5 * lic + npc_e, L["npc"])
+                            add_rect(c, xc_d - 0.175, yc_d - 0.175, xc_d + 0.175, yc_d + 0.175, L["li1"])
+                            add_rect(c, xc_d - 0.18, snap(y_diff0 - 3.30), xc_d + 0.18, yc_d + 0.18, L["m1"])
+                    else:
+                        y_p1 = snap(y_diff1 + 1.60) if r == n_rows - 1 else snap(y_diff1 + endcap)
+                        add_rect(c, dx_d, y_diff0 - endcap, dx_d + l_g, y_p1, L["poly"])
+                        if r == n_rows - 1:
+                            yc_d = snap(y_p1 - 0.25)
+                            xc_d = snap(dx_d + 0.5 * l_g)
+                            add_rect(c, xc_d - 0.5 * lic, yc_d - 0.5 * lic, xc_d + 0.5 * lic, yc_d + 0.5 * lic, L["licon"])
+                            add_rect(c, xc_d - 0.5 * lic, yc_d - 0.5 * lic, xc_d + 0.5 * lic, yc_d + 0.5 * lic, L["mcon"])
+                            add_rect(c, xc_d - 0.5 * lic - npc_e, yc_d - 0.5 * lic - npc_e, xc_d + 0.5 * lic + npc_e, yc_d + 0.5 * lic + npc_e, L["npc"])
+                            add_rect(c, xc_d - 0.175, yc_d - 0.175, xc_d + 0.175, yc_d + 0.175, L["li1"])
+                            add_rect(c, xc_d - 0.18, yc_d - 0.18, xc_d + 0.18, snap(y_diff1 + 3.00), L["m1"])
+                        elif r > 0:
+                            pass
+                        # Stitch lower row dummy poly straight up into upper row dummy poly
+                        if r < n_rows - 1:
+                            add_rect(c, dx_d, y_diff1, dx_d + l_g, snap(y_diff1 + row_pitch - wf), L["poly"])
 
         # Gate poly contacts (licon + npc + li1 + mcon + m1 gate bus)
         y_gc = snap(0.5 * (y_g_bar0 + y_g_bar1))

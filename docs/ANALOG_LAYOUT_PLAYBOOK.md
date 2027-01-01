@@ -17,7 +17,9 @@ Structure every macro generator into three abstraction tiers so agents optimize 
    - Use a single PDK rules/layer dictionary (`SKY130_RULES`, `SKY130_MIM_RULES`) so porting to TSMC 180nm swaps only the adapter dict.
    - Expose explicit side-margin `met2` ports (`x_src`, `x_gate`, `x_drn`) outside active diffusion so vertical trunks never cross internal device jumpers.
 2. **Tier 2 — Matched Block Assemblers**
-   - **Differential Pairs:** Symmetric ABBA / BAAB split centered on `x = 0` with identical finger widths $W_f$ and lengths $L$; add outer dummy fingers tied to the tail source or supply on matched silicon macros.
+   - **Differential Pairs:** Symmetric ABBA / BAAB split centered on `x = 0` with identical finger widths $W_f$ and lengths $L$; add outer dummy fingers tied strictly to the quiet bulk rail:
+     - **NMOS Dummies → `VSSA` (or Ground):** Tying dummy gate, source, and drain to `VSSA` keeps the device firmly in accumulation/cut-off ($V_{GS} = 0\text{ V}$).
+     - **PMOS Dummies → `VDDA` (N-well potential):** Tying dummy gate, source, drain, and bulk to `VDDA` keeps $V_{GS} = 0\text{ V}$, ensuring the device stays completely off and avoids gate-to-bulk stress.
    - **Current Mirrors & Loads:** Interdigitate reference and mirror devices (`R-M-M-R`) with identical $W_f, L$.
    - **Guard Rings (`add_tap_ring`):** Wrap NMOS blocks in a full 4-sided `PTAP` ring (`VSSA`) and PMOS blocks in a full 4-sided `NTAP` ring (`VDDA3P3`) inside the unified `nwell` to isolate substrate noise and satisfy `nwell.4`.
 3. **Tier 3 — Symmetric Floorplan & Track Router**

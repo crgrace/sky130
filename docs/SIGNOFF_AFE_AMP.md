@@ -7,7 +7,9 @@ Part of the [Analog Layout Playbook](ANALOG_LAYOUT_PLAYBOOK.md). Use this checkl
 ## 1. Matching & Offset Signoff
 - [ ] Input differential pairs and current-mirror loads use symmetric common-centroid / mirror placement centered on `x = 0` (`A-B-B-A` or `M9`-centered mirror).
 - [ ] Uniform finger orientation, finger width ($W_f$), channel length ($L$), and poly pitch across every matched device.
-- [ ] **Perimeter dummy fingers** (≥ 1–2 fingers per outer edge) flank every matched transistor array for uniform STI stress and poly-etch loading.
+- [ ] **Perimeter dummy fingers** (≥ 1–2 fingers per outer edge) flank every matched transistor array for uniform STI stress and poly-etch loading:
+  - **NMOS Dummies → `VSSA`:** Gate/source/drain tied to `VSSA` ($V_{GS} = 0\text{ V}$, cut-off/accumulation).
+  - **PMOS Dummies → `VDDA`:** Gate/source/drain/bulk tied to `VDDA` ($V_{GS} = 0\text{ V}$, off, zero gate-to-bulk stress).
 - [ ] Active fingers sit well back from `nwell` edges to minimize Well Proximity Effect (WPE) $V_{th}$ shifts.
 
 ## 2. Noise & Substrate Isolation Signoff
