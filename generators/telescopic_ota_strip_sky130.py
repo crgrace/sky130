@@ -122,10 +122,13 @@ def route_m2_to_m3_bus(
     y_bus = snap(y_m3_bus)
 
     xs_used: list[float] = []
+    via_xs: list[float] = []
     for px, py in m2_ports_xy:
         px, py = snap(px), snap(py)
         add_rect(c, px - 0.5 * mw2, min(py, y_bus) - 0.20, px + 0.5 * mw2, max(py, y_bus) + 0.20, L["m2"])
-        add_via2(c, px, y_bus, rules)
+        if not any(abs(px - vx) < 0.42 for vx in via_xs):
+            add_via2(c, px, y_bus, rules)
+            via_xs.append(px)
         xs_used.append(px)
 
     x_lo, x_hi = min(xs_used) - 0.30, max(xs_used) + 0.30
