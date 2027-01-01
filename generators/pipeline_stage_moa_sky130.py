@@ -98,7 +98,7 @@ class MoAStageSpec:
 #   S9-17 :  1x2 @ 3.55 um (no corner dummy -> 1:1 -> 40.3 fF / 40.3 fF)
 MOA_SPECS: list[MoAStageSpec] = [
     MoAStageSpec("gigasphere_moa_stage1_tierA_sky130",     "M1", 1.00,  48, 8.0, 10, 4, 3.20, True,  True,  True,   8.0, 16.0, False),
-    MoAStageSpec("gigasphere_moa_stage2_tierB_sky130",     "M2", 0.50,  24, 8.0, 10, 4, 2.26, True,  False, True,  16.0, 32.0, False),
+    MoAStageSpec("gigasphere_moa_stage2_tierB_sky130",     "M2", 0.50,  24, 8.0, 10, 4, 2.26, True,  False, True,   8.0, 16.0, False),
     MoAStageSpec("gigasphere_moa_stage3_tierB_sky130",     "M3", 0.50,  24, 8.0,  5, 4, 2.26, True,  False, True,   8.0, 16.0, False),
     MoAStageSpec("gigasphere_moa_stage4to6_tierC_sky130",  "M4", 0.25,  16, 4.0,  3, 4, 2.05, True,  False, True,   4.0,  8.0, True),
     MoAStageSpec("gigasphere_moa_stage7to8_tierD_sky130",  "M7", 0.125, 16, 4.0,  3, 4, 2.05, True,  False, True,   4.0,  8.0, True),
