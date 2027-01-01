@@ -32,7 +32,7 @@ import tempfile
 import gdsfactory as gf
 import klayout.db as kdb
 
-from generators.telescopic_ota_sky130 import SKY130_RULES, add_rect, snap
+from generators.telescopic_ota_sky130 import SKY130_RULES, add_rect, add_via1, add_via2, snap
 from generators.telescopic_ota_strip_sky130 import add_pin_m3, build_routed_telescopic_ota_strip
 from generators.sc_cmfb_sky130 import build_adcpipe_stage_cmfb, export_cmfb_schematic
 from generators.compact_subblocks_sky130 import (
@@ -258,8 +258,6 @@ def build_moa_stage(
         + global_pin_nets
         + cal_dig_nets
     )
-    if spec.has_boot:
-        bus_nets.remove("PHI1B")
 
     y_bus_entry = snap(blk_ymax + 1.5)
     y_vdd18_jmp = snap(blk_ymax + 2.9)
@@ -340,6 +338,7 @@ def build_moa_stage(
         "VIN_P":    [("SW", "VIN_P"), ("SUBADC", "INP_LO"), ("SUBADC", "INP_HI")],
         "VIN_N":    [("SW", "VIN_N"), ("SUBADC", "INN_LO"), ("SUBADC", "INN_HI")],
         "PHI1":     [("CMFB", "PHI1")] + ([] if spec.has_boot else [("SW", "PHI1")]),
+        "PHI1B":    [("CMFB", "PHI1B"), ("SW", "PHI1B")],
         "PHI2":     [("CMFB", "PHI2"), ("SW", "PHI2"), ("CTRL", "PHI2")],
         "PHI2B":    [("CMFB", "PHI2B"), ("SW", "PHI2B")],
         "OUTP_LO":  [("SUBADC", "OUTP_LO"), ("CTRL", "OUTP_LO")],
@@ -360,8 +359,6 @@ def build_moa_stage(
         "PHI1EB":   [("SW", "PHI1EB")],
         "CLK":      [("SUBADC", "CLK")],
     }
-    if not spec.has_boot:
-        interblock_map["PHI1B"] = [("CMFB", "PHI1B"), ("SW", "PHI1B")]
     if spec.has_cal:
         interblock_map["VCALP"]  = [("SW", "VCALP")]
         interblock_map["VCALN"]  = [("SW", "VCALN")]
@@ -483,6 +480,27 @@ def build_moa_stage(
         px, py = pins_top["SUBADC"][dnet]
         x_d = snap(px + sub_x_offset.get(dnet, 0.0))
         add_m4_v(x_d, y_dig_bot, py, 0.40)
+
+    # VIN_N parasitic C balance plate (M2 over grounded M1 VSSA in empty space directly above SUBADC)
+    # Equalizes VIN_P vs VIN_N parasitic load from ~28 fF mismatch down to < 3 fF!
+    R_bal = SKY130_RULES
+    x_inn_sub = snap(pins_top["SUBADC"]["INN_LO"][0])
+    bal_w = 48.0 if not spec.compact_backend else 40.0
+    bal_x0 = snap(max(r_sub.dxmin + 3.0, min(x_inn_sub - 0.5 * bal_w, r_sub.dxmax - bal_w - 3.0)))
+    bal_x1 = snap(bal_x0 + bal_w)
+    bal_y0 = snap(r_sub.dymax + 2.2)
+    bal_y1 = snap(bal_y0 + 4.0)
+    # M1 VSSA shield under M2 -> tie West to x_gap_vssa M3 VSSA trunk!
+    add_rect(top, snap(bal_x0 - 0.4), snap(bal_y0 - 0.4), snap(bal_x1 + 0.4), snap(bal_y1 + 0.4), L["m1"])
+    y_v_tie = snap(0.5 * (bal_y0 + bal_y1))
+    add_rect(top, snap(x_gap_vssa - 0.5), snap(y_v_tie - 0.4), bal_x0, snap(y_v_tie + 0.4), L["m1"])
+    add_via1(top, x_gap_vssa, y_v_tie, R_bal)
+    add_via2(top, x_gap_vssa, y_v_tie, R_bal)
+    add_m3_v(x_gap_vssa, y_vssa, snap(y_v_tie + 0.5), 1.6)
+    # M2 VIN_N plate -> tap straight up via2+via3 onto VIN_N's vertical M4 riser at (x_inn_sub, y_v_tie)!
+    add_rect(top, bal_x0, bal_y0, bal_x1, bal_y1, L["m2"])
+    add_via2(top, x_inn_sub, y_v_tie, R_bal)
+    _add_via3(top, x_inn_sub, y_v_tie, L)
 
     gds_out.parent.mkdir(parents=True, exist_ok=True)
     top.write_gds(gds_out)

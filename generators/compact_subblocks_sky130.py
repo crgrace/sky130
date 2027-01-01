@@ -595,7 +595,10 @@ def _build_half_switch_bank(
         ("PHI1E", f"VSUM_{s}", "VCM",      "PHI1E",   "PHI1EB"),
     ]
     if not has_boot:
-        base = [("IN", f"VIN_{s}", f"CS_{s}", "PHI1", "PHI1B")] + base
+        base = [
+            ("IN",  f"VIN_{s}", f"CS_{s}", "PHI1", "PHI1B"),
+            ("INF", f"VIN_{s}", f"CF_{s}", "PHI1", "PHI1B"),
+        ] + base
     if has_cal:
         base += [
             ("CALP", f"CS_{s}", "VCALP",    "EN_CALP", "ENB_CALP"),
@@ -611,16 +614,19 @@ def _build_half_switch_bank(
     if has_boot:
         boot_c, boot_i = build_mos_block(f"{name}_BM", False, 40.0, 0.50, R, n_dummy=0)
         bchg_c, bchg_i = build_mos_block(f"{name}_BC", True,   8.0, 0.50, R, n_dummy=0)
+        # True flip-around bootstrapped sampling onto BOTH CS and CF during PHI1!
+        # XM_BCHG gated by PHI1B (ON during PHI1, OFF during PHI2) -> ZERO crowbar with XM_BDIS (PHI2)!
         nmos_list.append((boot_c, boot_i, f"VIN_{s}", f"VBOOT_{s}", f"CS_{s}"))
+        nmos_list.append((boot_c, boot_i, f"VIN_{s}", f"VBOOT_{s}", f"CF_{s}"))
         nmos_list.append((tgn_c,  tgn_i,  f"VBOOT_{s}", "PHI2", "VSSA"))
-        pmos_list.append((bchg_c, bchg_i, f"VBOOT_{s}", "PHI2B", "VDDA3P3"))
+        pmos_list.append((bchg_c, bchg_i, f"VBOOT_{s}", "PHI1B", "VDDA3P3"))
     for _, na, nb, gn, gp in base:
         nmos_list.append((tgn_c, tgn_i, na, gn, nb))
         pmos_list.append((tgp_c, tgp_i, na, gp, nb))
 
     track_names = ["VSSA", "VDDA3P3", f"VIN_{s}", f"CS_{s}", f"CF_{s}", f"VSUM_{s}", f"OUT{s}", "VREFP", "VREFN", "VCM"]
     if has_boot:
-        track_names.append(f"VBOOT_{s}")
+        track_names += [f"VBOOT_{s}", "PHI1B"]
     else:
         track_names += ["PHI1", "PHI1B"]
     track_names += ["PHI1E", "PHI1EB", "PHI2", "PHI2B", "EN_REFP", "ENB_REFP", "EN_REFN", "ENB_REFN", "EN_VCM", "ENB_VCM"]
@@ -796,7 +802,9 @@ def build_folded_switch_bank(
     ports = ["VIN_P", "VIN_N", "CS_P", "CS_N", "CF_P", "CF_N", "VSUM_P", "VSUM_N", "OUTP", "OUTN", "VREFP", "VREFN", "VCM"]
     if has_cal:
         ports += ["VCALP", "VCALN", "MCAL_P", "MCAL_N"]
-    if not has_boot:
+    if has_boot:
+        ports += ["PHI1B"]
+    else:
         ports += ["PHI1", "PHI1B"]
     ports += ["PHI1E", "PHI1EB", "PHI2", "PHI2B", "EN_REFP", "ENB_REFP", "EN_REFN", "ENB_REFN", "EN_VCM", "ENB_VCM"]
     if has_cal:
@@ -807,11 +815,12 @@ def build_folded_switch_bank(
     if has_boot:
         for s in ("P", "N"):
             sp_lines += [
-                f"XM_BOOT_{s} VIN_{s} VBOOT_{s} CS_{s} VSSA sky130_fd_pr__nfet_g5v0d10v5 w=40 l=0.5",
-                f"XM_BCHG_{s} VBOOT_{s} PHI2B VDDA3P3 VDDA3P3 sky130_fd_pr__pfet_g5v0d10v5 w=8 l=0.5",
-                f"XM_BDIS_{s} VBOOT_{s} PHI2  VSSA    VSSA    sky130_fd_pr__nfet_g5v0d10v5 w={w_n:g} l=0.5",
-                f"XCBOOT_{s}0 VBOOT_{s} VIN_{s} sky130_fd_pr__cap_mim_m3_1 w=19.4 l=19.4",
-                f"XCBOOT_{s}1 VBOOT_{s} VIN_{s} sky130_fd_pr__cap_mim_m3_1 w=19.4 l=19.4",
+                f"XM_BOOT_{s}  VIN_{s} VBOOT_{s} CS_{s} VSSA sky130_fd_pr__nfet_g5v0d10v5 w=40 l=0.5",
+                f"XM_BOOTF_{s} VIN_{s} VBOOT_{s} CF_{s} VSSA sky130_fd_pr__nfet_g5v0d10v5 w=40 l=0.5",
+                f"XM_BCHG_{s}  VBOOT_{s} PHI1B VDDA3P3 VDDA3P3 sky130_fd_pr__pfet_g5v0d10v5 w=8 l=0.5",
+                f"XM_BDIS_{s}  VBOOT_{s} PHI2  VSSA    VSSA    sky130_fd_pr__nfet_g5v0d10v5 w={w_n:g} l=0.5",
+                f"XCBOOT_{s}0  VBOOT_{s} VIN_{s} sky130_fd_pr__cap_mim_m3_1 w=19.4 l=19.4",
+                f"XCBOOT_{s}1  VBOOT_{s} VIN_{s} sky130_fd_pr__cap_mim_m3_1 w=19.4 l=19.4",
             ]
     for s in ("P", "N"):
         tlist = [
@@ -822,7 +831,10 @@ def build_folded_switch_bank(
             ("PHI1E", f"VSUM_{s}", "VCM", "PHI1E",  "PHI1EB"),
         ]
         if not has_boot:
-            tlist = [("IN", f"VIN_{s}", f"CS_{s}", "PHI1", "PHI1B")] + tlist
+            tlist = [
+                ("IN",  f"VIN_{s}", f"CS_{s}", "PHI1", "PHI1B"),
+                ("INF", f"VIN_{s}", f"CF_{s}", "PHI1", "PHI1B"),
+            ] + tlist
         if has_cal:
             tlist += [
                 ("CALP", f"CS_{s}", "VCALP", "EN_CALP", "ENB_CALP"),
