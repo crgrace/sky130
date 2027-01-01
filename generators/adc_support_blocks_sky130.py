@@ -172,12 +172,89 @@ def build_adc_clkgen_spine() -> gf.Component:
     return c
 
 
+def build_stacked_decap(name: str, label: str, w_um: float = 36.0, h_um: float = 35.0) -> gf.Component:
+    """Stacked 3.3 V thick-oxide NMOS MOSCAP + `cap_mim_m3_1` MIM decoupling cell.
+    Provides both gate-oxide capacitance (~5 fF/um^2) and M3-M4 MIM (~2 fF/um^2)
+    in the same footprint with continuous 3.0 um VSSA_CH / VDDA3P3_CH rails."""
+    R = SKY130_RULES
+    L = R["layers"]
+    via3_layer = (70, 44)
+    m4_layer = (71, 20)
+    capm_layer = (89, 44)
+    m4_lbl = (71, 5)
+
+    c = gf.Component(name)
+    # 1. Bottom thick-oxide NMOS MOSCAP array (source/drain/bulk tied to VSSA)
+    mcap, _ = build_mos_block(f"{name}_MOS", False, 64.0, 2.00)
+    rm = c.add_ref(mcap)
+    rm.dmove((snap(-rm.dxmin), snap(4.0 - rm.dymin)))
+    x_max = snap(max(w_um, rm.dxmax))
+    y_top_mos = snap(max(h_um - 6.0, rm.dymax + 2.0))
+
+    add_tap_strip(c, 1.0, snap(x_max - 1.0), 1.5, is_ntap=False)
+    hvi_e = R["hvi_enc"]
+    add_rect(c, -hvi_e - 1.0, 1.5 - 0.20 - hvi_e - 0.4, snap(x_max + hvi_e + 1.0), snap(rm.dymax + hvi_e + 0.5), L["hvi"])
+
+    # 2. Stacked MIM cap (`cap_mim_m3_1`: M3-capm-M4) directly above MOSCAP
+    #    Leave generous clearance from bottom/top M3 rails (capm.2b_a).
+    mx0, my0 = 2.0, 5.0
+    mx1, my1 = snap(x_max - 2.0), snap(y_top_mos - 1.0)
+    add_rect(c, mx0 - 0.25, my0 - 0.25, mx1 + 0.25, my1 + 0.25, L["m3"])
+    add_rect(c, mx0, my0, mx1, my1, capm_layer)
+    add_rect(c, mx0 + 0.15, my0 + 0.15, mx1 - 0.15, my1 - 0.15, m4_layer)
+    # Sparse via3 grid inside capm (exact 0.20x0.20 um, >= 0.40 um pitch, >= 0.25 um enc)
+    vx = snap(mx0 + 0.60)
+    while vx + 0.20 <= mx1 - 0.60 + 1e-6:
+        vy = snap(my0 + 0.60)
+        while vy + 0.20 <= my1 - 0.60 + 1e-6:
+            add_rect(c, vx, vy, vx + 0.20, vy + 0.20, via3_layer)
+            vy = snap(vy + 3.00)
+        vx = snap(vx + 3.00)
+
+    # 3. Continuous 3.0 um VSSA_CH (bottom) & VDDA3P3_CH (top) rails
+    y_vssa = 1.5
+    y_vdda = snap(y_top_mos + 2.5)
+    add_rect(c, -1.0, 0.0, snap(x_max + 1.0), 3.0, L["m3"])
+    add_rect(c, -1.0, snap(y_vdda - 1.5), snap(x_max + 1.0), snap(y_vdda + 1.5), L["m3"])
+    c.add_label("VSSA_CH", position=(snap(0.5 * x_max), y_vssa), layer=L["m3_lbl"])
+    c.add_label("VDDA3P3_CH", position=(snap(0.5 * x_max), y_vdda), layer=L["m3_lbl"])
+    c.add_label(label, position=(snap(0.5 * (mx0 + mx1)), snap(0.5 * (my0 + my1))), layer=m4_lbl)
+    return c
+
+
+def build_vref_decap_bank() -> gf.Component:
+    """Matched VREFP & VREFN stacked MOSCAP+MIM decoupling bank (~4 pF each)."""
+    c = gf.Component("gigasphere_vref_decap_bank_sky130")
+    cp = build_stacked_decap("decap_vrefp", "VREFP_DECAP_4PF", w_um=36.0, h_um=34.0)
+    cn = build_stacked_decap("decap_vrefn", "VREFN_DECAP_4PF", w_um=36.0, h_um=34.0)
+    rp = c.add_ref(cp)
+    rp.dmove((0.0, 0.0))
+    rn = c.add_ref(cn)
+    rn.dmove((snap(rp.dxmax + 4.0), 0.0))
+    return c
+
+
+def build_vb_filter_bank() -> gf.Component:
+    """4x matched stacked MOSCAP+MIM RC filter caps for VB<1:4>
+    (VB_TAIL, VB_NCAS, VB_PCAS, VB_PLOAD_REF; ~1.0 pF each)."""
+    c = gf.Component("gigasphere_vb_filter_bank_sky130")
+    x = 0.0
+    for idx, bname in enumerate(("VB1_TAIL", "VB2_NCAS", "VB3_PCAS", "VB4_PLOAD"), start=1):
+        cell = build_stacked_decap(f"vb_filt_{idx}", f"{bname}_1PF", w_um=20.0, h_um=34.0)
+        r = c.add_ref(cell)
+        r.dmove((snap(x - r.dxmin), 0.0))
+        x = snap(r.dxmax + 3.0)
+    return c
+
+
 def main() -> None:
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     for fn, fname in [
         (build_adcpipe_threshold_gen, "gigasphere_adcpipe_threshold_gen_sky130.gds"),
         (build_adc_bias_top, "gigasphere_adc_bias_top_sky130.gds"),
         (build_adc_clkgen_spine, "gigasphere_adc_clkgen_spine_sky130.gds"),
+        (build_vref_decap_bank, "gigasphere_vref_decap_bank_sky130.gds"),
+        (build_vb_filter_bank, "gigasphere_vb_filter_bank_sky130.gds"),
     ]:
         comp = fn()
         p = OUT_DIR / fname

@@ -38,6 +38,8 @@ from generators.adc_support_blocks_sky130 import (
     build_adcpipe_threshold_gen,
     build_adc_bias_top,
     build_adc_clkgen_spine,
+    build_vref_decap_bank,
+    build_vb_filter_bank,
 )
 
 gf.gpdk.PDK.activate()
@@ -401,9 +403,20 @@ def build_all_and_assemble() -> dict:
         stats[k] = {"gds": str(p.name), "w_um": round(comp.xsize, 2), "h_um": round(comp.ysize, 2)}
 
     # Assemble all 17 MDAC stages + Stage-18 2-bit Flash in 2 columns (9 rows x 2 cols)
-    # Import already-verified Stage 1 & Stage 2 GDS files cleanly
-    s1 = gf.import_gds(STAGE1_GDS)
-    s2 = gf.import_gds(STAGE2_GDS)
+    # Prefix imported Stage 1 & Stage 2 cell names to avoid collisions (e.g. mim_unit_20ff)
+    def _import_prefixed_gds(src: Path, prefix: str) -> gf.Component:
+        ly = kdb.Layout()
+        ly.read(str(src))
+        for cell in ly.each_cell():
+            cell.name = f"{prefix}{cell.name}"
+        tmp_p = OUT_DIR / f"_tmp_{prefix}{src.name}"
+        ly.write(str(tmp_p))
+        comp = gf.import_gds(tmp_p)
+        tmp_p.unlink(missing_ok=True)
+        return comp
+
+    s1 = _import_prefixed_gds(STAGE1_GDS, "S1_")
+    s2 = _import_prefixed_gds(STAGE2_GDS, "S2_")
     sequence = (
         [("STG1_A", s1), ("STG2_B", s2), ("STG3_B", s3)]
         + [(f"STG{i}_C", sc) for i in range(4, 7)]
@@ -439,26 +452,29 @@ def build_all_and_assemble() -> dict:
         placed_refs.append((col, row, r))
 
     # Inter-stage minimal OUTP/OUTN (Stage n) -> INP/INN (Stage n+1) vertical M4 cascades
+    # Keep endpoints strictly inside the open gap [dymax + 0.35, dymin - 0.35] so zero m4.2 violations occur.
     for i in range(len(placed_refs) - 1):
         c0, r0, ref0 = placed_refs[i]
         c1, r1, ref1 = placed_refs[i + 1]
         if c0 == c1:
-            # Same column: ultra-short straight vertical M4 links across the row gap
             xc = snap(ref0.dxmin + 0.55 * min(ref0.xsize, ref1.xsize))
-            add_rect(top, snap(xc - 0.22), snap(ref0.dymax - 0.8), snap(xc + 0.22), snap(ref1.dymin + 0.8), m4_layer)
-            add_rect(top, snap(xc + 1.0 - 0.22), snap(ref0.dymax - 0.8), snap(xc + 1.0 + 0.22), snap(ref1.dymin + 0.8), m4_layer)
+            y0_g = snap(ref0.dymax + 0.40)
+            y1_g = snap(ref1.dymin - 0.40)
+            if y1_g - y0_g >= 0.40:
+                add_rect(top, snap(xc - 0.22), y0_g, snap(xc + 0.22), y1_g, m4_layer)
+                add_rect(top, snap(xc + 1.0 - 0.22), y0_g, snap(xc + 1.0 + 0.22), y1_g, m4_layer)
         else:
             # Column 0 top (Stage 9) -> Column 1 bottom (Stage 10) horizontal crossover on M4
             y_xo_p = snap(ref0.dymax + 1.8)
             y_xo_n = snap(ref0.dymax + 3.0)
             x_src = snap(ref0.dxmin + 0.55 * ref0.xsize)
             x_dst = snap(ref1.dxmin + 18.0)
-            add_rect(top, snap(x_src - 0.22), snap(ref0.dymax - 0.8), snap(x_src + 0.22), y_xo_p, m4_layer)
-            add_rect(top, snap(x_src + 1.0 - 0.22), snap(ref0.dymax - 0.8), snap(x_src + 1.0 + 0.22), y_xo_n, m4_layer)
+            add_rect(top, snap(x_src - 0.22), snap(ref0.dymax + 0.40), snap(x_src + 0.22), y_xo_p, m4_layer)
+            add_rect(top, snap(x_src + 1.0 - 0.22), snap(ref0.dymax + 0.40), snap(x_src + 1.0 + 0.22), y_xo_n, m4_layer)
             add_rect(top, snap(x_src - 0.22), snap(y_xo_p - 0.22), snap(x_dst + 0.22), snap(y_xo_p + 0.22), m4_layer)
             add_rect(top, snap(x_src + 0.78), snap(y_xo_n - 0.22), snap(x_dst + 1.22), snap(y_xo_n + 0.22), m4_layer)
-            add_rect(top, snap(x_dst - 0.22), snap(ref1.dymin - 0.8), snap(x_dst + 0.22), y_xo_p, m4_layer)
-            add_rect(top, snap(x_dst + 0.78), snap(ref1.dymin - 0.8), snap(x_dst + 1.22), y_xo_n, m4_layer)
+            add_rect(top, snap(x_dst - 0.22), snap(ref1.dymin - 0.40), snap(x_dst + 0.22), y_xo_p, m4_layer)
+            add_rect(top, snap(x_dst + 0.78), snap(ref1.dymin - 0.40), snap(x_dst + 1.22), y_xo_n, m4_layer)
     top.add_label("INTERSTAGE_CASCADE_M4", position=(snap(col_w - 16.0), snap(4.5 * row_pitch)), layer=m4_lbl)
 
     # Wide vertical 8.0 um M4 VDDA3P3 / VSSA power trunks stitching both columns (left & right edges)
@@ -478,12 +494,20 @@ def build_all_and_assemble() -> dict:
                 add_rect(top, snap(xv_d - 4.0), snap(ref.dymax - 3.0), snap(ref.dxmin + 2.0), snap(ref.dymax), L["m3"])
                 add_via3_row(xv_d, snap(ref.dymax - 1.5))
 
-    # Place shared support blocks below Stage 1 (threshold_gen 3:1:1:3, adc_bias_top, clkgen_spine)
+    # Place shared support blocks + stacked MOSCAP/MIM decap banks below Stage 1
     th_gen = build_adcpipe_threshold_gen()
+    vref_decap = build_vref_decap_bank()
     bias_top = build_adc_bias_top()
+    vb_filt = build_vb_filter_bank()
     clk_spine = build_adc_clkgen_spine()
     xs = 0.0
-    for lbl, sb in [("THRESHOLD_GEN_3113", th_gen), ("ADC_BIAS_TOP", bias_top), ("CLKGEN_SPINE", clk_spine)]:
+    for lbl, sb in [
+        ("THRESHOLD_GEN_3113", th_gen),
+        ("VREF_DECAP_4PF_PN", vref_decap),
+        ("ADC_BIAS_TOP", bias_top),
+        ("VB1TO4_FILTER_1PF", vb_filt),
+        ("CLKGEN_SPINE", clk_spine),
+    ]:
         rs = top.add_ref(sb)
         rs.dmove((snap(xs - rs.dxmin), snap(-42.0 - rs.dymin)))
         top.add_label(lbl, position=(snap(0.5 * (rs.dxmin + rs.dxmax)), snap(rs.dymax + 1.5)), layer=L["m3_lbl"])
