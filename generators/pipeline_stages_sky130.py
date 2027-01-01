@@ -34,6 +34,11 @@ from generators.telescopic_ota_sky130 import (
 from generators.mdac_mim_cap_array_sky130 import SKY130_MIM_RULES, build_mim_unit
 from generators.sc_cmfb_sky130 import build_adcpipe_stage_cmfb
 from generators.subadc_1p5b_sky130 import build_subadc_1p5b
+from generators.adc_support_blocks_sky130 import (
+    build_adcpipe_threshold_gen,
+    build_adc_bias_top,
+    build_adc_clkgen_spine,
+)
 
 gf.gpdk.PDK.activate()
 
@@ -97,6 +102,19 @@ def _build_scaled_ota_strip(name: str, scale: float, sizing_json: Path = DEFAULT
     add_rect(top, -1.0, snap(y_vdda - 1.5), snap(x_max + 1.0), snap(y_vdda + 1.5), L["m3"])
     top.add_label("VSSA", position=(snap(0.5 * x_max), y_vssa), layer=L["m3_lbl"])
     top.add_label("VDDA3P3", position=(snap(0.5 * x_max), y_vdda), layer=L["m3_lbl"])
+
+    # Internal M1-M3 horizontal routing channel between NMOS & PMOS strips (INP/INN/VB_NCAS/OUTN/OUTP/VB_PCAS)
+    y_ch0 = snap(max(r.dymax for r in nmos_refs) + 0.6)
+    for idx_t, (net, w_t) in enumerate([
+        ("INP", 0.36), ("INN", 0.36), ("VB_NCAS", 0.32),
+        ("OUTN", 0.40), ("OUTP", 0.40), ("VB_PCAS", 0.32),
+    ]):
+        yt = snap(y_ch0 + idx_t * 0.55)
+        add_rect(top, 0.5, snap(yt - 0.5 * w_t), snap(x_max - 0.5), snap(yt + 0.5 * w_t), L["m1"])
+        top.add_label(net, position=(snap(0.5 * x_max), yt), layer=L["m1_lbl"])
+    # Bias port labels for shared bias spine hookup
+    top.add_label("VB_TAIL", position=(snap(0.5 * (nmos_refs[0].dxmin + nmos_refs[0].dxmax)), snap(y_vssa + 2.2)), layer=L["m1_lbl"])
+    top.add_label("VB_PLOAD", position=(snap(0.5 * (pmos_refs[-1].dxmin + pmos_refs[-1].dxmax)), snap(y_vdda - 2.2)), layer=L["m1_lbl"])
     return top
 
 
@@ -396,14 +414,86 @@ def build_all_and_assemble() -> dict:
     assert len(sequence) == 18
 
     top = gf.Component("gigasphere_pipeline_18stage_sky130")
-    col_w = max(b.xsize for _, b in sequence) + 12.0
-    row_pitch = 78.0
+    L = SKY130_RULES["layers"]
+    via3_layer = (70, 44)
+    m4_layer = (71, 20)
+    m4_lbl = (71, 5)
+
+    def add_via3_row(cx: float, cy: float, n: int = 3, pitch: float = 0.60) -> None:
+        w = 0.20
+        x0 = cx - 0.5 * (n - 1) * pitch
+        for i in range(n):
+            vx = snap(x0 + i * pitch)
+            add_rect(top, vx - 0.5 * w, cy - 0.5 * w, vx + 0.5 * w, cy + 0.5 * w, via3_layer)
+
+    col_w = max(b.xsize for _, b in sequence) + 32.0  # room for vertical power & bias trunks
+    row_pitch = 82.0
+    placed_refs = []
     for idx, (lbl, blk) in enumerate(sequence):
         col = idx // 9
         row = idx % 9
+        # Alternate X-offset alignment for minimal stage-to-stage OUTP/OUTN -> INP/INN cascade wiring
         r = top.add_ref(blk)
         r.dmove((snap(col * col_w - r.dxmin), snap(row * row_pitch - r.dymin)))
-        top.add_label(lbl, position=(snap(r.dxmin + 10.0), snap(r.dymin + 4.0)), layer=SKY130_RULES["layers"]["m3_lbl"])
+        top.add_label(lbl, position=(snap(r.dxmin + 10.0), snap(r.dymin + 4.0)), layer=L["m3_lbl"])
+        placed_refs.append((col, row, r))
+
+    # Inter-stage minimal OUTP/OUTN (Stage n) -> INP/INN (Stage n+1) vertical M4 cascades
+    for i in range(len(placed_refs) - 1):
+        c0, r0, ref0 = placed_refs[i]
+        c1, r1, ref1 = placed_refs[i + 1]
+        if c0 == c1:
+            # Same column: ultra-short straight vertical M4 links across the row gap
+            xc = snap(ref0.dxmin + 0.55 * min(ref0.xsize, ref1.xsize))
+            add_rect(top, snap(xc - 0.22), snap(ref0.dymax - 0.8), snap(xc + 0.22), snap(ref1.dymin + 0.8), m4_layer)
+            add_rect(top, snap(xc + 1.0 - 0.22), snap(ref0.dymax - 0.8), snap(xc + 1.0 + 0.22), snap(ref1.dymin + 0.8), m4_layer)
+        else:
+            # Column 0 top (Stage 9) -> Column 1 bottom (Stage 10) horizontal crossover on M4
+            y_xo_p = snap(ref0.dymax + 1.8)
+            y_xo_n = snap(ref0.dymax + 3.0)
+            x_src = snap(ref0.dxmin + 0.55 * ref0.xsize)
+            x_dst = snap(ref1.dxmin + 18.0)
+            add_rect(top, snap(x_src - 0.22), snap(ref0.dymax - 0.8), snap(x_src + 0.22), y_xo_p, m4_layer)
+            add_rect(top, snap(x_src + 1.0 - 0.22), snap(ref0.dymax - 0.8), snap(x_src + 1.0 + 0.22), y_xo_n, m4_layer)
+            add_rect(top, snap(x_src - 0.22), snap(y_xo_p - 0.22), snap(x_dst + 0.22), snap(y_xo_p + 0.22), m4_layer)
+            add_rect(top, snap(x_src + 0.78), snap(y_xo_n - 0.22), snap(x_dst + 1.22), snap(y_xo_n + 0.22), m4_layer)
+            add_rect(top, snap(x_dst - 0.22), snap(ref1.dymin - 0.8), snap(x_dst + 0.22), y_xo_p, m4_layer)
+            add_rect(top, snap(x_dst + 0.78), snap(ref1.dymin - 0.8), snap(x_dst + 1.22), y_xo_n, m4_layer)
+    top.add_label("INTERSTAGE_CASCADE_M4", position=(snap(col_w - 16.0), snap(4.5 * row_pitch)), layer=m4_lbl)
+
+    # Wide vertical 8.0 um M4 VDDA3P3 / VSSA power trunks stitching both columns (left & right edges)
+    y_top_all = snap(max(r.dymax for _, _, r in placed_refs) + 6.0)
+    y_bot_all = snap(-46.0)
+    for col in (0, 1):
+        xv_s = snap(col * col_w - 12.0)
+        xv_d = snap(col * col_w - 22.0)
+        add_rect(top, snap(xv_s - 4.0), y_bot_all, snap(xv_s + 4.0), y_top_all, m4_layer)
+        add_rect(top, snap(xv_d - 4.0), y_bot_all, snap(xv_d + 4.0), y_top_all, m4_layer)
+        top.add_label("VSSA_TRUNK", position=(xv_s, snap(0.5 * (y_bot_all + y_top_all))), layer=m4_lbl)
+        top.add_label("VDDA3P3_TRUNK", position=(xv_d, snap(0.5 * (y_bot_all + y_top_all))), layer=m4_lbl)
+        for c, _, ref in placed_refs:
+            if c == col:
+                add_rect(top, snap(xv_s - 4.0), snap(ref.dymin), snap(ref.dxmin + 2.0), snap(ref.dymin + 3.0), L["m3"])
+                add_via3_row(xv_s, snap(ref.dymin + 1.5))
+                add_rect(top, snap(xv_d - 4.0), snap(ref.dymax - 3.0), snap(ref.dxmin + 2.0), snap(ref.dymax), L["m3"])
+                add_via3_row(xv_d, snap(ref.dymax - 1.5))
+
+    # Place shared support blocks below Stage 1 (threshold_gen 3:1:1:3, adc_bias_top, clkgen_spine)
+    th_gen = build_adcpipe_threshold_gen()
+    bias_top = build_adc_bias_top()
+    clk_spine = build_adc_clkgen_spine()
+    xs = 0.0
+    for lbl, sb in [("THRESHOLD_GEN_3113", th_gen), ("ADC_BIAS_TOP", bias_top), ("CLKGEN_SPINE", clk_spine)]:
+        rs = top.add_ref(sb)
+        rs.dmove((snap(xs - rs.dxmin), snap(-42.0 - rs.dymin)))
+        top.add_label(lbl, position=(snap(0.5 * (rs.dxmin + rs.dxmax)), snap(rs.dymax + 1.5)), layer=L["m3_lbl"])
+        xs = snap(rs.dxmax + 12.0)
+
+    # Shared bias distribution spine (M4) running up column 0 and column 1
+    for bi, bname in enumerate(("VB_TAIL_BUS", "VB_NCAS_BUS", "VB_PCAS_BUS", "VB_PLOAD_REF_BUS")):
+        xb = snap(col_w - 6.0 + bi * 1.4)
+        add_rect(top, snap(xb - 0.25), -40.0, snap(xb + 0.25), y_top_all, m4_layer)
+        top.add_label(bname, position=(xb, -20.0), layer=m4_lbl)
 
     top.write_gds(FULL_OUT)
     stats["full_18stage"] = {"gds": FULL_OUT.name, "w_um": round(top.xsize, 2), "h_um": round(top.ysize, 2)}
