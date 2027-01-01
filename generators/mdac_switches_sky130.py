@@ -148,12 +148,12 @@ def build_stage1_switch_bank() -> gf.Component:
     rcb_p.dmove((snap(x_cb - rcb_p.dxmin), snap(rcb_n.dymax + 3.0 - rcb_p.dymin)))
     top.add_label("CBOOT_P_1P5PF", position=(snap(0.5 * (rcb_p.dxmin + rcb_p.dxmax)), snap(0.5 * (rcb_p.dymin + rcb_p.dymax))), layer=L["m3_lbl"])
 
-    # Horizontal M3 VDDA3P3 (top) and VSSA (bottom) channel rails
+    # Horizontal M3 VDDA3P3 (top) and VSSA (bottom) channel rails (3.0 um EM/IR-safe)
     x_all_max = max(x_max_fet, rcb_p.dxmax)
-    y_vssa = snap(y_ptap - 2.0)
-    y_vdda = snap(max(y_ntap + 2.0, rcb_p.dymax + 2.0))
-    add_rect(top, -1.0, y_vssa - 0.75, x_all_max + 1.0, y_vssa + 0.75, L["m3"])
-    add_rect(top, -1.0, y_vdda - 0.75, x_all_max + 1.0, y_vdda + 0.75, L["m3"])
+    y_vssa = snap(y_ptap - 3.0)
+    y_vdda = snap(max(y_ntap + 3.0, rcb_p.dymax + 3.0))
+    add_rect(top, -1.0, y_vssa - 1.5, x_all_max + 1.0, y_vssa + 1.5, L["m3"])
+    add_rect(top, -1.0, y_vdda - 1.5, x_all_max + 1.0, y_vdda + 1.5, L["m3"])
     top.add_label("VSSA", position=(snap(0.5 * x_all_max), y_vssa), layer=L["m3_lbl"])
     top.add_label("VDDA3P3", position=(snap(0.5 * x_all_max), y_vdda), layer=L["m3_lbl"])
 

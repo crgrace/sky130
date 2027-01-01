@@ -176,12 +176,12 @@ def build_subadc_1p5b() -> gf.Component:
     r_hi = top.add_ref(s_hi); r_hi.dmove((snap(r_lo.dxmax + 6.0), 0.0))
 
     xmin, xmax = snap(top.dxmin), snap(top.dxmax)
-    y_vssa = snap(top.dymin - 2.8)
-    y_vdda = snap(top.dymax + 2.8)
-    add_rect(top, xmin, y_vssa - 1.0, xmax, y_vssa + 1.0, L["m3"])
-    add_rect(top, xmin, y_vdda - 1.0, xmax, y_vdda + 1.0, L["m3"])
-    add_pin_m3(top, "VSSA", snap(0.5 * (xmin + xmax)), y_vssa, w=2.0, h=1.4)
-    add_pin_m3(top, "VDDA3P3", snap(0.5 * (xmin + xmax)), y_vdda, w=2.0, h=1.4)
+    y_vssa = snap(top.dymin - 3.2)
+    y_vdda = snap(top.dymax + 3.2)
+    add_rect(top, xmin, y_vssa - 1.5, xmax, y_vssa + 1.5, L["m3"])
+    add_rect(top, xmin, y_vdda - 1.5, xmax, y_vdda + 1.5, L["m3"])
+    add_pin_m3(top, "VSSA", snap(0.5 * (xmin + xmax)), y_vssa, w=2.0, h=1.8)
+    add_pin_m3(top, "VDDA3P3", snap(0.5 * (xmin + xmax)), y_vdda, w=2.0, h=1.8)
     return top
 
 

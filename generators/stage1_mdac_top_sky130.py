@@ -169,12 +169,12 @@ def build_stage1_mdac_top() -> gf.Component:
         refs.append((name, r))
         x_cursor = snap(r.dxmax + 6.0)
 
-    # Continuous top VDDA3P3 and bottom VSSA M3 channel rails spanning the full slice
+    # Continuous top VDDA3P3 and bottom VSSA M3 channel rails (5.0 um wide for full 754 um span EM/IR)
     xmin, xmax = snap(top.dxmin), snap(top.dxmax)
-    y_vssa = snap(top.dymin - 2.5)
-    y_vdda = snap(top.dymax + 2.5)
-    add_rect(top, xmin, y_vssa - 1.0, xmax, y_vssa + 1.0, L["m3"])
-    add_rect(top, xmin, y_vdda - 1.0, xmax, y_vdda + 1.0, L["m3"])
+    y_vssa = snap(top.dymin - 3.5)
+    y_vdda = snap(top.dymax + 3.5)
+    add_rect(top, xmin, y_vssa - 2.5, xmax, y_vssa + 2.5, L["m3"])
+    add_rect(top, xmin, y_vdda - 2.5, xmax, y_vdda + 2.5, L["m3"])
     top.add_label("VSSA_CH", position=(snap(0.5 * (xmin + xmax)), y_vssa), layer=L["m3_lbl"])
     top.add_label("VDDA3P3_CH", position=(snap(0.5 * (xmin + xmax)), y_vdda), layer=L["m3_lbl"])
 
