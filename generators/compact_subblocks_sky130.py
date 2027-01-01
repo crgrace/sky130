@@ -400,7 +400,7 @@ def _build_comp_slice_param(tag: str, capm_w: float = 3.20) -> tuple[gf.Componen
         ("VDD18", "FN",   "OUTP"), ("VDD18", "FP",   "OUTN"),
         ("VDD18", "OUTN", "OUTP"), ("VDD18", "OUTP", "OUTN"),
     ]
-    cmp_x0 = snap(r_cap.dxmax + 6.5)
+    cmp_x0 = snap(r_cap.dxmax + 9.5)
     net_m2_ports: dict[str, list[tuple[float, float]]] = {n: [] for n in track_names}
     xn = cmp_x0
     n_refs = []
@@ -446,7 +446,7 @@ def _build_comp_slice_param(tag: str, capm_w: float = 3.20) -> tuple[gf.Componen
         elif net == "INP":
             add_rect(top, snap(x_cap_col[net] - 0.30), snap(yt - 0.22), snap(x_cap_col[net] + 2.60), snap(yt + 0.22), L["m3"])
         elif net == "REF":
-            add_rect(top, snap(x_cap_col[net] - 0.30), snap(yt - 0.22), snap(x_cap_col[net] + 5.60), snap(yt + 0.22), L["m3"])
+            add_rect(top, snap(x_cap_col[net] - 0.30), snap(yt - 0.22), snap(x_cap_col[net] + 7.20), snap(yt + 0.22), L["m3"])
 
     for net, key in (("REF", "REF_M2"), ("INP", "INP_M2")):
         sx, sy = cports[key]

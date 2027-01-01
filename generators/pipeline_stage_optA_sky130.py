@@ -207,6 +207,8 @@ def build_optA_stage(
     if spec.has_cal:
         global_pin_nets += ["VCALP", "VCALN", "MCAL_P", "MCAL_N"]
 
+    cal_dig_nets = ["FORCE_CM"] + (["CAL_EN", "CAL_SEL", "MCAL_EN"] if spec.has_cal else [])
+
     bus_nets = (
         [
             "OUTP", "OUTN", "VB_PLOAD", "VSUM_P", "VSUM_N",
@@ -216,6 +218,7 @@ def build_optA_stage(
         ]
         + en_nets
         + global_pin_nets
+        + cal_dig_nets
     )
     if spec.has_boot:
         bus_nets.remove("PHI1B")
@@ -316,6 +319,9 @@ def build_optA_stage(
     # Local 3.3V switch enables: CTRL -> SW (completely internal to stage!)
     for en in en_nets:
         interblock_map[en] = [("CTRL", en), ("SW", en)]
+    # Static digital calibration controls: CTRL -> empty SW<->SUBADC gap -> bottom OUTSIDE digital edge!
+    for cn in cal_dig_nets:
+        interblock_map[cn] = [("CTRL", cn)]
 
     used_xs: list[float] = []
     for pname in ("VSUM_P", "VSUM_N", "CS_P", "CS_N", "CF_P", "CF_N"):
@@ -326,6 +332,10 @@ def build_optA_stage(
         if pname in pins_top["SW"]:
             used_xs.append(pins_top["SW"][pname][0])
     sub_x_offset = {"REF_LO": 0.60, "REF_HI": 1.60, "OUTP_LO": -1.20, "OUTN_LO": -1.20}
+    # Pre-register empty SW<->SUBADC gap columns used for static cal control drops to bottom OUTSIDE edge
+    cal_gap_x = {cn: snap(r_sw.dxmax + 1.2 + idx * 1.15) for idx, cn in enumerate(cal_dig_nets)}
+    for gx in cal_gap_x.values():
+        used_xs.append(gx)
     # Pre-register SUBADC fixed pins (WITH their exact sub_x_offset!) so CTRL/SW risers never collide!
     for pname in ("INP_LO", "INN_LO", "REF_LO", "REF_HI", "OUTP_LO", "OUTN_LO", "OUTP_HI", "OUTN_HI", "CLK"):
         if pname in pins_top["SUBADC"]:
@@ -389,7 +399,13 @@ def build_optA_stage(
             add_m3_bridge_v(xb, y_bus_entry, yb, 0.44)
             xs_net.append(xb)
         x_lo, x_hi = min(xs_net), max(xs_net)
-        if x_hi > x_lo:
+        if net in cal_gap_x:
+            gx = cal_gap_x[net]
+            add_m4_h(min(x_lo, gx), max(x_hi, gx), yb, 0.40)
+            add_m3_bridge_v(gx, y_bus_entry, yb, 0.40)
+            add_m4_v(gx, snap(y_vssa - 3.0), y_bus_entry, 0.40)
+            top.add_label(f"{net}_BOT", position=(gx, snap(y_vssa - 3.0)), layer=m4_lbl)
+        elif x_hi > x_lo:
             add_m4_h(x_lo, x_hi, yb, 0.44)
         else:
             add_m4_h(max(xmin + 6.0, x_lo - 18.0), min(x_vdda_end - 4.0, x_hi + 18.0), yb, 0.44)
@@ -421,7 +437,7 @@ def build_optA_stage(
         if li is not None:
             for cell in ly.each_cell():
                 sh = cell.shapes(li)
-                for s in [s for s in sh.each() if s.is_text() and (s.text.string in internal_only or s.text.string.endswith("_EXT"))]:
+                for s in [s for s in sh.each() if s.is_text() and (s.text.string in internal_only or s.text.string.endswith("_EXT") or s.text.string.endswith("_BOT"))]:
                     sh.erase(s)
     ly.write(str(gds_out))
 
@@ -512,7 +528,10 @@ def build_optA_stage18_flash() -> tuple[Path, Path]:
     y_clk_top = snap(top.dymax + 2.2)
     y_vin_p = snap(top.dymax + 3.4)
     y_vin_n = snap(top.dymax + 4.6)
-    y_vdd18 = snap(top.dymax + 8.0)
+    y_ref_m = snap(top.dymax + 5.8)
+    y_ref_z = snap(top.dymax + 7.0)
+    y_ref_p = snap(top.dymax + 8.2)
+    y_vdd18 = snap(top.dymax + 12.0)
 
     add_rect(top, x_vssa_w - 0.75, snap(y_vssa - 1.5), x_vdd18_e + 0.75, snap(y_vssa + 1.5), L["m3"])
     add_rect(top, x_vssa_w - 0.75, snap(y_vdd18 - 1.5), x_vdd18_e + 0.75, snap(y_vdd18 + 1.5), L["m3"])
@@ -554,11 +573,32 @@ def build_optA_stage18_flash() -> tuple[Path, Path]:
             _add_via3(top, px, py, L)
         y_bot = snap(refs[0][5][f"{pfx}_{tags[0]}"][1] + refs[0][3])
         add_rect(top, snap(px0 - 0.22), y_bot, snap(px0 + 0.22), yb, m4_layer)
-        x_h0, x_h1 = (snap(px0 - 0.22), snap(px0 + 5.0)) if net == "VIN_N" else (snap(px0 - 2.5), snap(px0 + 2.5))
+        x_h0, x_h1 = (snap(px0 - 0.22), snap(px0 + 5.0)) if net == "VIN_N" else (snap(px0 - 5.0), snap(px0 + 0.22))
         add_rect(top, x_h0, snap(yb - 0.22), x_h1, snap(yb + 0.22), m4_layer)
         xm = snap(0.5 * (x_h0 + x_h1))
         top.add_label(net, position=(xm, yb), layer=m4_lbl)
         top.add_label(net, position=(xm, yb), layer=m4_pin)
+
+    # Expose REF_M, REF_Z, REF_P as clean horizontal M4 pin bars in top corridor (staggered East of VCMP M4!)
+    ref_offsets = {"M": 3.00, "Z": 1.80, "P": 0.60}
+    ref_ys = {"M": y_ref_m, "Z": y_ref_z, "P": y_ref_p}
+    for tag, _, dx, dy, _, lpins in refs:
+        px, py = snap(lpins[f"REF_{tag}"][0] + dx + ref_offsets[tag]), snap(lpins[f"REF_{tag}"][1] + dy)
+        yb = ref_ys[tag]
+        _add_via3(top, px, py, L)
+        add_rect(top, snap(px - 0.20), py, snap(px + 0.20), yb, m4_layer)
+        add_rect(top, snap(px - 0.20), snap(yb - 0.20), snap(px + 14.0), snap(yb + 0.20), m4_layer)
+        top.add_label(f"REF_{tag}", position=(snap(px + 7.0), yb), layer=m4_lbl)
+        top.add_label(f"REF_{tag}", position=(snap(px + 7.0), yb), layer=m4_pin)
+
+    # Expose ALL 6 Flash Digital Outputs (OUTP/N_{M,Z,P}) as vertical M4 stubs on BOTTOM OUTSIDE edge!
+    y_dig_bot = snap(y_vssa - 3.0)
+    out_offsets = {"M": -2.20, "Z": -1.10, "P": 0.0}
+    for tag, _, dx, dy, _, lpins in refs:
+        for pfx in ("OUTP", "OUTN"):
+            px, py = snap(lpins[f"{pfx}_{tag}"][0] + dx + out_offsets[tag]), snap(lpins[f"{pfx}_{tag}"][1] + dy)
+            _add_via3(top, px, py, L)
+            add_rect(top, snap(px - 0.20), y_dig_bot, snap(px + 0.20), py, m4_layer)
 
     gds_out.parent.mkdir(parents=True, exist_ok=True)
     top.write_gds(gds_out)

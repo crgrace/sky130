@@ -39,7 +39,7 @@ OUT_SPICE = CIRCUITS / f"{TOP_NAME}.spice"
 GLOBAL_ANALOG_NETS = [
     "VB_TAIL", "VB_NCAS", "VB_PCAS", "VB_REF", "VCMO",
     "VREFP", "VREFN", "VCM", "VCALP", "VCALN", "MCAL_P", "MCAL_N",
-    "REF_LO", "REF_HI",
+    "REF_LO", "REF_HI", "REF_M", "REF_Z", "REF_P",
 ]
 GLOBAL_CLOCK_NETS = [
     "PHI1", "PHI1B", "PHI1E", "PHI1EB",
@@ -95,28 +95,33 @@ def _extract_opt2_stage_metadata(ly: kdb.Layout, cell: kdb.Cell) -> dict:
     y_clear = snap(0.5 * (y_highest_m4 + 0.30 + y_top_rail_bot))
     corridor_m3_boxes = [b for b in all_m3_boxes if b.top >= y_lowest_m4 - 1.0 and b.bottom <= y_top_rail_bot - 0.2]
 
-    # Locate bottom-edge vertical M4 stubs for Sub-ADC digital outputs (OUTP_LO, OUTN_LO, OUTP_HI, OUTN_HI)
-    # They reach down to bb.bottom (y ~ -7.0) on M4!
-    bot_dig_xs: list[float] = []
-    for b in m4_shapes:
-        if b.bottom <= bb.bottom + 0.5 and 0.30 <= b.width() <= 0.50 and b.height() > 5.0:
-            bot_dig_xs.append(round(0.5 * (b.left + b.right), 3))
-    bot_dig_xs.sort()
-    # Map each bottom stub X to exact net name via matching M4 vertical bar from OUTP/N_LO/HI
+    # Locate ALL bottom-edge vertical M4 digital stubs (OUTP/N_LO/HI, FORCE_CM/CAL_EN/CAL_SEL/MCAL_EN, S18 OUTP/N_{M,Z,P})
     bot_dig_map: dict[str, float] = {}
-    for net in ("OUTP_LO", "OUTN_LO", "OUTP_HI", "OUTN_HI"):
-        if net in m4_bars:
-            # Find which bottom stub is connected to the vertical M4 bar touching m4_bars[net]
-            # Inside pipeline_stage_optA, SUBADC pins are on the far East (sorted: OUTP_LO, OUTP_HI, OUTN_LO, OUTN_HI)
-            pass
-    # Match directly by checking M3 pin text positions for OUTP_LO, OUTN_LO, OUTP_HI, OUTN_HI inside SUBADC (x > bb.right - 60)
     li_m3_lbl = ly.layer(70, 5)
     sub_x_offset = {"OUTP_LO": -1.20, "OUTN_LO": -1.20, "OUTP_HI": 0.0, "OUTN_HI": 0.0}
+    s18_out_offsets = {"M": -2.20, "Z": -1.10, "P": 0.0}
     for sh in cell.shapes(li_m3_lbl).each():
-        if sh.is_text() and sh.text.string in sub_x_offset:
-            pt = sh.text.position().to_dtype(dbu)
-            if pt.x > bb.right - 70.0:
-                bot_dig_map[sh.text.string] = snap(pt.x + sub_x_offset[sh.text.string])
+        if not sh.is_text():
+            continue
+        txt = sh.text.string
+        pt = sh.text.position().to_dtype(dbu)
+        if txt in sub_x_offset and pt.x > bb.right - 70.0:
+            bot_dig_map[txt] = snap(pt.x + sub_x_offset[txt])
+        elif txt in ("OUTP_M", "OUTN_M", "OUTP_Z", "OUTN_Z", "OUTP_P", "OUTN_P"):
+            bot_dig_map[txt] = snap(pt.x + s18_out_offsets[txt.split("_")[1]])
+
+    # Static cal controls (FORCE_CM, CAL_EN, CAL_SEL, MCAL_EN) are the bottom M4 stubs WEST of SUBADC!
+    sub_xs_known = set(bot_dig_map.values())
+    cal_stubs: list[float] = []
+    for b in m4_shapes:
+        if b.bottom <= bb.bottom + 0.5 and 0.30 <= b.width() <= 0.50 and b.height() > 5.0:
+            xc = snap(0.5 * (b.left + b.right))
+            if not any(abs(xc - sx) < 0.30 for sx in sub_xs_known):
+                cal_stubs.append(xc)
+    cal_stubs = sorted(set(cal_stubs))
+    cal_names_order = ["FORCE_CM", "CAL_EN", "CAL_SEL", "MCAL_EN"]
+    for cname_d, xc in zip(cal_names_order, cal_stubs):
+        bot_dig_map[cname_d] = xc
 
     return {
         "bbox": bb,
@@ -268,12 +273,11 @@ def build_pipeline_18stage_opt2() -> tuple[Path, Path]:
         stage_ports[cname] = _parse_subckt_ports(CIRCUITS / f"{cname}.spice", cname)
 
     # 2. Option-2 Placement:
-    #    Row 1 (bottom, L -> R): Unfolded S1..S3 (West) + Back-End S4..S10 (East), top aligned to y_row1_top = 250.0
-    #    Inner Analog/Clock Spine: [250.0 .. 330.0] (80.0 um tall for all 36 analog/bias/ref/clock/power tracks!)
-    #    Row 2 (top, R -> L, MY-flipped): Back-End S11..S18 aligned to y_row2_bot = 330.0
-    #    Quiet Front-End Decap Bay: 40 pF VREFP/VREFN MIM bank placed directly above S1..S3!
-    y_row1_top = 250.0
-    y_row2_bot = 330.0
+    #    Row 1 (bottom, L -> R): Unfolded S1..S3 (West) + Back-End S4..S10 (East), top aligned to y_row1_top = 252.0
+    #    Inner Analog/Clock Spine: [252.0 .. 338.0] (86.0 um tall for all 39 analog/bias/ref/clock/power tracks!)
+    #    Row 2 (top, R -> L, MY-flipped): Back-End S11..S18 aligned to y_row2_bot = 338.0
+    y_row1_top = 252.0
+    y_row2_bot = 338.0
     stage_gap = 8.0
 
     placed: dict[int, dict] = {}
@@ -314,24 +318,24 @@ def build_pipeline_18stage_opt2() -> tuple[Path, Path]:
     row1_ymin = min(p["bb"].bottom for s, p in placed.items() if p["row"] == 1)
     row2_ymax = max(p["bb"].top for s, p in placed.items() if p["row"] == 2)
 
-    # 3. Inner Analog/Clock Spine Track Map [250.0 .. 330.0] (strictly non-overlapping!):
-    y_entry_r1 = 252.0
-    y_entry_r2 = 328.0
-    # Signal pairs (12 tracks: 254.0 .. 267.2 @ 1.20 pitch)
-    y_vin_p, y_vin_n = 254.0, 255.2
-    y_r1a_p, y_r1a_n = 256.4, 257.6
-    y_r1b_p, y_r1b_n = 258.8, 260.0
-    y_uturn_p, y_uturn_n = 261.2, 262.4
-    y_r2a_p, y_r2a_n = 263.6, 264.8
-    y_r2b_p, y_r2b_n = 266.0, 267.2
-    # Global analog bias & reference buses (14 tracks: 269.0 .. 284.6 @ 1.20 pitch)
-    glob_analog_y = {n: snap(269.0 + i * 1.20) for i, n in enumerate(GLOBAL_ANALOG_NETS)}
-    # Global clock buses (10 tracks: 286.6 .. 297.4 @ 1.20 pitch)
-    glob_clk_y = {n: snap(286.6 + i * 1.20) for i, n in enumerate(GLOBAL_CLOCK_NETS)}
+    # 3. Inner Analog/Clock Spine Track Map [252.0 .. 338.0] (strictly non-overlapping!):
+    y_entry_r1 = 254.0
+    y_entry_r2 = 336.0
+    # Signal pairs (12 tracks: 256.0 .. 269.2 @ 1.20 pitch)
+    y_vin_p, y_vin_n = 256.0, 257.2
+    y_r1a_p, y_r1a_n = 258.4, 259.6
+    y_r1b_p, y_r1b_n = 260.8, 262.0
+    y_uturn_p, y_uturn_n = 263.2, 264.4
+    y_r2a_p, y_r2a_n = 265.6, 266.8
+    y_r2b_p, y_r2b_n = 268.0, 269.2
+    # Global analog bias & reference buses (17 tracks: 271.0 .. 290.2 @ 1.20 pitch)
+    glob_analog_y = {n: snap(271.0 + i * 1.20) for i, n in enumerate(GLOBAL_ANALOG_NETS)}
+    # Global clock buses (10 tracks: 292.2 .. 303.0 @ 1.20 pitch)
+    glob_clk_y = {n: snap(292.2 + i * 1.20) for i, n in enumerate(GLOBAL_CLOCK_NETS)}
     # Power & shield trunks above all signal/bias/clock tracks!
-    y_vdda = 304.0        # 6.0 um M3 analog trunk (301.0..307.0)
-    y_vssa_shield = 310.5 # 1.2 um M4 VSSA shield separating Analog from Digital VDD18!
-    y_vdd18 = 316.0       # 4.0 um M4 digital trunk (314.0..318.0)
+    y_vdda = 310.0        # 6.0 um M3 analog trunk (307.0..313.0)
+    y_vssa_shield = 316.5 # 1.2 um M4 VSSA shield separating Analog from Digital VDD18!
+    y_vdd18 = 322.0       # 4.0 um M4 digital trunk (320.0..324.0)
 
     # 4. Global Power Rails + Outer VSSA Ring + VSSA M4 Shield
     add_box(all_xmin, y_vdda - 3.0, all_xmax, y_vdda + 3.0, li_m3)
@@ -368,9 +372,9 @@ def build_pipeline_18stage_opt2() -> tuple[Path, Path]:
         if x_shift != 0.0:
             add_m4_h(pt_r.x, xr, pt_r.y, 1.0)
         add_m4_v(xr, y_entry_r2, pt_r.y, 1.0)
-        add_m3_bridge_v(xr, y_entry_r2, 308.5, 0.80)
-        add_m4_v(xr, 308.5, 299.5, 0.80)
-        add_m3_bridge_v(xr, 299.5, glob_analog_y[rnet], 0.80)
+        add_m3_bridge_v(xr, y_entry_r2, 314.5, 0.80)
+        add_m4_v(xr, 314.5, 305.5, 0.80)
+        add_m3_bridge_v(xr, 305.5, glob_analog_y[rnet], 0.80)
 
     # Strap every stage's VSSA, VDDA3P3, and VDD18 rails into the global trunks
     for sidx, info in placed.items():
@@ -395,22 +399,22 @@ def build_pipeline_18stage_opt2() -> tuple[Path, Path]:
             ex = snap(0.5 * (eb.left + eb.right))
             ey = snap(0.5 * (eb.bottom + eb.top))
             if row == 1:
-                add_m3_v(ex, ey, 299.5, 2.2)
-                add_box(ex - 1.1, 299.2, ex + 1.1, 299.8, li_m3)
+                add_m3_v(ex, ey, 305.5, 2.2)
+                add_box(ex - 1.1, 305.2, ex + 1.1, 305.8, li_m3)
                 for ox in (-0.8, 0.0, 0.8):
-                    add_via3(ex + ox, 299.5)
-                add_box(ex - 1.1, 299.2, ex + 1.1, 299.8, li_m4)
-                add_m4_v(ex, 299.5, 308.5, 2.2)
-                add_box(ex - 1.1, 308.2, ex + 1.1, 308.8, li_m4)
+                    add_via3(ex + ox, 305.5)
+                add_box(ex - 1.1, 305.2, ex + 1.1, 305.8, li_m4)
+                add_m4_v(ex, 305.5, 314.5, 2.2)
+                add_box(ex - 1.1, 314.2, ex + 1.1, 314.8, li_m4)
                 for ox in (-0.8, 0.0, 0.8):
-                    add_via3(ex + ox, 308.5)
-                add_box(ex - 1.1, 308.2, ex + 1.1, 308.8, li_m3)
-                add_m3_v(ex, 308.5, 312.5, 2.2)
-                add_box(ex - 1.1, 312.2, ex + 1.1, 312.8, li_m3)
+                    add_via3(ex + ox, 314.5)
+                add_box(ex - 1.1, 314.2, ex + 1.1, 314.8, li_m3)
+                add_m3_v(ex, 314.5, 318.5, 2.2)
+                add_box(ex - 1.1, 318.2, ex + 1.1, 318.8, li_m3)
                 for ox in (-0.8, 0.0, 0.8):
-                    add_via3(ex + ox, 312.5)
-                add_box(ex - 1.1, 312.2, ex + 1.1, 312.8, li_m4)
-                add_m4_v(ex, 312.5, y_vdd18, 2.2)
+                    add_via3(ex + ox, 318.5)
+                add_box(ex - 1.1, 318.2, ex + 1.1, 318.8, li_m4)
+                add_m4_v(ex, 318.5, y_vdd18, 2.2)
             else:
                 add_box(ex - 1.1, ey - 0.30, ex + 1.1, ey + 0.30, li_m3)
                 for ox in (-0.8, 0.0, 0.8):
@@ -442,9 +446,9 @@ def build_pipeline_18stage_opt2() -> tuple[Path, Path]:
         if row == 1:
             add_m3_bridge_v(xt, y_entry, y_target_m4, 0.44)
         else:
-            add_m3_bridge_v(xt, y_entry, 308.5, 0.44)
-            add_m4_v(xt, 308.5, 299.5, 0.44)
-            add_m3_bridge_v(xt, 299.5, y_target_m4, 0.44)
+            add_m3_bridge_v(xt, y_entry, 314.5, 0.44)
+            add_m4_v(xt, 314.5, 305.5, 0.44)
+            add_m3_bridge_v(xt, 305.5, y_target_m4, 0.44)
         return xt
 
     # 5. Top-level VIN_P / VIN_N -> Stage 1
@@ -477,7 +481,7 @@ def build_pipeline_18stage_opt2() -> tuple[Path, Path]:
     for rnet in ("VREFP", "VREFN"):
         analog_taps[rnet].append(decap_tap_x[rnet])
 
-    for sidx, cname in OPTA_STAGE_CLASSES[:17]:
+    for sidx, cname in OPTA_STAGE_CLASSES:
         bars = stage_meta[cname]["m4_bars"]
         for gnet in GLOBAL_ANALOG_NETS:
             if gnet in bars:
@@ -487,8 +491,9 @@ def build_pipeline_18stage_opt2() -> tuple[Path, Path]:
     for gnet, xs in analog_taps.items():
         if xs:
             w_bus = 0.60 if gnet in ("VREFP", "VREFN", "VCM") else 0.44
-            add_m4_h(min(xs), max(xs), glob_analog_y[gnet], w_bus)
-            add_pin_text(gnet, 0.5 * (min(xs) + max(xs)), glob_analog_y[gnet], is_m4=True)
+            x_lo_a, x_hi_a = (min(xs) - 4.0, max(xs) + 4.0) if len(xs) == 1 else (min(xs), max(xs))
+            add_m4_h(x_lo_a, x_hi_a, glob_analog_y[gnet], w_bus)
+            add_pin_text(gnet, 0.5 * (x_lo_a + x_hi_a), glob_analog_y[gnet], is_m4=True)
 
     # 8. Wire ALL 10 Alternating 2-Phase Clock & Comparator Clock Buses across Stages 1..18!
     clk_taps: dict[str, list[float]] = {c: [] for c in GLOBAL_CLOCK_NETS}
@@ -515,13 +520,14 @@ def build_pipeline_18stage_opt2() -> tuple[Path, Path]:
             add_m4_h(min(xs), max(xs), glob_clk_y[global_c], 0.48)
             add_pin_text(global_c, 0.5 * (min(xs) + max(xs)), glob_clk_y[global_c], is_m4=True)
 
-    # 9. Route ALL 68 Sub-ADC Digital Output Bits (`S{1..17}_OUTP/N_{LO,HI}`) strictly along the
-    #    OUTSIDE digital perimeter (Row 1 -> bottom corridor below y_vssa_bot; Row 2 -> top corridor above y_vssa_top)
-    #    straight EAST to x_dig_east = all_xmax + 14.0! ZERO digital bits cross the inner analog spine!
+    # 9. Route ALL 115 Digital Pins (68 Sub-ADC bits + 6 Stage-18 Flash bits + 41 Static Cal Controls)
+    #    strictly along the OUTSIDE digital perimeter (never over sensitive high-Z OTA/MIM/VSUM nodes!)
+    #    straight EAST to x_dig_east = all_xmax + 14.0 for direct connection to the East digital core!
     x_dig_east = snap(all_xmax + 14.0)
     dig_top_ports: list[str] = []
+    dig_pitch = 0.72  # 0.32 um M4 + 0.40 um space (> 0.30 um m4.2 DRC)
 
-    # Row 1 (S1..S10): 40 horizontal M4 tracks below y_vssa_bot - 5.0
+    # Row 1 (S1..S10): 40 Sub-ADC bits + 34 static cal controls = 74 horizontal M4 tracks below y_vssa_bot
     y_bot_dig_0 = snap(y_vssa_bot - 5.5)
     t_idx = 0
     for sidx in range(1, 11):
@@ -529,34 +535,41 @@ def build_pipeline_18stage_opt2() -> tuple[Path, Path]:
         tr = info["trans"]
         bmap = stage_meta[info["cname"]]["bot_dig_map"]
         y_stub = snap(info["bb"].bottom)
-        for dnet in ("OUTP_LO", "OUTN_LO", "OUTP_HI", "OUTN_HI"):
+        dlist = ["OUTP_LO", "OUTN_LO", "OUTP_HI", "OUTN_HI", "FORCE_CM"] + (
+            ["CAL_EN", "CAL_SEL", "MCAL_EN"] if sidx <= 8 else []
+        )
+        for dnet in dlist:
             xd = snap(bmap[dnet] + tr.disp.x)
-            yt = snap(y_bot_dig_0 - t_idx * 0.85)
-            # M4 stub drops straight over y_vssa_bot (M3!) to y_vssa_bot - 3.8, then M3 bridge to yt -> M4 East!
+            yt = snap(y_bot_dig_0 - t_idx * dig_pitch)
             y_clr_dig = snap(y_vssa_bot - 3.8)
-            add_m4_v(xd, y_clr_dig, y_stub, 0.36)
-            add_m3_bridge_v(xd, y_clr_dig, yt, 0.36)
-            add_m4_h(xd, x_dig_east, yt, 0.36)
+            add_m4_v(xd, y_clr_dig, y_stub, 0.32)
+            add_m3_bridge_v(xd, y_clr_dig, yt, 0.32)
+            add_m4_h(xd, x_dig_east, yt, 0.32)
             pname = f"S{sidx}_{dnet}"
             add_pin_text(pname, snap(x_dig_east - 2.0), yt, is_m4=True)
             dig_top_ports.append(pname)
             t_idx += 1
 
-    # Row 2 (S11..S17): 28 horizontal M4 tracks above y_vssa_top + 5.0
+    # Row 2 (S11..S18): 28 Sub-ADC bits + 6 Flash bits + 7 FORCE_CM = 41 horizontal M4 tracks above y_vssa_top
     y_top_dig_0 = snap(y_vssa_top + 5.5)
     t_idx = 0
-    for sidx in range(11, 18):
+    for sidx in range(11, 19):
         info = placed[sidx]
         tr = info["trans"]
         bmap = stage_meta[info["cname"]]["bot_dig_map"]
         y_stub = snap(info["bb"].top)
-        for dnet in ("OUTP_LO", "OUTN_LO", "OUTP_HI", "OUTN_HI"):
+        dlist = (
+            ["OUTP_LO", "OUTN_LO", "OUTP_HI", "OUTN_HI", "FORCE_CM"]
+            if sidx <= 17
+            else ["OUTP_M", "OUTN_M", "OUTP_Z", "OUTN_Z", "OUTP_P", "OUTN_P"]
+        )
+        for dnet in dlist:
             xd = snap(bmap[dnet] + tr.disp.x)
-            yt = snap(y_top_dig_0 + t_idx * 0.85)
+            yt = snap(y_top_dig_0 + t_idx * dig_pitch)
             y_clr_dig = snap(y_vssa_top + 3.8)
-            add_m4_v(xd, y_stub, y_clr_dig, 0.36)
-            add_m3_bridge_v(xd, y_clr_dig, yt, 0.36)
-            add_m4_h(xd, x_dig_east, yt, 0.36)
+            add_m4_v(xd, y_stub, y_clr_dig, 0.32)
+            add_m3_bridge_v(xd, y_clr_dig, yt, 0.32)
+            add_m4_h(xd, x_dig_east, yt, 0.32)
             pname = f"S{sidx}_{dnet}"
             add_pin_text(pname, snap(x_dig_east - 2.0), yt, is_m4=True)
             dig_top_ports.append(pname)
@@ -613,7 +626,7 @@ def build_pipeline_18stage_opt2() -> tuple[Path, Path]:
                 conns.append(f"S{sidx}_OUTP")
             elif p == "OUTN" and sidx <= 17:
                 conns.append(f"S{sidx}_OUTN")
-            elif sidx <= 17 and p in GLOBAL_ANALOG_NETS and p in bars:
+            elif p in GLOBAL_ANALOG_NETS and p in bars:
                 conns.append(p)
             elif sidx <= 17 and p in ("PHI1", "PHI1B", "PHI1E", "PHI1EB", "PHI2", "PHI2B") and p in bars:
                 if is_odd:
@@ -625,8 +638,6 @@ def build_pipeline_18stage_opt2() -> tuple[Path, Path]:
                     }[p])
             elif p == "CLK" and p in bars:
                 conns.append("CLK_ODD" if (sidx <= 17 and is_odd) else "CLK_EVEN")
-            elif sidx <= 17 and p in ("OUTP_LO", "OUTN_LO", "OUTP_HI", "OUTN_HI"):
-                conns.append(f"S{sidx}_{p}")
             else:
                 conns.append(f"S{sidx}_{p}")
         inst_lines.append(f"X_S{sidx} {' '.join(conns)} {cname}")
@@ -639,7 +650,7 @@ def build_pipeline_18stage_opt2() -> tuple[Path, Path]:
         f"[OK] Generated Complete Option-2 18-Stage Pipeline Channel: {OUT_GDS}\n"
         f"     Schematic  : {OUT_SPICE}\n"
         f"     Size       : {bb_final.width():.2f} um (X) x {bb_final.height():.2f} um (Y)  [Area = {bb_final.width()*bb_final.height()/1e6:.3f} mm^2]\n"
-        f"     Top Ports  : {len(top_ports)} (VIN + 14 global bias/ref/cal + 10 clocks + 3 power + 68 Sub-ADC digital outputs)\n"
+        f"     Top Ports  : {len(top_ports)} (VIN + 17 global bias/ref/cal + 10 clocks + 3 power + {len(dig_top_ports)} East-edge digital I/Os)\n"
         f"     FE Decap   : 40 pF on-chip MIM VREFP/VREFN reservoir bank placed directly above S1..S3"
     )
     return OUT_GDS, OUT_SPICE
