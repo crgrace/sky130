@@ -56,6 +56,11 @@ Structure every macro generator into three abstraction tiers so agents optimize 
 - **MIM over MOM for Stage-1 Caps:** Use `cap_mim_m3_1` (`met3`–`capm`–`met4`, ~2 fF/µm²) with `4 × 10` common-centroid checkerboards (exact `19:20 = 0.950` ratio for `380 fF / 400 fF`) to fit both differential sides inside `Y ≤ 41 µm`.
 - **Comparator Clock Shielding:** Route `CLK` / `CLKB` on `met3` or shield them with a grounded `VSSA` `met1`/`met2` trace between clocks and `INP`/`INN` to prevent kickback noise.
 - **Prefer Side-Margin `met2` Ports:** Keeping internal M2 jumpers inside active diffusion isolated from side-margin M2 trunks eliminates `m2.2` spacing violations.
+- **Anti-Short Rule for Inter-Block `via3` & M3/M4 Jumpers:**
+  1. **Never drop `via3` blind at a text label** — confirm the target M3 polygon under the pad is the exact single intended net.
+  2. **Never route an M3 jumper across a sub-block M3 rail** (e.g., `VDDA3P3`/`VSSA` or internal M3 signal buses). Cross blocks on an unused upper layer (e.g., `M4` over `M1–M3`-only analog blocks) and place M3 jumpers **strictly inside open routing corridors** between the blocks and power rails.
+  3. **Bridge every crossing on the orthogonal layer:** any vertical `M4` riser crossing a horizontal `M4` bus must terminate before the crossed track, drop through `via3 → short vertical M3 bridge → via3`, and resume on `M4`.
+  4. **Mandatory automated gate:** run `python scripts/check_gds_shorts.py <layout.gds>` (`< 1 s` M3/via3/M4 union-find check) alongside KLayout DRC **before** launching Magic PEX.
 
 ---
 

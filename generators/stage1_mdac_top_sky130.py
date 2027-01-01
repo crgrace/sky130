@@ -219,7 +219,8 @@ def build_stage1_mdac_top() -> gf.Component:
     ref_map = {n: r for n, r in refs}
     m3_rail_blocks = [
         # (name, x_left_inset, x_right_inset, vssa_rail_cy, vdda_rail_cy)
-        ("STAGE1_TIERA_OTA", 3.5, 3.5, 1.50, 65.82),
+        # Keep OTA right strap at inset 1.5 um (x=[279.81, 282.81]) clear of OUTP riser at x=278.03.
+        ("STAGE1_TIERA_OTA", 1.5, 1.5, 1.50, 65.82),
         ("STAGE1_SC_CMFB", 2.0, 2.0, 16.38, 50.94),
         ("STAGE1_SWITCHES", 2.5, 2.5, 8.11, 59.21),
         ("STAGE1_SUBADC_1P5B", 2.0, 2.0, 18.68, 48.64),
@@ -250,10 +251,10 @@ def build_stage1_mdac_top() -> gf.Component:
 
     # 2. Upper M4 inter-block corridor: non-crossing tracks + M3 jumpers where drops cross buses
     #    Order from bottom (closest to blocks) to top (closest to VDDA3P3_CH):
-    #      y_vbpl (lowest) -> y_outn -> y_outp (highest)
+    #      y_vbpl (lowest) -> y_outn -> y_outp (highest), 1.50 um pitch for clean via3 clearance
     y_vbpl = snap(blk_ymax + 1.8)
-    y_outn = snap(blk_ymax + 3.0)
-    y_outp = snap(blk_ymax + 4.2)
+    y_outn = snap(blk_ymax + 3.3)
+    y_outp = snap(blk_ymax + 4.8)
     x_ota_cmfb_gap = snap(ref_map["STAGE1_TIERA_OTA"].dxmax + 3.0)
     x_cmfb_mim_gap = snap(ref_map["STAGE1_SC_CMFB"].dxmax + 3.0)
     x_mim_sw_gap = snap(ref_map["STAGE1_MIM_380_400FF"].dxmax + 3.0)
@@ -270,19 +271,23 @@ def build_stage1_mdac_top() -> gf.Component:
     add_m4_h(x_ota_vbpl, x_cmfb_vbpl, y_vbpl, 0.50)
     add_m4_v(x_cmfb_vbpl, snap(ref_map["STAGE1_SC_CMFB"].dymax + 0.25), y_vbpl + 0.25, 0.50)
 
-    # OUTN: middle track — rises left of VB_PLOAD, drops on M4 cleanly below OUTP (never crosses OUTP)
+    # OUTN: middle track — rises left of VB_PLOAD; CMFB drop bridges under VB_PLOAD on M3
     add_via3_array(x_ota_outn, y_ota_outn, nx=1, ny=1)
     add_m4_v(x_ota_outn, y_ota_outn, y_outn + 0.25, 0.50)
     add_m4_h(x_ota_outn, x_sw_sub_gap - 0.6, y_outn, 0.50)
-    add_m4_v(x_ota_cmfb_gap - 0.6, snap(ref_map["STAGE1_SC_CMFB"].dymin + 10.0), y_outn + 0.25, 0.50)
+    add_m4_via_m3_jumper_v(x_ota_cmfb_gap - 0.6, y_outn, snap(y_vbpl - 0.8), 0.50, 0.50)
+    add_m4_v(x_ota_cmfb_gap - 0.6, snap(ref_map["STAGE1_SC_CMFB"].dymin + 10.0), snap(y_vbpl - 0.8), 0.50)
     add_m4_v(x_sw_sub_gap - 0.6, snap(ref_map["STAGE1_SUBADC_1P5B"].dymin + 10.0), y_outn + 0.25, 0.50)
 
-    # OUTP: top track — rises at x=278.03 (between VB_PLOAD & CMFB), drops via M3 jumpers under OUTN
+    # OUTP: top track — rises on M4 up to y_vbpl - 0.8, bridges under VB_PLOAD & OUTN on M3 jumper
+    #       (x=278.03 is 1.78 um clear of OTA right VDDA3P3 strap at x=[279.81, 282.81]).
+    #       CMFB drop bridges under OUTN & VB_PLOAD on M3; SUBADC drop is right of OUTN (0 crossings).
     add_via3_array(x_ota_outp, y_ota_outp, nx=1, ny=1)
-    add_m4_v(x_ota_outp, y_ota_outp, y_outp + 0.25, 0.50)
+    add_m4_v(x_ota_outp, y_ota_outp, snap(y_vbpl - 0.8), 0.50)
+    add_m4_via_m3_jumper_v(x_ota_outp, snap(y_vbpl - 0.8), y_outp, 0.50, 0.50)
     add_m4_h(x_ota_outp, x_sw_sub_gap + 0.6, y_outp, 0.50)
-    add_m4_via_m3_jumper_v(x_ota_cmfb_gap + 0.6, y_outp, snap(y_outn - 0.8), 0.50, 0.50)
-    add_m4_v(x_ota_cmfb_gap + 0.6, snap(ref_map["STAGE1_SC_CMFB"].dymin + 10.0), snap(y_outn - 0.8), 0.50)
+    add_m4_via_m3_jumper_v(x_ota_cmfb_gap + 0.6, y_outp, snap(y_vbpl - 0.8), 0.50, 0.50)
+    add_m4_v(x_ota_cmfb_gap + 0.6, snap(ref_map["STAGE1_SC_CMFB"].dymin + 10.0), snap(y_vbpl - 0.8), 0.50)
     add_m4_v(x_sw_sub_gap + 0.6, snap(ref_map["STAGE1_SUBADC_1P5B"].dymin + 10.0), y_outp + 0.25, 0.50)
 
     top.add_label("OUTN", position=(snap(0.5 * (x_ota_outn + x_sw_sub_gap - 0.6)), y_outn), layer=m4_lbl)
@@ -293,36 +298,44 @@ def build_stage1_mdac_top() -> gf.Component:
     top.add_label("VB_PLOAD", position=(snap(0.5 * (x_ota_vbpl + x_cmfb_vbpl)), y_vbpl), layer=m4_pin)
 
     # 3. Lower M4 inter-block corridor: INP / INN virtual-ground summing nodes flanked by VSSA shields
-    #    ZERO crossings: VSSA shield straps tie to VSSA_CH outside INP/INN span; INP/INN drops use M3
-    #    jumpers whenever passing a shield or the companion signal track.
-    y_sh_bot = snap(blk_ymin - 4.7)
-    y_inp = snap(blk_ymin - 3.6)
-    y_sh_mid = snap(blk_ymin - 2.5)
-    y_inn = snap(blk_ymin - 1.4)
-    y_sh_top = snap(blk_ymin - 0.5)
+    #    RULE: Never run an M3 jumper across a sub-block M3 rail (e.g. OTA VSSA at y=[0.0, 3.0]).
+    #    Rise from OTA pins on M4 (OTA has zero M4) down to blk_ymin - 0.1, then use short M3 jumpers
+    #    strictly inside the open lower corridor (y < 0.0) to pass shields or the companion bus.
+    y_sh_bot = snap(blk_ymin - 5.1)
+    y_inp = snap(blk_ymin - 3.9)
+    y_sh_mid = snap(blk_ymin - 2.7)
+    y_inn = snap(blk_ymin - 1.5)
+    y_corr_entry = snap(blk_ymin - 0.45)
 
     x_ota_in = 152.84
     x_sw_tap = snap(x_mim_sw_gap)
-    # VSSA lateral shield traces on M4, tied to VSSA_CH at left & right edges OUTSIDE INP/INN span
-    for y_sh in (y_sh_bot, y_sh_mid, y_sh_top):
+    # VSSA lateral shield traces on M4 (OTA's 3.0 um VSSA rail at y=[0.0, 3.0] serves as the top shield).
+    # Tied to VSSA_CH at left & right edges strictly OUTSIDE the INP/INN span.
+    for y_sh in (y_sh_bot, y_sh_mid):
         add_m4_h(snap(x_ota_in - 2.5), snap(x_sw_tap + 2.5), y_sh, 0.36)
     for sx in (snap(x_ota_in - 2.5), snap(x_sw_tap + 2.5)):
-        add_m4_v(sx, y_vssa + 1.5, y_sh_top + 0.18, 0.40)
+        add_m4_v(sx, y_vssa + 1.5, y_sh_mid + 0.18, 0.40)
         add_via3_array(sx, snap(y_vssa + 1.5), nx=1, ny=1)
 
-    # INP bus: horizontal M4 at y_inp; vertical drops use M3 jumpers under y_sh_mid/y_inn/y_sh_top
+    # INP bus: horizontal M4 at y_inp; vertical drop from OTA on M4 down to y_corr_entry, then M3 jumper
     add_via3_array(x_ota_in, 6.30, nx=1, ny=1)
+    add_m4_v(x_ota_in, y_corr_entry, 6.30, 0.44)
+    add_m4_via_m3_jumper_v(x_ota_in, y_inp, y_corr_entry, 0.44, 0.44)
     add_m4_h(x_ota_in, x_sw_tap + 0.8, y_inp, 0.44)
-    add_m4_via_m3_jumper_v(x_ota_in, y_inp, 6.30, 0.44, 0.44)
-    add_m4_via_m3_jumper_v(x_cmfb_mim_gap + 0.8, y_inp, snap(mim_r.dymin + 1.0), 0.44, 0.44)
-    add_m4_via_m3_jumper_v(x_sw_tap + 0.8, y_inp, snap(ref_map["STAGE1_SWITCHES"].dymin + 8.0), 0.44, 0.44)
+    add_m4_via_m3_jumper_v(x_cmfb_mim_gap + 0.8, y_inp, y_corr_entry, 0.44, 0.44)
+    add_m4_v(x_cmfb_mim_gap + 0.8, y_corr_entry, snap(mim_r.dymin + 1.0), 0.44)
+    add_m4_via_m3_jumper_v(x_sw_tap + 0.8, y_inp, y_corr_entry, 0.44, 0.44)
+    add_m4_v(x_sw_tap + 0.8, y_corr_entry, snap(ref_map["STAGE1_SWITCHES"].dymin + 8.0), 0.44)
 
-    # INN bus: horizontal M4 at y_inn; vertical drops use M3 jumpers under y_sh_top
+    # INN bus: horizontal M4 at y_inn; vertical drop from OTA on M4 down to y_corr_entry, then M3 jumper
     add_via3_array(snap(x_ota_in + 1.4), 7.50, nx=1, ny=1)
+    add_m4_v(snap(x_ota_in + 1.4), y_corr_entry, 7.50, 0.44)
+    add_m4_via_m3_jumper_v(snap(x_ota_in + 1.4), y_inn, y_corr_entry, 0.44, 0.44)
     add_m4_h(snap(x_ota_in + 1.4), x_sw_tap - 0.8, y_inn, 0.44)
-    add_m4_via_m3_jumper_v(snap(x_ota_in + 1.4), y_inn, 7.50, 0.44, 0.44)
-    add_m4_via_m3_jumper_v(x_cmfb_mim_gap - 0.8, y_inn, snap(mim_r.dymin + 1.0), 0.44, 0.44)
-    add_m4_via_m3_jumper_v(x_sw_tap - 0.8, y_inn, snap(ref_map["STAGE1_SWITCHES"].dymin + 8.0), 0.44, 0.44)
+    add_m4_via_m3_jumper_v(x_cmfb_mim_gap - 0.8, y_inn, y_corr_entry, 0.44, 0.44)
+    add_m4_v(x_cmfb_mim_gap - 0.8, y_corr_entry, snap(mim_r.dymin + 1.0), 0.44)
+    add_m4_via_m3_jumper_v(x_sw_tap - 0.8, y_inn, y_corr_entry, 0.44, 0.44)
+    add_m4_v(x_sw_tap - 0.8, y_corr_entry, snap(ref_map["STAGE1_SWITCHES"].dymin + 8.0), 0.44)
 
     top.add_label("INP", position=(snap(0.5 * (x_ota_in + x_sw_tap + 0.8)), y_inp), layer=m4_lbl)
     top.add_label("INP", position=(snap(0.5 * (x_ota_in + x_sw_tap + 0.8)), y_inp), layer=m4_pin)
