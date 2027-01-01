@@ -33,6 +33,8 @@ SKY130_MIM_RULES: dict[str, Any] = {
     "m2_bus_w": 0.40,
     "via2_size": 0.20,
     "layers": {
+        "m1": (68, 20),
+        "via1": (68, 44),
         "m2": (69, 20),
         "via2": (69, 44),
         "m3": (70, 20),
@@ -41,6 +43,8 @@ SKY130_MIM_RULES: dict[str, Any] = {
         "capm": (89, 44),
         "m4_lbl": (71, 5),
         "m3_lbl": (70, 5),
+        "m4_pin": (71, 16),
+        "m3_pin": (70, 16),
     },
 }
 
@@ -117,17 +121,33 @@ def _build_single_side(prefix: str, unit: gf.Component, R: dict = SKY130_MIM_RUL
     x_right = snap((n_cols - 1) * p + cw)
 
     # Active core row indices are 1..4 (rows 0 and 5 are perimeter dummy rows)
-    # Outer VSSA tie ring on M2 + M4 (shorted together via a single via2/via3 post far outside capm!)
+    # Outer VSSA tie ring on M2 (3-sided C-ring: bottom, West, top up to col=10) + M4 (full 4-sided).
+    # East dummy column (col=11) bottom plates tie via M1 (completely underneath M2!) down to vssa_y_bot
+    # so active CS & CF M2 buses exit East cleanly with ZERO crossings!
     vssa_y_top = snap(5 * p + cw + 1.00)
     vssa_y_bot = snap(-1.50)
     vssa_x_l = snap(-1.90)
     vssa_x_r = snap(x_right + 3.00)
 
-    for ml in (L["m2"], L["m4"]):
-        add_rect(c, vssa_x_l, vssa_y_bot - 0.30, vssa_x_r, vssa_y_bot + 0.30, ml)
-        add_rect(c, vssa_x_l, vssa_y_top - 0.30, vssa_x_r, vssa_y_top + 0.30, ml)
-        add_rect(c, vssa_x_l - 0.30, vssa_y_bot, vssa_x_l + 0.30, vssa_y_top, ml)
-        add_rect(c, vssa_x_r - 0.30, vssa_y_bot, vssa_x_r + 0.30, vssa_y_top, ml)
+    # Full 4-sided M4 VSSA ring (gapped 1.6 um around x_vsum=4.30 on top so VSUM exits North cleanly;
+    # top-row dummies on both sides of x_vsum tie continuously via the intact M4 left/right segments!)
+    x_vsum_gap = snap(p - 0.70)
+    add_rect(c, vssa_x_l, vssa_y_bot - 0.30, vssa_x_r, vssa_y_bot + 0.30, L["m4"])
+    add_rect(c, vssa_x_l, vssa_y_top - 0.30, snap(x_vsum_gap - 0.70), vssa_y_top + 0.30, L["m4"])
+    add_rect(c, snap(x_vsum_gap + 0.70), vssa_y_top - 0.30, vssa_x_r, vssa_y_top + 0.30, L["m4"])
+    add_rect(c, vssa_x_l - 0.30, vssa_y_bot, vssa_x_l + 0.30, vssa_y_top, L["m4"])
+    add_rect(c, vssa_x_r - 0.30, vssa_y_bot, vssa_x_r + 0.30, vssa_y_top, L["m4"])
+
+    # 3-sided M2 VSSA C-ring (bottom, West, top stopping at x_right - 0.5)
+    add_rect(c, vssa_x_l, vssa_y_bot - 0.30, vssa_x_r, vssa_y_bot + 0.30, L["m2"])
+    add_rect(c, vssa_x_l, vssa_y_top - 0.30, snap(x_right - 0.5), vssa_y_top + 0.30, L["m2"])
+    add_rect(c, vssa_x_l - 0.30, vssa_y_bot, vssa_x_l + 0.30, vssa_y_top, L["m2"])
+
+    # M1 vertical spine under col=11 (x = 11*p + 0.50) tied to bottom M2 VSSA ring via via1
+    x_c11 = snap(11 * p + 0.50)
+    add_rect(c, x_c11 - 0.20, vssa_y_bot - 0.20, x_c11 + 0.20, snap(4 * p + 0.70), L["m1"])
+    add_rect(c, x_c11 - 0.075, vssa_y_bot - 0.075, x_c11 + 0.075, vssa_y_bot + 0.075, L["via1"])
+
     # Single clean M2 <-> M3 <-> M4 short at outer bottom-left corner (>= 1.4 um away from every capm!)
     add_rect(c, vssa_x_l - 0.10, vssa_y_bot - 0.10, vssa_x_l + 0.10, vssa_y_bot + 0.10, L["via2"])
     add_rect(c, vssa_x_l - 0.35, vssa_y_bot - 0.35, vssa_x_l + 0.35, vssa_y_bot + 0.35, L["m2"])
@@ -156,18 +176,28 @@ def _build_single_side(prefix: str, unit: gf.Component, R: dict = SKY130_MIM_RUL
             m4_end_col = 9 if r == 4 else 10
             add_rect(c, snap(p + 0.10), y_m4 - 0.25, snap(m4_end_col * p + cw - 0.10), y_m4 + 0.25, L["m4"])
 
-            y_m2_cs = snap(y0 + 0.50)
-            y_m2_cf = snap(y0 - 0.65)
-            add_rect(c, snap(p), y_m2_cs - 0.20, x_right, y_m2_cs + 0.20, L["m2"])
-            add_rect(c, snap(p), y_m2_cf - 0.20, x_right, y_m2_cf + 0.20, L["m2"])
+            # Separate non-overlapping M2 buses: y_m2_cs ABOVE unit pad (y0+1.15), y_m2_cf BELOW unit pad (y0-0.55)!
+            # y_m2_cf drops via1 -> M1 at x_cf_drop (0.70 um west of x_cs) so it bridges UNDER x_cs on M1 cleanly!
+            y_m2_cs = snap(y0 + 1.15)
+            y_m2_cf = snap(y0 - 0.55)
+            x_cf_drop = snap(x_right + 0.10)
+            x_cf_col = snap(x_right + 1.80)
+            add_rect(c, snap(p), y_m2_cs - 0.16, snap(x_right + 0.80), y_m2_cs + 0.16, L["m2"])
+            add_rect(c, snap(p), y_m2_cf - 0.16, snap(x_cf_drop + 0.18), y_m2_cf + 0.16, L["m2"])
+            add_rect(c, snap(x_cf_drop - 0.075), snap(y_m2_cf - 0.075), snap(x_cf_drop + 0.075), snap(y_m2_cf + 0.075), L["via1"])
+            add_rect(c, snap(x_cf_drop - 0.20), snap(y_m2_cf - 0.20), snap(x_cf_col + 0.20), snap(y_m2_cf + 0.20), L["m1"])
 
         for col in range(n_cols):
             x0 = snap(col * p)
             ref = c.add_ref(unit)
             ref.dmove((x0, y0))
             kind = pattern[r][col]
-            if kind == "F":
-                add_rect(c, x0 + 0.30, y_m2_cf - 0.20, x0 + 0.70, y0 + 0.70, L["m2"])
+            if kind == "S":
+                # Stub UP from unit M2 pad (y0+0.50) to y_m2_cs (y0+1.15) ONLY!
+                add_rect(c, x0 + 0.34, y0 + 0.45, x0 + 0.66, y_m2_cs + 0.16, L["m2"])
+            elif kind == "F":
+                # Stub DOWN from unit M2 pad (y0+0.50) to y_m2_cf (y0-0.55) ONLY!
+                add_rect(c, x0 + 0.34, y_m2_cf - 0.16, x0 + 0.66, y0 + 0.55, L["m2"])
             elif kind == "D":
                 if r == 0:
                     _tie_dummy_both_plates_to_vssa(x0, y0, connect_y=vssa_y_bot)
@@ -176,34 +206,51 @@ def _build_single_side(prefix: str, unit: gf.Component, R: dict = SKY130_MIM_RUL
                 elif col == 0:
                     _tie_dummy_both_plates_to_vssa(x0, y0, connect_x=vssa_x_l)
                 elif col == 11:
-                    # Connect right-edge dummy up to vssa_y_top via vertical m4 on right of unit
-                    _tie_dummy_both_plates_to_vssa(x0, y0, connect_x=vssa_x_r)
+                    # East dummy: M4 top plate -> vssa_x_r; M2 bottom plate -> via1 -> M1 spine!
+                    my = snap(y0 + 0.5 * cw)
+                    add_rect(c, x0 + cw - 0.20, my - 0.20, vssa_x_r + 0.20, my + 0.20, L["m4"])
+                    add_rect(c, x0 + 0.50 - 0.075, y0 + 0.50 - 0.075, x0 + 0.50 + 0.075, y0 + 0.50 + 0.075, L["via1"])
                 else:
-                    # Center dummy (r=2, col=5): short both plates to a dedicated M4 tie rail running up to VSSA_top
-                    _tie_dummy_both_plates_to_vssa(x0, y0, connect_y=vssa_y_top)
+                    # Top-right active corner dummy (r=4, col=10):
+                    #   M4 top plate ties straight UP to vssa_y_top (M4 stops at col=9 on r=4 -> 0 crossings!)
+                    #   M2 bottom plate drops via1 -> M1 straight UP to vssa_y_top M2 (never crosses y_m2_cs!)
+                    mx = snap(x0 + 0.5 * cw)
+                    add_rect(c, mx - 0.20, y0 + cw - 0.20, mx + 0.20, vssa_y_top + 0.20, L["m4"])
+                    tx = snap(x0 + 0.50)
+                    add_rect(c, tx - 0.075, y0 + 0.50 - 0.075, tx + 0.075, y0 + 0.50 + 0.075, L["via1"])
+                    add_rect(c, tx - 0.20, y0 + 0.30, tx + 0.20, vssa_y_top + 0.20, L["m1"])
+                    add_rect(c, tx - 0.075, vssa_y_top - 0.075, tx + 0.075, vssa_y_top + 0.075, L["via1"])
 
-    # Left vertical M4 collector for V_SUM (top plate, active rows 1..4)
+    # Left vertical M4 collector for VSUM (top plate, active rows 1..4)
+    # Exit North on M4 cleanly through a 1.6 um gap in vssa_y_top M4 (vssa_y_top M2 bridges continuously underneath!)
     x_vsum = snap(p - 0.70)
     y_bot_m4 = snap(1 * p + 0.5 * cw)
     y_top_m4 = snap(4 * p + 0.5 * cw)
-    add_rect(c, snap(x_vsum - 0.30), y_bot_m4 - 0.25, snap(x_vsum + 0.30), y_top_m4 + 0.25, L["m4"])
+    y_m3_pad = snap(vssa_y_top + 1.40)
+    add_rect(c, snap(x_vsum - 0.25), y_bot_m4 - 0.25, snap(x_vsum + 0.25), y_m3_pad + 0.26, L["m4"])
     for r in range(1, 5):
         ym = snap(r * p + 0.5 * cw)
-        add_rect(c, snap(x_vsum - 0.30), ym - 0.25, snap(p + 0.20), ym + 0.25, L["m4"])
-    c.add_label(f"V_SUM_{prefix}", position=(x_vsum, snap(0.5 * (y_bot_m4 + y_top_m4))), layer=L["m4_lbl"])
+        add_rect(c, snap(x_vsum - 0.25), ym - 0.25, snap(p + 0.20), ym + 0.25, L["m4"])
+    add_rect(c, snap(x_vsum - 0.10), snap(y_m3_pad - 0.10), snap(x_vsum + 0.10), snap(y_m3_pad + 0.10), L["via3"])
+    add_rect(c, snap(x_vsum - 0.26), snap(y_m3_pad - 0.26), snap(x_vsum + 0.26), snap(y_m3_pad + 0.26), L["m3"])
+    add_rect(c, snap(x_vsum - 0.26), snap(y_m3_pad - 0.26), snap(x_vsum + 0.26), snap(y_m3_pad + 0.26), L["m4"])
+    c.add_label(f"VSUM_{prefix}", position=(x_vsum, y_m3_pad), layer=L["m3_lbl"])
+    c.add_label(f"VSUM_{prefix}", position=(x_vsum, y_m3_pad), layer=L["m3_pin"])
 
-    # Right vertical M2 collectors for CS_BOT (380 fF) and CF_BOT (400 fF)
+    # Right vertical collectors: CS on M2 (x_cs), CF on M1 (x_cf) -> M3 pads at y_m3_pad!
     x_cs = snap(x_right + 0.80)
     x_cf = snap(x_right + 1.80)
-    add_rect(c, x_cs - 0.20, snap(1 * p + 0.30), x_cs + 0.20, snap(4 * p + 0.70), L["m2"])
-    add_rect(c, x_cf - 0.20, snap(1 * p - 0.85), x_cf + 0.20, snap(4 * p - 0.45), L["m2"])
-    for r in range(1, 5):
-        y0 = snap(r * p)
-        add_rect(c, x_right - 0.20, y0 + 0.30, x_cs + 0.20, y0 + 0.70, L["m2"])
-        add_rect(c, x_right - 0.20, y0 - 0.85, x_cf + 0.20, y0 - 0.45, L["m2"])
+    add_rect(c, x_cs - 0.16, snap(1 * p + 1.15 - 0.16), x_cs + 0.16, y_m3_pad + 0.25, L["m2"])
+    add_rect(c, x_cf - 0.18, snap(1 * p - 0.55 - 0.18), x_cf + 0.18, y_m3_pad + 0.26, L["m1"])
+    add_rect(c, snap(x_cf - 0.075), snap(y_m3_pad - 0.075), snap(x_cf + 0.075), snap(y_m3_pad + 0.075), L["via1"])
+    add_rect(c, snap(x_cf - 0.26), snap(y_m3_pad - 0.26), snap(x_cf + 0.26), snap(y_m3_pad + 0.26), L["m1"])
 
-    c.add_label(f"CS_{prefix}_380FF", position=(x_cs, snap(2.5 * p)), layer=L["m3_lbl"])
-    c.add_label(f"CF_{prefix}_400FF", position=(x_cf, snap(2.5 * p)), layer=L["m3_lbl"])
+    for xp_pad, plbl in [(x_cs, f"CS_{prefix}"), (x_cf, f"CF_{prefix}")]:
+        add_rect(c, snap(xp_pad - 0.10), snap(y_m3_pad - 0.10), snap(xp_pad + 0.10), snap(y_m3_pad + 0.10), L["via2"])
+        add_rect(c, snap(xp_pad - 0.26), snap(y_m3_pad - 0.26), snap(xp_pad + 0.26), snap(y_m3_pad + 0.26), L["m2"])
+        add_rect(c, snap(xp_pad - 0.26), snap(y_m3_pad - 0.26), snap(xp_pad + 0.26), snap(y_m3_pad + 0.26), L["m3"])
+        c.add_label(plbl, position=(xp_pad, y_m3_pad), layer=L["m3_lbl"])
+        c.add_label(plbl, position=(xp_pad, y_m3_pad), layer=L["m3_pin"])
     return c
 
 

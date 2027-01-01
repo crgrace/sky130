@@ -1,0 +1,73 @@
+* Golden LVS Schematic for GigaSphere 1.5-Bit Sub-ADC (SKY130 1.8V core + MIM 4:1 dividers)
+.subckt gigasphere_subadc_1p5b_sky130 INP_LO INN_LO REF_LO OUTP_LO OUTN_LO INP_HI INN_HI REF_HI OUTP_HI OUTN_HI CLK VDD18 VSSA
+* --- Slice LO: 4:1 SC MIM Threshold Divider (4x 20fF sig + 1x 20fF ref + 15 VSSA dummies) ---
+XCsig_LO_0 VCMP_LO INP_LO sky130_fd_pr__cap_mim_m3_1 w=3.2 l=3.2
+XCsig_LO_1 VCMP_LO INP_LO sky130_fd_pr__cap_mim_m3_1 w=3.2 l=3.2
+XCsig_LO_2 VCMP_LO INP_LO sky130_fd_pr__cap_mim_m3_1 w=3.2 l=3.2
+XCsig_LO_3 VCMP_LO INP_LO sky130_fd_pr__cap_mim_m3_1 w=3.2 l=3.2
+XCref_LO VCMP_LO REF_LO sky130_fd_pr__cap_mim_m3_1 w=3.2 l=3.2
+XDum_LO_0 VSSA VSSA sky130_fd_pr__cap_mim_m3_1 w=3.2 l=3.2
+XDum_LO_1 VSSA VSSA sky130_fd_pr__cap_mim_m3_1 w=3.2 l=3.2
+XDum_LO_2 VSSA VSSA sky130_fd_pr__cap_mim_m3_1 w=3.2 l=3.2
+XDum_LO_3 VSSA VSSA sky130_fd_pr__cap_mim_m3_1 w=3.2 l=3.2
+XDum_LO_4 VSSA VSSA sky130_fd_pr__cap_mim_m3_1 w=3.2 l=3.2
+XDum_LO_5 VSSA VSSA sky130_fd_pr__cap_mim_m3_1 w=3.2 l=3.2
+XDum_LO_6 VSSA VSSA sky130_fd_pr__cap_mim_m3_1 w=3.2 l=3.2
+XDum_LO_7 VSSA VSSA sky130_fd_pr__cap_mim_m3_1 w=3.2 l=3.2
+XDum_LO_8 VSSA VSSA sky130_fd_pr__cap_mim_m3_1 w=3.2 l=3.2
+XDum_LO_9 VSSA VSSA sky130_fd_pr__cap_mim_m3_1 w=3.2 l=3.2
+XDum_LO_10 VSSA VSSA sky130_fd_pr__cap_mim_m3_1 w=3.2 l=3.2
+XDum_LO_11 VSSA VSSA sky130_fd_pr__cap_mim_m3_1 w=3.2 l=3.2
+XDum_LO_12 VSSA VSSA sky130_fd_pr__cap_mim_m3_1 w=3.2 l=3.2
+XDum_LO_13 VSSA VSSA sky130_fd_pr__cap_mim_m3_1 w=3.2 l=3.2
+XDum_LO_14 VSSA VSSA sky130_fd_pr__cap_mim_m3_1 w=3.2 l=3.2
+* --- Slice LO: 1.8V Double-Tail Dynamic Comparator (13 FETs) ---
+XM_tail_LO TAIL_LO CLK VSSA VSSA sky130_fd_pr__nfet_01v8 w=8 l=0.5
+XM_in1_LO  FN_LO VCMP_LO TAIL_LO VSSA sky130_fd_pr__nfet_01v8 w=8 l=0.5
+XM_in2_LO  FP_LO INN_LO  TAIL_LO VSSA sky130_fd_pr__nfet_01v8 w=8 l=0.5
+XM_rst1_LO FN_LO CLK VDD18 VDD18 sky130_fd_pr__pfet_01v8 w=8 l=0.5
+XM_rst2_LO FP_LO CLK VDD18 VDD18 sky130_fd_pr__pfet_01v8 w=8 l=0.5
+XM_p1_LO   OUTP_LO FN_LO   VDD18 VDD18 sky130_fd_pr__pfet_01v8 w=8 l=0.5
+XM_p2_LO   OUTN_LO FP_LO   VDD18 VDD18 sky130_fd_pr__pfet_01v8 w=8 l=0.5
+XM_lp1_LO  OUTP_LO OUTN_LO VDD18 VDD18 sky130_fd_pr__pfet_01v8 w=8 l=0.5
+XM_lp2_LO  OUTN_LO OUTP_LO VDD18 VDD18 sky130_fd_pr__pfet_01v8 w=8 l=0.5
+XM_ln1_LO  OUTP_LO OUTN_LO VSSA  VSSA  sky130_fd_pr__nfet_01v8 w=8 l=0.5
+XM_ln2_LO  OUTN_LO OUTP_LO VSSA  VSSA  sky130_fd_pr__nfet_01v8 w=8 l=0.5
+XM_mr1_LO  OUTP_LO FN_LO   VSSA  VSSA  sky130_fd_pr__nfet_01v8 w=8 l=0.5
+XM_mr2_LO  OUTN_LO FP_LO   VSSA  VSSA  sky130_fd_pr__nfet_01v8 w=8 l=0.5
+* --- Slice HI: 4:1 SC MIM Threshold Divider (4x 20fF sig + 1x 20fF ref + 15 VSSA dummies) ---
+XCsig_HI_0 VCMP_HI INP_HI sky130_fd_pr__cap_mim_m3_1 w=3.2 l=3.2
+XCsig_HI_1 VCMP_HI INP_HI sky130_fd_pr__cap_mim_m3_1 w=3.2 l=3.2
+XCsig_HI_2 VCMP_HI INP_HI sky130_fd_pr__cap_mim_m3_1 w=3.2 l=3.2
+XCsig_HI_3 VCMP_HI INP_HI sky130_fd_pr__cap_mim_m3_1 w=3.2 l=3.2
+XCref_HI VCMP_HI REF_HI sky130_fd_pr__cap_mim_m3_1 w=3.2 l=3.2
+XDum_HI_0 VSSA VSSA sky130_fd_pr__cap_mim_m3_1 w=3.2 l=3.2
+XDum_HI_1 VSSA VSSA sky130_fd_pr__cap_mim_m3_1 w=3.2 l=3.2
+XDum_HI_2 VSSA VSSA sky130_fd_pr__cap_mim_m3_1 w=3.2 l=3.2
+XDum_HI_3 VSSA VSSA sky130_fd_pr__cap_mim_m3_1 w=3.2 l=3.2
+XDum_HI_4 VSSA VSSA sky130_fd_pr__cap_mim_m3_1 w=3.2 l=3.2
+XDum_HI_5 VSSA VSSA sky130_fd_pr__cap_mim_m3_1 w=3.2 l=3.2
+XDum_HI_6 VSSA VSSA sky130_fd_pr__cap_mim_m3_1 w=3.2 l=3.2
+XDum_HI_7 VSSA VSSA sky130_fd_pr__cap_mim_m3_1 w=3.2 l=3.2
+XDum_HI_8 VSSA VSSA sky130_fd_pr__cap_mim_m3_1 w=3.2 l=3.2
+XDum_HI_9 VSSA VSSA sky130_fd_pr__cap_mim_m3_1 w=3.2 l=3.2
+XDum_HI_10 VSSA VSSA sky130_fd_pr__cap_mim_m3_1 w=3.2 l=3.2
+XDum_HI_11 VSSA VSSA sky130_fd_pr__cap_mim_m3_1 w=3.2 l=3.2
+XDum_HI_12 VSSA VSSA sky130_fd_pr__cap_mim_m3_1 w=3.2 l=3.2
+XDum_HI_13 VSSA VSSA sky130_fd_pr__cap_mim_m3_1 w=3.2 l=3.2
+XDum_HI_14 VSSA VSSA sky130_fd_pr__cap_mim_m3_1 w=3.2 l=3.2
+* --- Slice HI: 1.8V Double-Tail Dynamic Comparator (13 FETs) ---
+XM_tail_HI TAIL_HI CLK VSSA VSSA sky130_fd_pr__nfet_01v8 w=8 l=0.5
+XM_in1_HI  FN_HI VCMP_HI TAIL_HI VSSA sky130_fd_pr__nfet_01v8 w=8 l=0.5
+XM_in2_HI  FP_HI INN_HI  TAIL_HI VSSA sky130_fd_pr__nfet_01v8 w=8 l=0.5
+XM_rst1_HI FN_HI CLK VDD18 VDD18 sky130_fd_pr__pfet_01v8 w=8 l=0.5
+XM_rst2_HI FP_HI CLK VDD18 VDD18 sky130_fd_pr__pfet_01v8 w=8 l=0.5
+XM_p1_HI   OUTP_HI FN_HI   VDD18 VDD18 sky130_fd_pr__pfet_01v8 w=8 l=0.5
+XM_p2_HI   OUTN_HI FP_HI   VDD18 VDD18 sky130_fd_pr__pfet_01v8 w=8 l=0.5
+XM_lp1_HI  OUTP_HI OUTN_HI VDD18 VDD18 sky130_fd_pr__pfet_01v8 w=8 l=0.5
+XM_lp2_HI  OUTN_HI OUTP_HI VDD18 VDD18 sky130_fd_pr__pfet_01v8 w=8 l=0.5
+XM_ln1_HI  OUTP_HI OUTN_HI VSSA  VSSA  sky130_fd_pr__nfet_01v8 w=8 l=0.5
+XM_ln2_HI  OUTN_HI OUTP_HI VSSA  VSSA  sky130_fd_pr__nfet_01v8 w=8 l=0.5
+XM_mr1_HI  OUTP_HI FN_HI   VSSA  VSSA  sky130_fd_pr__nfet_01v8 w=8 l=0.5
+XM_mr2_HI  OUTN_HI FP_HI   VSSA  VSSA  sky130_fd_pr__nfet_01v8 w=8 l=0.5
+.ends gigasphere_subadc_1p5b_sky130
