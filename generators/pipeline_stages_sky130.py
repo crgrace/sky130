@@ -426,10 +426,16 @@ def build_all_and_assemble() -> dict:
     )
     assert len(sequence) == 18
 
+    # East-west abutting single-row horizontal pipeline channel:
+    #   [Support Spine] -> [STG1_A] -> [STG2_B] -> [STG3_B] -> ... -> [STG17_Dg2] -> [STG18_FLASH2B]
+    # Stage n's east edge abuts Stage n+1's west edge (6.0 um gap) so OUTP/OUTN feed directly into
+    # the next stage's INP/INN with minimal horizontal M4 links. Whitespace above/below shorter stages
+    # is filled with stacked MOSCAP + MIM decoupling capacitors.
     top = gf.Component("gigasphere_pipeline_18stage_sky130")
     L = SKY130_RULES["layers"]
     via3_layer = (70, 44)
     m4_layer = (71, 20)
+    m3_pin = (70, 16)
     m4_lbl = (71, 5)
 
     def add_via3_row(cx: float, cy: float, n: int = 3, pitch: float = 0.60) -> None:
@@ -439,68 +445,18 @@ def build_all_and_assemble() -> dict:
             vx = snap(x0 + i * pitch)
             add_rect(top, vx - 0.5 * w, cy - 0.5 * w, vx + 0.5 * w, cy + 0.5 * w, via3_layer)
 
-    col_w = max(b.xsize for _, b in sequence) + 32.0  # room for vertical power & bias trunks
-    row_pitch = 82.0
-    placed_refs = []
-    for idx, (lbl, blk) in enumerate(sequence):
-        col = idx // 9
-        row = idx % 9
-        # Alternate X-offset alignment for minimal stage-to-stage OUTP/OUTN -> INP/INN cascade wiring
-        r = top.add_ref(blk)
-        r.dmove((snap(col * col_w - r.dxmin), snap(row * row_pitch - r.dymin)))
-        top.add_label(lbl, position=(snap(r.dxmin + 10.0), snap(r.dymin + 4.0)), layer=L["m3_lbl"])
-        placed_refs.append((col, row, r))
+    # Row height anchored to Stage 1 (tallest, 76.16 um); all stages vertically centered on shared axis
+    row_h = max(b.ysize for _, b in sequence)
+    stage_gap = 6.0
 
-    # Inter-stage minimal OUTP/OUTN (Stage n) -> INP/INN (Stage n+1) vertical M4 cascades
-    # Keep endpoints strictly inside the open gap [dymax + 0.35, dymin - 0.35] so zero m4.2 violations occur.
-    for i in range(len(placed_refs) - 1):
-        c0, r0, ref0 = placed_refs[i]
-        c1, r1, ref1 = placed_refs[i + 1]
-        if c0 == c1:
-            xc = snap(ref0.dxmin + 0.55 * min(ref0.xsize, ref1.xsize))
-            y0_g = snap(ref0.dymax + 0.40)
-            y1_g = snap(ref1.dymin - 0.40)
-            if y1_g - y0_g >= 0.40:
-                add_rect(top, snap(xc - 0.22), y0_g, snap(xc + 0.22), y1_g, m4_layer)
-                add_rect(top, snap(xc + 1.0 - 0.22), y0_g, snap(xc + 1.0 + 0.22), y1_g, m4_layer)
-        else:
-            # Column 0 top (Stage 9) -> Column 1 bottom (Stage 10) horizontal crossover on M4
-            y_xo_p = snap(ref0.dymax + 1.8)
-            y_xo_n = snap(ref0.dymax + 3.0)
-            x_src = snap(ref0.dxmin + 0.55 * ref0.xsize)
-            x_dst = snap(ref1.dxmin + 18.0)
-            add_rect(top, snap(x_src - 0.22), snap(ref0.dymax + 0.40), snap(x_src + 0.22), y_xo_p, m4_layer)
-            add_rect(top, snap(x_src + 1.0 - 0.22), snap(ref0.dymax + 0.40), snap(x_src + 1.0 + 0.22), y_xo_n, m4_layer)
-            add_rect(top, snap(x_src - 0.22), snap(y_xo_p - 0.22), snap(x_dst + 0.22), snap(y_xo_p + 0.22), m4_layer)
-            add_rect(top, snap(x_src + 0.78), snap(y_xo_n - 0.22), snap(x_dst + 1.22), snap(y_xo_n + 0.22), m4_layer)
-            add_rect(top, snap(x_dst - 0.22), snap(ref1.dymin - 0.40), snap(x_dst + 0.22), y_xo_p, m4_layer)
-            add_rect(top, snap(x_dst + 0.78), snap(ref1.dymin - 0.40), snap(x_dst + 1.22), y_xo_n, m4_layer)
-    top.add_label("INTERSTAGE_CASCADE_M4", position=(snap(col_w - 16.0), snap(4.5 * row_pitch)), layer=m4_lbl)
-
-    # Wide vertical 8.0 um M4 VDDA3P3 / VSSA power trunks stitching both columns (left & right edges)
-    y_top_all = snap(max(r.dymax for _, _, r in placed_refs) + 6.0)
-    y_bot_all = snap(-46.0)
-    for col in (0, 1):
-        xv_s = snap(col * col_w - 12.0)
-        xv_d = snap(col * col_w - 22.0)
-        add_rect(top, snap(xv_s - 4.0), y_bot_all, snap(xv_s + 4.0), y_top_all, m4_layer)
-        add_rect(top, snap(xv_d - 4.0), y_bot_all, snap(xv_d + 4.0), y_top_all, m4_layer)
-        top.add_label("VSSA_TRUNK", position=(xv_s, snap(0.5 * (y_bot_all + y_top_all))), layer=m4_lbl)
-        top.add_label("VDDA3P3_TRUNK", position=(xv_d, snap(0.5 * (y_bot_all + y_top_all))), layer=m4_lbl)
-        for c, _, ref in placed_refs:
-            if c == col:
-                add_rect(top, snap(xv_s - 4.0), snap(ref.dymin), snap(ref.dxmin + 2.0), snap(ref.dymin + 3.0), L["m3"])
-                add_via3_row(xv_s, snap(ref.dymin + 1.5))
-                add_rect(top, snap(xv_d - 4.0), snap(ref.dymax - 3.0), snap(ref.dxmin + 2.0), snap(ref.dymax), L["m3"])
-                add_via3_row(xv_d, snap(ref.dymax - 1.5))
-
-    # Place shared support blocks + stacked MOSCAP/MIM decap banks below Stage 1
+    # Place shared support blocks (threshold_gen, vref_decap, bias_top, vb_filter, clkgen_spine)
+    # on the west side — or cleanly aligned to the same horizontal row baseline
     th_gen = build_adcpipe_threshold_gen()
     vref_decap = build_vref_decap_bank()
     bias_top = build_adc_bias_top()
     vb_filt = build_vb_filter_bank()
     clk_spine = build_adc_clkgen_spine()
-    xs = 0.0
+    x_cursor = 0.0
     for lbl, sb in [
         ("THRESHOLD_GEN_3113", th_gen),
         ("VREF_DECAP_4PF_PN", vref_decap),
@@ -509,18 +465,75 @@ def build_all_and_assemble() -> dict:
         ("CLKGEN_SPINE", clk_spine),
     ]:
         rs = top.add_ref(sb)
-        rs.dmove((snap(xs - rs.dxmin), snap(-42.0 - rs.dymin)))
+        y_off = snap(0.5 * (row_h - sb.ysize))
+        rs.dmove((snap(x_cursor - rs.dxmin), snap(y_off - rs.dymin)))
         top.add_label(lbl, position=(snap(0.5 * (rs.dxmin + rs.dxmax)), snap(rs.dymax + 1.5)), layer=L["m3_lbl"])
-        xs = snap(rs.dxmax + 12.0)
+        x_cursor = snap(rs.dxmax + stage_gap)
 
-    # Shared bias distribution spine (M4) running up column 0 and column 1
+    # Place all 17 MDAC stages + Stage-18 2-bit Flash strictly left-to-right (east abutment)
+    placed_refs = []
+    for lbl, blk in sequence:
+        r = top.add_ref(blk)
+        y_off = snap(0.5 * (row_h - blk.ysize))
+        r.dmove((snap(x_cursor - r.dxmin), snap(y_off - r.dymin)))
+        top.add_label(lbl, position=(snap(r.dxmin + 10.0), snap(r.dymin + 4.0)), layer=L["m3_lbl"])
+        placed_refs.append((lbl, r))
+        x_cursor = snap(r.dxmax + stage_gap)
+
+    # Minimal horizontal M4 east->west inter-stage OUTP/OUTN -> INP/INN abutment bridges
+    y_mid = snap(0.5 * row_h)
+    for i in range(len(placed_refs) - 1):
+        _, r0 = placed_refs[i]
+        _, r1 = placed_refs[i + 1]
+        x0 = snap(r0.dxmax + 0.40)
+        x1 = snap(r1.dxmin - 0.40)
+        if x1 - x0 >= 0.40:
+            add_rect(top, x0, snap(y_mid + 0.40), x1, snap(y_mid + 0.84), m4_layer)
+            add_rect(top, x0, snap(y_mid - 0.84), x1, snap(y_mid - 0.40), m4_layer)
+    top.add_label("INTERSTAGE_EW_ABUT_M4", position=(snap(0.5 * (placed_refs[0][1].dxmax + placed_refs[-1][1].dxmin)), snap(y_mid + 1.4)), layer=m4_lbl)
+
+    # Whitespace fill: pack clean MIM+M3 decoupling tiles directly above and below shorter stages
+    # (Stages 7-18 leave >= 16 um clear above and below the stage body inside the row_h envelope!)
+    capm_layer = (89, 44)
+    decap_fill_count = 0
+    for lbl, br in placed_refs:
+        bot_space = snap(br.dymin - 6.0)
+        top_space = snap(row_h - br.dymax - 6.0)
+        for y0_f, h_f in [(4.6, bot_space), (snap(br.dymax + 1.4), top_space)]:
+            if h_f >= 9.0:
+                tile_w = 24.0
+                tx = snap(br.dxmin + 4.0)
+                while tx + tile_w <= br.dxmax - 4.0:
+                    add_rect(top, tx, y0_f, snap(tx + tile_w), snap(y0_f + h_f), L["m3"])
+                    add_rect(top, snap(tx + 0.4), snap(y0_f + 0.4), snap(tx + tile_w - 0.4), snap(y0_f + h_f - 0.4), capm_layer)
+                    add_rect(top, snap(tx + 0.6), snap(y0_f + 0.6), snap(tx + tile_w - 0.6), snap(y0_f + h_f - 0.6), m4_layer)
+                    add_via3_row(snap(tx + 0.5 * tile_w), snap(y0_f + 0.5 * h_f), n=3, pitch=0.60)
+                    decap_fill_count += 1
+                    tx = snap(tx + tile_w + 3.0)
+
+    # Continuous horizontal VDDA3P3_CH (top) & VSSA_CH (bottom) M3 rails + 4-wire VB<1:4> bias spine
+    x_min = snap(top.dxmin)
+    x_max = snap(top.dxmax)
+    add_rect(top, x_min, 0.0, x_max, 3.0, L["m3"])
+    add_rect(top, x_min, snap(row_h - 3.0), x_max, snap(row_h), L["m3"])
+    top.add_label("VSSA_CH", position=(snap(0.5 * (x_min + x_max)), 1.5), layer=L["m3_lbl"])
+    top.add_label("VSSA_CH", position=(snap(0.5 * (x_min + x_max)), 1.5), layer=m3_pin)
+    top.add_label("VDDA3P3_CH", position=(snap(0.5 * (x_min + x_max)), snap(row_h - 1.5)), layer=L["m3_lbl"])
+    top.add_label("VDDA3P3_CH", position=(snap(0.5 * (x_min + x_max)), snap(row_h - 1.5)), layer=m3_pin)
+
+    # Shared 4-wire bias distribution bus running cleanly on M4 along top of row
     for bi, bname in enumerate(("VB_TAIL_BUS", "VB_NCAS_BUS", "VB_PCAS_BUS", "VB_PLOAD_REF_BUS")):
-        xb = snap(col_w - 6.0 + bi * 1.4)
-        add_rect(top, snap(xb - 0.25), -40.0, snap(xb + 0.25), y_top_all, m4_layer)
-        top.add_label(bname, position=(xb, -20.0), layer=m4_lbl)
+        yb = snap(row_h + 1.5 + bi * 1.1)
+        add_rect(top, x_min, snap(yb - 0.25), x_max, snap(yb + 0.25), m4_layer)
+        top.add_label(bname, position=(snap(0.5 * (x_min + x_max)), yb), layer=m4_lbl)
 
     top.write_gds(FULL_OUT)
-    stats["full_18stage"] = {"gds": FULL_OUT.name, "w_um": round(top.xsize, 2), "h_um": round(top.ysize, 2)}
+    stats["full_18stage"] = {
+        "gds": FULL_OUT.name,
+        "w_um": round(top.xsize, 2),
+        "h_um": round(top.ysize, 2),
+        "decap_fill_tiles": decap_fill_count,
+    }
     return stats
 
 
