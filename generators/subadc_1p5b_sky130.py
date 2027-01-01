@@ -194,16 +194,17 @@ def _build_comp_slice(tag: str) -> tuple[gf.Component, dict[str, tuple[float, fl
         ("VSSA", "FP", "OUTN"),           # M_mr2
     ]
     # 6 PMOS: (src_net, gate_net, drn_net)
+    # Series PMOS header (FN/FP -> OUTP_S/OUTN_S -> cross-coupled PMOS) eliminates VDD18->VSSA reset crowbar!
     pmos_specs = [
-        ("VDD18", "CLK", "FN"),           # M_rst1
-        ("VDD18", "CLK", "FP"),           # M_rst2
-        ("VDD18", "FN", "OUTP"),          # M_p1
-        ("VDD18", "FP", "OUTN"),          # M_p2
-        ("VDD18", "OUTN", "OUTP"),        # M_lp1
-        ("VDD18", "OUTP", "OUTN"),        # M_lp2
+        ("VDD18",  "CLK",  "FN"),         # M_rst1
+        ("VDD18",  "CLK",  "FP"),         # M_rst2
+        ("VDD18",  "FN",   "OUTP_S"),     # M_p1
+        ("VDD18",  "FP",   "OUTN_S"),     # M_p2
+        ("OUTP_S", "OUTN", "OUTP"),       # M_lp1
+        ("OUTN_S", "OUTP", "OUTN"),       # M_lp2
     ]
 
-    track_names = ["VSSA", "TAIL", "CLK", "VCMP", "INN", "FN", "FP", "OUTP", "OUTN", "VDD18", "INP", "REF"]
+    track_names = ["VSSA", "TAIL", "CLK", "VCMP", "INN", "FN", "FP", "OUTP", "OUTN", "OUTP_S", "OUTN_S", "VDD18", "INP", "REF"]
     y_nmos = 0.0
     y_ch0 = snap(n_c.ysize + 3.0)
     track_y = {n: snap(y_ch0 + i * 1.00) for i, n in enumerate(track_names)}

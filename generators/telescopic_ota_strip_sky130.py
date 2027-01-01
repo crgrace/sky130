@@ -141,6 +141,7 @@ def build_routed_telescopic_ota_strip(
     sizing_json: Path = DEFAULT_SIZING,
     export_spice: Path | None = DEFAULT_OUT_SPICE,
     scale: float = 1.0,
+    l_scale: float = 0.55,
     max_nf_per_row: int = 48,
     unit_finger_w_um: float = 8.0,
     cell_name: str = "gigasphere_tierA_telescopic_ota_strip_sky130",
@@ -160,12 +161,15 @@ def build_routed_telescopic_ota_strip(
     def sw(dev: str, div: float = 1.0) -> float:
         return max(unit_finger_w_um * 2.0, snap(devs[dev]["w_actual_um"] * scale / div))
 
+    def sl(dev: str) -> float:
+        return max(0.50, snap(devs[dev]["l_eff_um"] * l_scale))
+
     p = f"{prefix}_" if prefix else ""
-    m9_c, m9_i = build_mos_block(f"{p}M9", False, sw("M9"), devs["M9"]["l_eff_um"], R, n_dummy=2)
-    m1_c, m1_i = build_mos_block(f"{p}M12h", False, sw("M1_2", 2.0), devs["M1_2"]["l_eff_um"], R, n_dummy=2)
-    m3_c, m3_i = build_mos_block(f"{p}M34", False, sw("M3_4"), devs["M3_4"]["l_eff_um"], R, n_dummy=2)
-    m5_c, m5_i = build_mos_block(f"{p}M56", True, sw("M5_6"), devs["M5_6"]["l_eff_um"], R, n_dummy=2)
-    m7_c, m7_i = build_mos_block(f"{p}M78", True, sw("M7_8"), devs["M7_8"]["l_eff_um"], R, n_dummy=2)
+    m9_c, m9_i = build_mos_block(f"{p}M9", False, sw("M9"), sl("M9"), R, n_dummy=2)
+    m1_c, m1_i = build_mos_block(f"{p}M12h", False, sw("M1_2", 2.0), sl("M1_2"), R, n_dummy=2)
+    m3_c, m3_i = build_mos_block(f"{p}M34", False, sw("M3_4"), sl("M3_4"), R, n_dummy=2)
+    m5_c, m5_i = build_mos_block(f"{p}M56", True, sw("M5_6"), sl("M5_6"), R, n_dummy=2)
+    m7_c, m7_i = build_mos_block(f"{p}M78", True, sw("M7_8"), sl("M7_8"), R, n_dummy=2)
 
     def place_box(comp: gf.Component, info: dict[str, float], x_left: float, y_bottom: float) -> dict[str, float]:
         ref = top.add_ref(comp)

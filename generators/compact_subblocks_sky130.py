@@ -385,7 +385,7 @@ def _build_comp_slice_param(tag: str, capm_w: float = 3.20) -> tuple[gf.Componen
     n_c, n_i = build_mos_block(f"CMPC_{tag}_N", False, 8.0, 0.50, R, n_dummy=0)
     p_c, p_i = build_mos_block(f"CMPC_{tag}_P", True,  8.0, 0.50, R, n_dummy=0)
 
-    track_names = ["VSSA", "TAIL", "CLK", "VCMP", "INN", "FN", "FP", "OUTP", "OUTN", "VDD18", "INP", "REF"]
+    track_names = ["VSSA", "TAIL", "CLK", "VCMP", "INN", "FN", "FP", "OUTP", "OUTN", "OUTP_S", "OUTN_S", "VDD18", "INP", "REF"]
     y_nmos = 0.0
     y_ch0 = snap(n_c.ysize + 2.8)
     track_y = {n: snap(y_ch0 + i * 0.90) for i, n in enumerate(track_names)}
@@ -395,10 +395,11 @@ def _build_comp_slice_param(tag: str, capm_w: float = 3.20) -> tuple[gf.Componen
         ("VSSA", "CLK",  "TAIL"), ("TAIL", "VCMP", "FN"), ("TAIL", "INN",  "FP"),
         ("VSSA", "OUTN", "OUTP"), ("VSSA", "OUTP", "OUTN"), ("VSSA", "FN",   "OUTP"), ("VSSA", "FP",   "OUTN"),
     ]
+    # Series PMOS header (FN/FP -> OUTP_S/OUTN_S -> cross-coupled PMOS) eliminates VDD18->VSSA reset crowbar!
     pmos_specs = [
-        ("VDD18", "CLK",  "FN"),   ("VDD18", "CLK",  "FP"),
-        ("VDD18", "FN",   "OUTP"), ("VDD18", "FP",   "OUTN"),
-        ("VDD18", "OUTN", "OUTP"), ("VDD18", "OUTP", "OUTN"),
+        ("VDD18",  "CLK",  "FN"),     ("VDD18",  "CLK",  "FP"),
+        ("VDD18",  "FN",   "OUTP_S"), ("VDD18",  "FP",   "OUTN_S"),
+        ("OUTP_S", "OUTN", "OUTP"),   ("OUTN_S", "OUTP", "OUTN"),
     ]
     cmp_x0 = snap(r_cap.dxmax + 9.5)
     net_m2_ports: dict[str, list[tuple[float, float]]] = {n: [] for n in track_names}
@@ -552,10 +553,10 @@ def build_stacked_subadc(
             f"XM_in2_{tag}  FP_{tag} INN_{tag}  TAIL_{tag} VSSA sky130_fd_pr__nfet_01v8 w=8 l=0.5",
             f"XM_rst1_{tag} FN_{tag} CLK VDD18 VDD18 sky130_fd_pr__pfet_01v8 w=8 l=0.5",
             f"XM_rst2_{tag} FP_{tag} CLK VDD18 VDD18 sky130_fd_pr__pfet_01v8 w=8 l=0.5",
-            f"XM_p1_{tag}   OUTP_{tag} FN_{tag}   VDD18 VDD18 sky130_fd_pr__pfet_01v8 w=8 l=0.5",
-            f"XM_p2_{tag}   OUTN_{tag} FP_{tag}   VDD18 VDD18 sky130_fd_pr__pfet_01v8 w=8 l=0.5",
-            f"XM_lp1_{tag}  OUTP_{tag} OUTN_{tag} VDD18 VDD18 sky130_fd_pr__pfet_01v8 w=8 l=0.5",
-            f"XM_lp2_{tag}  OUTN_{tag} OUTP_{tag} VDD18 VDD18 sky130_fd_pr__pfet_01v8 w=8 l=0.5",
+            f"XM_p1_{tag}   OUTP_S_{tag} FN_{tag}   VDD18 VDD18 sky130_fd_pr__pfet_01v8 w=8 l=0.5",
+            f"XM_p2_{tag}   OUTN_S_{tag} FP_{tag}   VDD18 VDD18 sky130_fd_pr__pfet_01v8 w=8 l=0.5",
+            f"XM_lp1_{tag}  OUTP_{tag} OUTN_{tag} OUTP_S_{tag} VDD18 sky130_fd_pr__pfet_01v8 w=8 l=0.5",
+            f"XM_lp2_{tag}  OUTN_{tag} OUTP_{tag} OUTN_S_{tag} VDD18 sky130_fd_pr__pfet_01v8 w=8 l=0.5",
             f"XM_ln1_{tag}  OUTP_{tag} OUTN_{tag} VSSA  VSSA  sky130_fd_pr__nfet_01v8 w=8 l=0.5",
             f"XM_ln2_{tag}  OUTN_{tag} OUTP_{tag} VSSA  VSSA  sky130_fd_pr__nfet_01v8 w=8 l=0.5",
             f"XM_rst3_{tag} OUTP_{tag} FN_{tag}   VSSA  VSSA  sky130_fd_pr__nfet_01v8 w=8 l=0.5",

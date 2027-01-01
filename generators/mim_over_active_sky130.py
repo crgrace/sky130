@@ -100,8 +100,14 @@ def build_stage_ctrl_m1m2(
         ("LSLO", "OUTP_LO", "OUTN_LO", "D_LO", "DB_LO"),
         ("LSHI", "OUTP_HI", "OUTN_HI", "D_HI", "DB_HI"),
     ):
-        nmos_specs.append((f"MN_{tag}_P", "VSSA", inp, qn))
-        nmos_specs.append((f"MN_{tag}_N", "VSSA", inn, qp))
+        # 2x pull-down NMOS (W=8um total) for clean 1.8V->3.3V flip + cross-coupled NMOS keepers
+        # so D/DB hold rail-to-rail 0V/3.3V during CLK=0 reset with ZERO static VDDA3P3 crowbar!
+        nmos_specs.append((f"MN_{tag}_P1", "VSSA", inp, qn))
+        nmos_specs.append((f"MN_{tag}_P2", "VSSA", inp, qn))
+        nmos_specs.append((f"MN_{tag}_N1", "VSSA", inn, qp))
+        nmos_specs.append((f"MN_{tag}_N2", "VSSA", inn, qp))
+        nmos_specs.append((f"MN_{tag}_KP", "VSSA", qp, qn))
+        nmos_specs.append((f"MN_{tag}_KN", "VSSA", qn, qp))
         pmos_specs.append((f"MP_{tag}_P", "VDDA3P3", qp, qn))
         pmos_specs.append((f"MP_{tag}_N", "VDDA3P3", qn, qp))
 
