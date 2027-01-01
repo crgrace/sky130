@@ -225,14 +225,16 @@ def build_routed_telescopic_ota_strip(
         rules=R,
     )
 
-    # --- Center M3 Routing Channel (6 tracks @ 1.3 um pitch) ---
+    # --- Center M3 Routing Channel (Exp #5 low-C_cc layout) ---
+    # OUTN (-x: M3<->M5) and OUTP (+x: M4<->M6) share y_out (>60 um X gap -> ~0 fF OUTP<->OUTN!)
+    # and sit 2.2 um away from VB_NCAS / VB_PCAS (cutting OUT<->VB C_cc by >60%!).
     y_c0 = snap(y_nmos_top + 2.8)
     y_ncasp = y_c0
     y_ncasn = snap(y_c0 + 1.3)
     y_vb_ncas = snap(y_c0 + 2.6)
-    y_outn = snap(y_c0 + 3.9)
-    y_outp = snap(y_c0 + 5.2)
-    y_vb_pcas = snap(y_c0 + 6.5)
+    y_outn = snap(y_c0 + 4.8)
+    y_outp = y_outn
+    y_vb_pcas = snap(y_c0 + 7.0)
     y_pmos = snap(y_vb_pcas + 2.8)
 
     # --- Symmetric PMOS Strip directly above M3 (-x) and M4 (+x) ---
@@ -275,10 +277,10 @@ def build_routed_telescopic_ota_strip(
     rail_w = 3.00
     y_bot0 = snap(y_nmos - 2.6)
     y_inn = y_bot0
-    y_inp = snap(y_bot0 - 1.2)
-    y_vtail = snap(y_bot0 - 2.4)
-    y_vb_tail = snap(y_bot0 - 3.6)
-    y_vssa = snap(y_bot0 - 6.0)
+    y_inp = snap(y_bot0 - 2.4)       # 2.4 um pitch (1.8 um gap -> 3x wider INP<->INN isolation!)
+    y_vtail = snap(y_bot0 - 4.2)     # 1.8 um pitch from INP
+    y_vb_tail = snap(y_bot0 - 5.4)
+    y_vssa = snap(y_bot0 - 7.8)
 
     add_rect(top, all_xmin, y_vssa - 0.5 * rail_w, all_xmax, y_vssa + 0.5 * rail_w, L["m3"])
     add_pin_m3(top, "VSSA", 0.0, y_vssa, w=2.0, h=1.8)

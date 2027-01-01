@@ -402,8 +402,9 @@ def build_moa_stage(
             while any(abs(x - ux) < 1.00 for ux in used_xs) or any(abs(x - fx) < 2.20 for fx in forbidden) or any(abs(x - mx) < 1.00 for mx in other_mim):
                 x = snap(x + step)
         elif bname == "OTA":
-            # Tap INP/INN/OUTP/OUTN at the FAR EAST edge of OTA (closest to SW+MIM -> cuts ~150 um of M4 wire!)
-            if pname in ("INP", "INN", "OUTP", "OUTN"):
+            # Tap INP/INN/OUTP at the FAR EAST edge of OTA (closest to SW+MIM -> cuts ~150 um of M4 wire!).
+            # Keep OUTN at its own -x pin so it NEVER runs parallel on M3 under OUTP or VB_PCAS (Exp #5!).
+            if pname in ("INP", "INN", "OUTP"):
                 x = snap(r_ota.dxmax - 4.0)
                 step = -1.20
             else:
