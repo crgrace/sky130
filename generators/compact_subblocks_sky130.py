@@ -446,7 +446,7 @@ def _build_comp_slice_param(tag: str, capm_w: float = 3.20) -> tuple[gf.Componen
         elif net == "INP":
             add_rect(top, snap(x_cap_col[net] - 0.30), snap(yt - 0.22), snap(x_cap_col[net] + 2.60), snap(yt + 0.22), L["m3"])
         elif net == "REF":
-            add_rect(top, snap(x_cap_col[net] - 0.30), snap(yt - 0.22), snap(x_cap_col[net] + 1.20), snap(yt + 0.22), L["m3"])
+            add_rect(top, snap(x_cap_col[net] - 0.30), snap(yt - 0.22), snap(x_cap_col[net] + 5.60), snap(yt + 0.22), L["m3"])
 
     for net, key in (("REF", "REF_M2"), ("INP", "INP_M2")):
         sx, sy = cports[key]
@@ -462,7 +462,7 @@ def _build_comp_slice_param(tag: str, capm_w: float = 3.20) -> tuple[gf.Componen
     _add_via3(top, xc, yt, L)
 
     add_pin_m3(top, f"INP_{tag}", snap(x_cap_col["INP"] + 2.20), track_y["INP"], w=0.60, h=0.44)
-    add_pin_m3(top, f"REF_{tag}", snap(x_cap_col["REF"] + 0.50), track_y["REF"], w=0.60, h=0.44)
+    add_pin_m3(top, f"REF_{tag}", snap(x_cap_col["REF"] + 3.70), track_y["REF"], w=0.60, h=0.44)
     add_pin_m3(top, f"INN_{tag}", snap(net_m2_ports["INN"][0][0]), track_y["INN"], w=0.60, h=0.44)
     add_pin_m3(top, f"OUTP_{tag}", snap(max(px for px, _ in net_m2_ports["OUTP"])), track_y["OUTP"], w=0.60, h=0.44)
     add_pin_m3(top, f"OUTN_{tag}", snap(max(px for px, _ in net_m2_ports["OUTN"])), track_y["OUTN"], w=0.60, h=0.44)

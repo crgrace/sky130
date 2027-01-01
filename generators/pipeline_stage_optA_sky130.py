@@ -1,20 +1,21 @@
 #!/usr/bin/env python3
 """Option-A 2D-Packed, 0-DRC AND Strict Magic+Netgen LVS-Clean Generator for ALL 7
-GigaSphere Pipeline Stage Classes (Stages 1..18) on SkyWater 130nm (`sky130A`):
+GigaSphere Pipeline Stage Classes (Stages 1..18) on SkyWater 130nm (`sky130A`),
+including local 3.3 V MDAC switch-control & 1.8 V -> 3.3 V level-shifter logic!
 
-2D Stage Floorplan (~48% narrower in X than 1D stages):
-  - West Zone (2 stacked sub-blocks):
-      * Bottom-West : MIM Array + SC-CMFB side-by-side (VSSA directly on bottom rail!)
-      * Top-West    : Telescopic OTA (uses M1-M3 ONLY -> ZERO M4, so MIM/CMFB M4 risers
-                      pass straight UP over OTA into the upper M4 corridor with 0 crossings!)
-  - East Zone (2 tall compact blocks side-by-side):
-      * Mid-East    : Folded P-over-N Switch Bank (Stage 1 Bootstrap+C_boot / Stages 2-17 TGATEs)
-      * Far-East    : Stacked 1.5-Bit Sub-ADC (CMP_LO below CMP_HI; >=40fF MIM units on back-end)
-
-All 3 back-end compaction levers implemented with strict >= 40 fF MIM floor:
-  1. Folded P/N Switch Banks (~40-52% narrower)
-  2. Stacked LO/HI Sub-ADC (~48-52% narrower, back-end C_sig = 40.8 fF >= 40 fF)
-  3. Compact back-end SC-CMFB (Cs1=Cs2=Cr1=Cr2 = 40.96 fF >= 40 fF)
+2D Stage Floorplan:
+  - West Zone:
+      * Bottom-West : MIM Array + SC-CMFB side-by-side
+      * Top-West    : Telescopic OTA (M1-M3 only -> 0 M4)
+  - East Zone:
+      * Bottom-East : Folded P-over-N Switch Bank + Stacked 1.5-Bit Sub-ADC
+      * Top-East    : 3.3 V MDAC Switch-Control & Level Shifter (`stage_ctrl_3p3`, M1-M3 only -> 0 M4)
+                      converting Sub-ADC `OUTP/N_LO/HI` + `PHI2` + `FORCE_CM` (+ cal bits) into all
+                      complementary `EN/ENB_*` TGATE enables locally!
+  - Top Corridor (facing INSIDE spine):
+      * Clean horizontal M4 pin bars for ALL inter-stage & global analog/bias/ref/clock nets
+  - Bottom Edge (facing OUTSIDE digital perimeter):
+      * `VSSA` rail + Sub-ADC digital output M4 pins (`OUTP/N_LO/HI`, `OUTP/N_{M,Z,P}` on S18)
 """
 
 from __future__ import annotations
@@ -28,7 +29,7 @@ import tempfile
 import gdsfactory as gf
 import klayout.db as kdb
 
-from generators.telescopic_ota_sky130 import SKY130_RULES, add_rect, snap
+from generators.telescopic_ota_sky130 import SKY130_RULES, add_rect, add_via2, snap
 from generators.telescopic_ota_strip_sky130 import add_pin_m3, build_routed_telescopic_ota_strip
 from generators.sc_cmfb_sky130 import build_adcpipe_stage_cmfb, export_cmfb_schematic
 from generators.pipeline_stage_lvs_sky130 import (
@@ -45,6 +46,7 @@ from generators.compact_subblocks_sky130 import (
     build_folded_switch_bank,
     build_stacked_subadc,
 )
+from generators.stage_ctrl_3p3_sky130 import build_stage_ctrl_3p3
 
 gf.gpdk.PDK.activate()
 
@@ -87,7 +89,7 @@ class OptAStageSpec:
     has_cal: bool
     sw_wn: float
     sw_wp: float
-    compact_backend: bool  # True for Stages 4..17 (40.96 fF CMFB + 40.8 fF Sub-ADC)
+    compact_backend: bool
 
 
 OPTA_SPECS: list[OptAStageSpec] = [
@@ -106,8 +108,10 @@ def build_optA_stage(
     cmfb_be: tuple[gf.Component, str],
     sub_fe: tuple[gf.Component, str],
     sub_be: tuple[gf.Component, str],
+    ctrl_cal: tuple[gf.Component, str, list[str]],
+    ctrl_g2: tuple[gf.Component, str, list[str]],
 ) -> tuple[Path, Path]:
-    """Assemble 2D-packed Option-A MDAC stage + export golden hierarchical SPICE."""
+    """Assemble 2D-packed Option-A MDAC stage with local 3.3V switch-control logic."""
     L = SKY130_RULES["layers"]
     m4_layer, m4_pin, m4_lbl = (71, 20), (71, 16), (71, 5)
 
@@ -133,6 +137,8 @@ def build_optA_stage(
     sw, sw_sp_txt, sw_ports = build_folded_switch_bank(sw_cell, spec.has_boot, spec.has_cal, spec.sw_wn, spec.sw_wp)
     subadc, sub_sp_txt = sub_be if spec.compact_backend else sub_fe
     sub_cell = "gigasphere_subadc_stacked_226_sky130" if spec.compact_backend else "gigasphere_subadc_stacked_320_sky130"
+    ctrl, ctrl_sp_txt, ctrl_ports = ctrl_cal if spec.has_cal else ctrl_g2
+    ctrl_cell = "gigasphere_stage_ctrl_cal_sky130" if spec.has_cal else "gigasphere_stage_ctrl_g2_sky130"
 
     top = gf.Component(spec.name)
 
@@ -144,10 +150,10 @@ def build_optA_stage(
         return r, {k: (snap(v[0] + dx), snap(v[1] + dy)) for k, v in lp.items()}
 
     # 2D Placement:
-    #   Bottom-West: MIM (x=0, y=0) + CMFB (x=MIM.xmax+5, y=0)
-    #   Top-West   : OTA (x=0, y=max(MIM.ymax, CMFB.ymax) + 4.0)  [ZERO M4 inside OTA!]
-    #   Mid-East   : Folded SW (x = West_xmax + 8.0, y=0)
-    #   Far-East   : Stacked SUBADC (x = SW.xmax + 6.0, y=0)
+    #   Bottom-West : MIM + CMFB
+    #   Top-West    : OTA (M1-M3 only)
+    #   Bottom-East : Folded SW + Stacked SUBADC
+    #   Top-East    : 3.3V Switch-Control & Level Shifter CTRL (M1-M3 only -> 0 M4!)
     r_mim, p_mim = _place(mim, 0.0, 0.0)
     r_cmfb, p_cmfb = _place(cmfb, snap(r_mim.dxmax + 5.0), 0.0)
     y_ota = snap(max(r_mim.dymax, r_cmfb.dymax) + 4.0)
@@ -156,9 +162,11 @@ def build_optA_stage(
     x_west_max = max(r_ota.dxmax, r_cmfb.dxmax)
     r_sw, p_sw = _place(sw, snap(x_west_max + 8.0), 0.0)
     r_sub, p_sub = _place(subadc, snap(r_sw.dxmax + 6.0), 0.0)
+    y_ctrl = snap(max(r_sw.dymax, r_sub.dymax) + 4.0)
+    r_ctrl, p_ctrl = _place(ctrl, snap(r_sw.dxmin), y_ctrl)
 
-    refs = {"OTA": r_ota, "CMFB": r_cmfb, "MIM": r_mim, "SW": r_sw, "SUBADC": r_sub}
-    pins_top = {"OTA": p_ota, "CMFB": p_cmfb, "MIM": p_mim, "SW": p_sw, "SUBADC": p_sub}
+    refs = {"OTA": r_ota, "CMFB": r_cmfb, "MIM": r_mim, "SW": r_sw, "SUBADC": r_sub, "CTRL": r_ctrl}
+    pins_top = {"OTA": p_ota, "CMFB": p_cmfb, "MIM": p_mim, "SW": p_sw, "SUBADC": p_sub, "CTRL": p_ctrl}
 
     def add_m3_v(xc: float, y0: float, y1: float, w: float = 2.0) -> None:
         add_rect(top, snap(xc - 0.5 * w), snap(min(y0, y1)), snap(xc + 0.5 * w), snap(max(y0, y1)), L["m3"])
@@ -178,7 +186,7 @@ def build_optA_stage(
     blk_xmin, blk_xmax = snap(top.dxmin), snap(top.dxmax)
     blk_ymin, blk_ymax = snap(top.dymin), snap(top.dymax)
 
-    # Power rails: Bottom shared VSSA, Top separated VDDA3P3 (OTA..SW) & VDD18 (SUBADC)
+    # Power rails: Bottom shared VSSA (+ outer digital pin zone below), Top separated VDDA3P3 & VDD18
     x_west_vssa = snap(blk_xmin - 3.5)
     xmin = snap(x_west_vssa - 1.5)
     xmax = blk_xmax
@@ -186,54 +194,83 @@ def build_optA_stage(
     add_rect(top, xmin, snap(y_vssa - 2.0), xmax, snap(y_vssa + 2.0), L["m3"])
     add_pin_m3(top, "VSSA", snap(0.5 * (xmin + xmax)), y_vssa, w=2.0, h=1.8)
 
-    bus_nets = [
-        "OUTP", "OUTN", "VB_PLOAD", "VSUM_P", "VSUM_N",
-        "CS_P", "CS_N", "CF_P", "CF_N",
-        "VIN_P", "VIN_N", "PHI1", "PHI1B", "PHI2", "PHI2B",
+    # Upper M4 routing corridor: ALL internal inter-block nets + ALL global bias/ref/clock pin bars!
+    en_nets = ["EN_REFP", "ENB_REFP", "EN_REFN", "ENB_REFN", "EN_VCM", "ENB_VCM"]
+    if spec.has_cal:
+        en_nets += ["EN_CALP", "ENB_CALP", "EN_CALN", "ENB_CALN", "EN_MCAL", "ENB_MCAL"]
+
+    global_pin_nets = [
+        "VB_TAIL", "VB_NCAS", "VB_PCAS", "VB_REF", "VCMO",
+        "VREFP", "VREFN", "VCM", "REF_LO", "REF_HI",
+        "PHI1E", "PHI1EB", "CLK",
     ]
+    if spec.has_cal:
+        global_pin_nets += ["VCALP", "VCALN", "MCAL_P", "MCAL_N"]
+
+    bus_nets = (
+        [
+            "OUTP", "OUTN", "VB_PLOAD", "VSUM_P", "VSUM_N",
+            "CS_P", "CS_N", "CF_P", "CF_N",
+            "VIN_P", "VIN_N", "PHI1", "PHI1B", "PHI2", "PHI2B",
+            "OUTP_LO", "OUTN_LO", "OUTP_HI", "OUTN_HI",
+        ]
+        + en_nets
+        + global_pin_nets
+    )
     if spec.has_boot:
         bus_nets.remove("PHI1B")
+
     y_bus_entry = snap(blk_ymax + 1.5)
     y_bus_0 = snap(blk_ymax + 3.2)
-    bus_y = {n: snap(y_bus_0 + i * 1.10) for i, n in enumerate(bus_nets)}
-    y_top_rail = snap(y_bus_0 + len(bus_nets) * 1.10 + 4.0)
+    bus_y = {n: snap(y_bus_0 + i * 1.05) for i, n in enumerate(bus_nets)}
+    y_top_rail = snap(y_bus_0 + len(bus_nets) * 1.05 + 4.0)
 
-    x_vdda_end = snap(r_sw.dxmax)
-    x_vdd18_start = snap(r_sub.dxmin)
+    # VDDA3P3 covers OTA..CTRL (stops cleanly before SUBADC's right-side VDD18 vertical strap!)
+    x_vdd18_strap = snap(max(r_sub.dxmax, r_ctrl.dxmax) + 1.5)
+    x_vdda_end = snap(x_vdd18_strap - 4.0)
+    x_vdd18_start = snap(x_vdd18_strap - 2.0)
     add_rect(top, xmin, snap(y_top_rail - 2.0), x_vdda_end, snap(y_top_rail + 2.0), L["m3"])
     add_pin_m3(top, "VDDA3P3", snap(0.5 * (xmin + x_vdda_end)), y_top_rail, w=2.0, h=1.8)
-    add_rect(top, x_vdd18_start, snap(y_top_rail - 1.5), xmax, snap(y_top_rail + 1.5), L["m3"])
-    add_pin_m3(top, "VDD18", snap(0.5 * (x_vdd18_start + xmax)), y_top_rail, w=2.0, h=1.8)
+    add_rect(top, x_vdd18_start, snap(y_top_rail - 1.5), snap(x_vdd18_strap + 2.0), snap(y_top_rail + 1.5), L["m3"])
+    add_pin_m3(top, "VDD18", x_vdd18_strap, y_top_rail, w=2.0, h=1.8)
+    # Connect SUBADC top VDD18 rail horizontally East to x_vdd18_strap
+    add_rect(top, snap(r_sub.dxmax - 2.0), snap(r_sub.dymax - 2.5), snap(x_vdd18_strap + 1.0), snap(r_sub.dymax - 0.5), L["m3"])
 
-    # Strap all 5 blocks' VSSA to bottom VSSA rail (pure M3, 0 crossings!)
+    # Strap VSSA rails down to bottom VSSA rail (pure M3, 0 crossings!)
     for bname in ("CMFB", "SW", "SUBADC"):
         br = refs[bname]
         add_m3_v(snap(br.dxmin + 2.0), y_vssa, snap(br.dymin + 1.5), 2.0)
         add_m3_v(snap(br.dxmax - 2.0), y_vssa, snap(br.dymin + 1.5), 2.0)
-    # MIM VSSA corners
     for mx in (snap(r_mim.dxmin + 0.35), snap(r_mim.dxmax - 0.35)):
         ym = snap(r_mim.dymin + 0.35)
         _add_via3(top, mx, ym, L)
         add_m3_v(mx, y_vssa, ym, 1.5)
-    # OTA bottom VSSA rail -> West vertical M3 trunk at x_west_vssa down to y_vssa!
+    # OTA bottom VSSA -> West trunk
     y_ota_vssa = snap(r_ota.dymin + 1.5)
     add_rect(top, x_west_vssa, snap(y_ota_vssa - 1.0), snap(r_ota.dxmin + 2.0), snap(y_ota_vssa + 1.0), L["m3"])
     add_m3_v(x_west_vssa, y_vssa, y_ota_vssa, 2.0)
+    # CTRL bottom VSSA -> gap West of SW (x_gap_vssa = x_west_max + 5.5) down to y_vssa!
+    x_gap_vssa = snap(x_west_max + 5.5)
+    y_ctrl_vssa = snap(r_ctrl.dymin + 1.5)
+    add_rect(top, snap(x_gap_vssa - 1.0), snap(y_ctrl_vssa - 1.0), snap(r_ctrl.dxmin + 2.0), snap(y_ctrl_vssa + 1.0), L["m3"])
+    add_m3_v(x_gap_vssa, y_vssa, y_ctrl_vssa, 2.0)
 
-    # Strap VDDA3P3 (OTA, CMFB, SW) & VDD18 (SUBADC) up to top rails (pure M3, 0 crossings!)
-    # OTA top VDDA3P3 -> straight UP at r_ota.dxmin + 1.5
+    # Strap VDDA3P3 (OTA, CMFB, SW, CTRL) & VDD18 (SUBADC) up to top rails (pure M3, 0 crossings!)
     add_m3_v(snap(r_ota.dxmin + 1.5), snap(r_ota.dymax - 1.5), y_top_rail, 2.0)
-    # CMFB top VDDA3P3 -> East into open gap between West Zone & SW (x_gap_vdda = x_west_max + 3.0) -> straight UP to y_top_rail!
-    x_gap_vdda = snap(x_west_max + 3.0)
+    x_gap_vdda = snap(x_west_max + 2.5)
     y_cmfb_vdda = snap(r_cmfb.dymax - 1.5)
     add_rect(top, snap(r_cmfb.dxmax - 2.0), snap(y_cmfb_vdda - 1.0), snap(x_gap_vdda + 1.0), snap(y_cmfb_vdda + 1.0), L["m3"])
     add_m3_v(x_gap_vdda, y_cmfb_vdda, y_top_rail, 2.0)
-    # SW top VDDA3P3 -> straight UP at r_sw.dxmin + 1.5
-    add_m3_v(snap(r_sw.dxmin + 1.5), snap(r_sw.dymax - 1.5), y_top_rail, 2.0)
-    # SUBADC top VDD18 -> straight UP at r_sub.dxmax - 2.0
-    add_m3_v(snap(r_sub.dxmax - 2.0), snap(r_sub.dymax - 1.5), y_top_rail, 2.0)
+    # SW top VDDA3P3 -> jump straight UP on M4 at r_sw.dxmin + 1.5 to CTRL top VDDA3P3 (CTRL has 0 M4!) -> y_top_rail!
+    x_sw_vdda = snap(r_sw.dxmin + 0.8)
+    y_sw_vdda = snap(r_sw.dymax - 1.5)
+    y_ctrl_vdda = snap(r_ctrl.dymax - 1.5)
+    _add_via3(top, x_sw_vdda, y_sw_vdda, L)
+    _add_via3(top, x_sw_vdda, y_ctrl_vdda, L)
+    add_m4_v(x_sw_vdda, y_sw_vdda, y_ctrl_vdda, 1.2)
+    add_m3_v(x_sw_vdda, y_ctrl_vdda, y_top_rail, 1.6)
 
-    # Inter-block signal routing map into upper M4 corridor!
+    # Inter-block signal routing map
     interblock_map: dict[str, list[tuple[str, str]]] = {
         "OUTP":     [("OTA", "OUTP"), ("CMFB", "OUTP"), ("SW", "OUTP")],
         "OUTN":     [("OTA", "OUTN"), ("CMFB", "OUTN"), ("SW", "OUTN")],
@@ -247,55 +284,86 @@ def build_optA_stage(
         "VIN_P":    [("SW", "VIN_P"), ("SUBADC", "INP_LO"), ("SUBADC", "INP_HI")],
         "VIN_N":    [("SW", "VIN_N"), ("SUBADC", "INN_LO"), ("SUBADC", "INN_HI")],
         "PHI1":     [("CMFB", "PHI1")] + ([] if spec.has_boot else [("SW", "PHI1")]),
-        "PHI2":     [("CMFB", "PHI2"), ("SW", "PHI2")],
+        "PHI2":     [("CMFB", "PHI2"), ("SW", "PHI2"), ("CTRL", "PHI2")],
         "PHI2B":    [("CMFB", "PHI2B"), ("SW", "PHI2B")],
+        # Sub-ADC -> CTRL (1.8V -> 3.3V level shifters)
+        "OUTP_LO":  [("SUBADC", "OUTP_LO"), ("CTRL", "OUTP_LO")],
+        "OUTN_LO":  [("SUBADC", "OUTN_LO"), ("CTRL", "OUTN_LO")],
+        "OUTP_HI":  [("SUBADC", "OUTP_HI"), ("CTRL", "OUTP_HI")],
+        "OUTN_HI":  [("SUBADC", "OUTN_HI"), ("CTRL", "OUTN_HI")],
+        # Global bias / ref / clock pin bars in upper M4 corridor (for 18-stage spine hookup!)
+        "VB_TAIL":  [("OTA", "VB_TAIL")],
+        "VB_NCAS":  [("OTA", "VB_NCAS")],
+        "VB_PCAS":  [("OTA", "VB_PCAS")],
+        "VB_REF":   [("CMFB", "VB_REF")],
+        "VCMO":     [("CMFB", "VCMO")],
+        "VREFP":    [("SW", "VREFP")],
+        "VREFN":    [("SW", "VREFN")],
+        "VCM":      [("SW", "VCM")],
+        "REF_LO":   [("SUBADC", "REF_LO")],
+        "REF_HI":   [("SUBADC", "REF_HI")],
+        "PHI1E":    [("SW", "PHI1E")],
+        "PHI1EB":   [("SW", "PHI1EB")],
+        "CLK":      [("SUBADC", "CLK")],
     }
     if not spec.has_boot:
         interblock_map["PHI1B"] = [("CMFB", "PHI1B"), ("SW", "PHI1B")]
+    if spec.has_cal:
+        interblock_map["VCALP"]  = [("SW", "VCALP")]
+        interblock_map["VCALN"]  = [("SW", "VCALN")]
+        interblock_map["MCAL_P"] = [("SW", "MCAL_P")]
+        interblock_map["MCAL_N"] = [("SW", "MCAL_N")]
+    # Local 3.3V switch enables: CTRL -> SW (completely internal to stage!)
+    for en in en_nets:
+        interblock_map[en] = [("CTRL", en), ("SW", en)]
 
-    # NOTE on Stacked SUBADC (`INP_LO` is directly below `INP_HI` at same X, and `INN_LO` below `INN_HI` at same X!):
-    # Since `INP_LO` and `INP_HI` are the SAME net (`VIN_P`), rising on M4 from `INP_LO` straight through `INP_HI`
-    # to `y_bus_entry` connects BOTH cleanly with ONE single vertical M4 bar! Same for `INN_LO`/`INN_HI` (`VIN_N`)!
-    # NOTE on Folded SW (`OUTP/N`, `CS_P/N`, `CF_P/N`, `VSUM_P/N`, `VIN_P/N`):
-    # P-side pins are in the bottom half at `x = xe - 1.5`, and N-side pins are in the top half at `x = xe - 1.5`!
-    # Since they are DIFFERENT nets at the same X, slide each SW M4 riser LEFT (`-1.20` along its long horizontal M3 bar!)
-    # so EVERY SW riser has a unique X coordinate with ZERO M4 crossings between P-half and N-half!
     used_xs: list[float] = []
-    # Pre-register fixed-X MIM pins & SW clock pins so OTA/CMFB risers steer >= 1.0 um clear of every MIM riser!
     for pname in ("VSUM_P", "VSUM_N", "CS_P", "CS_N", "CF_P", "CF_N"):
         used_xs.append(pins_top["MIM"][pname][0])
-    for pname in ("PHI1", "PHI1B", "PHI2", "PHI2B"):
+    # Pre-register SW West-stitch shared pins (PHI1/1B/2/2B, PHI1E/B, VREFP/N, VCM, VCALP/N, EN_*)
+    sw_fixed = {"PHI1", "PHI1B", "PHI2", "PHI2B", "PHI1E", "PHI1EB", "VREFP", "VREFN", "VCM", "VCALP", "VCALN"} | set(en_nets)
+    for pname in sw_fixed:
         if pname in pins_top["SW"]:
             used_xs.append(pins_top["SW"][pname][0])
+    sub_x_offset = {"REF_LO": 0.60, "REF_HI": 1.60, "OUTP_LO": -1.20, "OUTN_LO": -1.20}
+    # Pre-register SUBADC fixed pins (WITH their exact sub_x_offset!) so CTRL/SW risers never collide!
+    for pname in ("INP_LO", "INN_LO", "REF_LO", "REF_HI", "OUTP_LO", "OUTN_LO", "OUTP_HI", "OUTN_HI", "CLK"):
+        if pname in pins_top["SUBADC"]:
+            used_xs.append(snap(pins_top["SUBADC"][pname][0] + sub_x_offset.get(pname, 0.0)))
+
     forbidden = [
         snap(r_ota.dxmin + 1.5),
         x_gap_vdda,
-        snap(r_sw.dxmin + 1.5),
-        snap(r_sub.dxmax - 2.0),
+        x_gap_vssa,
+        x_sw_vdda,
+        x_vdd18_strap,
     ]
-    # Also avoid the SW West-stitch M4 columns (`r_sw.dxmin .. r_sw.dxmin + 26`)? No, SW pins for P/N-exclusive nets
-    # are at `xe - 1.5` (RIGHT side of FETs, >= 25 um east of West stitch!) and shared nets (`PHI1/1B/2/2B`) ALREADY sit on
-    # their own unique West-stitch X coordinates (`xw`) with ZERO other M4 above them!
+    # Note: SUBADC VDD18 vertical M3 strap at x_vdd18_strap
+    add_m3_v(x_vdd18_strap, snap(r_sub.dymax - 1.5), y_top_rail, 2.0)
 
     def _pick_x(px: float, bname: str, pname: str) -> float:
         x = snap(px)
         if bname == "SUBADC":
-            # INP_LO/INP_HI share X (same net VIN_P!), INN_LO/INN_HI share X (same net VIN_N!) — no slide needed!
             return x
-        if bname in ("OTA", "CMFB"):
-            step = 1.20 if (x - refs[bname].dxmin) < 5.0 else -1.20
-            while any(abs(x - ux) < 1.00 for ux in used_xs) or any(abs(x - fx) < 1.80 for fx in forbidden):
+        if bname in ("OTA", "CMFB", "CTRL"):
+            thresh = 35.0 if bname == "CTRL" else 8.0
+            step = 1.20 if (x - refs[bname].dxmin) < thresh else -1.20
+            while any(abs(x - ux) < 1.00 for ux in used_xs) or any(abs(x - fx) < 2.50 for fx in forbidden):
                 x = snap(x + step)
         elif bname == "SW":
-            if pname in ("PHI1", "PHI1B", "PHI2", "PHI2B"):
-                # Already on its own unique West-stitch M4 column at top half!
-                pass
-            else:
-                # P/N-exclusive net on long horizontal M3 bar: slide LEFT along M3 bar so P & N halves never share X!
-                while any(abs(x - ux) < 1.05 for ux in used_xs) or any(abs(x - fx) < 1.80 for fx in forbidden):
-                    x = snap(x - 1.20)
+            if pname in sw_fixed:
+                return x
+            while any(abs(x - ux) < 1.05 for ux in used_xs) or any(abs(x - fx) < 2.50 for fx in forbidden):
+                x = snap(x - 1.20)
         used_xs.append(x)
         return x
+
+    # Special clean X offsets for stacked SUBADC LO vs HI distinct-net pins (so LO M4 riser NEVER touches HI M4 riser!):
+    #   REF_LO  : px - 0.55 (on REF M3 bar [x_b0-0.3 .. x_b0+1.2], pin at x_b0+0.50 -> x_b0-0.05!)
+    #   REF_HI  : px + 0.45 (x_b0+0.95 -> 1.00 um clear of REF_LO!)
+    #   OUTP_LO : px - 1.20 (on long OUTP M3 bar) | OUTP_HI : px
+    #   OUTN_LO : px - 1.20 (on long OUTN M3 bar) | OUTN_HI : px
+    sub_x_offset = {"REF_LO": 0.60, "REF_HI": 1.60, "OUTP_LO": -1.20, "OUTN_LO": -1.20}
 
     for net, endpoints in interblock_map.items():
         yb = bus_y[net]
@@ -304,16 +372,17 @@ def build_optA_stage(
         for bname, pname in endpoints:
             px, py = pins_top[bname][pname]
             if bname == "SUBADC":
-                _add_via3(top, px, py, L)
-                add_m4_v(px, py, y_bus_entry, 0.44)
+                x_s = snap(px + sub_x_offset.get(pname, 0.0))
+                _add_via3(top, x_s, py, L)
+                add_m4_v(x_s, py, y_bus_entry, 0.40)
                 key = f"{bname}_{net}"
                 if key not in sub_done:
-                    add_m3_bridge_v(px, y_bus_entry, yb, 0.44)
-                    xs_net.append(px)
+                    add_m3_bridge_v(x_s, y_bus_entry, yb, 0.40)
+                    xs_net.append(x_s)
                     sub_done.add(key)
                 continue
             xb = _pick_x(px, bname, pname)
-            if bname == "OTA" and xb != px:
+            if bname in ("OTA", "CTRL") and xb != px:
                 add_rect(top, snap(min(px, xb) - 0.22), snap(py - 0.22), snap(max(px, xb) + 0.22), snap(py + 0.22), L["m3"])
             _add_via3(top, xb, py, L)
             add_m4_v(xb, py, y_bus_entry, 0.44)
@@ -323,17 +392,28 @@ def build_optA_stage(
         if x_hi > x_lo:
             add_m4_h(x_lo, x_hi, yb, 0.44)
         else:
-            add_m4_h(x_lo - 2.5, x_hi + 2.5, yb, 0.44)
+            add_m4_h(max(xmin + 6.0, x_lo - 18.0), min(x_vdda_end - 4.0, x_hi + 18.0), yb, 0.44)
         xm = snap(0.5 * (x_lo + x_hi))
         top.add_label(net, position=(xm, yb), layer=m4_lbl)
-        if net not in ("VSUM_P", "VSUM_N", "CS_P", "CS_N", "CF_P", "CF_N"):
+        internal_stage_nets = {"VSUM_P", "VSUM_N", "CS_P", "CS_N", "CF_P", "CF_N"} | set(en_nets)
+        if net not in internal_stage_nets:
             top.add_label(net, position=(xm, yb), layer=m4_pin)
+
+    # Also route Sub-ADC digital outputs (OUTP_LO, OUTN_LO, OUTP_HI, OUTN_HI) DOWN to bottom OUTSIDE edge
+    # on M4 (passing right over bottom VSSA M3 rail cleanly with ZERO crossings!) so Option 2 can bus all
+    # 74 digital bits strictly along the OUTSIDE perimeter!
+    y_dig_bot = snap(y_vssa - 3.0)
+    for idx_d, dnet in enumerate(("OUTP_LO", "OUTN_LO", "OUTP_HI", "OUTN_HI")):
+        px, py = pins_top["SUBADC"][dnet]
+        x_d = snap(px + sub_x_offset.get(dnet, 0.0))
+        add_m4_v(x_d, y_dig_bot, py, 0.40)
+        top.add_label(f"{dnet}_EXT", position=(x_d, y_dig_bot), layer=m4_lbl)
 
     gds_out.parent.mkdir(parents=True, exist_ok=True)
     top.write_gds(gds_out)
 
     # Strip internal-only subcell M3/M4 labels so Magic exports ONLY true top-level ports
-    internal_only = {"INP", "INN", "VSUM_P", "VSUM_N", "CS_P", "CS_N", "CF_P", "CF_N"}
+    internal_only = {"INP", "INN", "VSUM_P", "VSUM_N", "CS_P", "CS_N", "CF_P", "CF_N"} | set(en_nets)
     ly = kdb.Layout()
     ly.read(str(gds_out))
     for lyr in ((70, 5), (70, 16), (71, 5), (71, 16)):
@@ -341,7 +421,7 @@ def build_optA_stage(
         if li is not None:
             for cell in ly.each_cell():
                 sh = cell.shapes(li)
-                for s in [s for s in sh.each() if s.is_text() and s.text.string in internal_only]:
+                for s in [s for s in sh.each() if s.is_text() and (s.text.string in internal_only or s.text.string.endswith("_EXT"))]:
                     sh.erase(s)
     ly.write(str(gds_out))
 
@@ -367,18 +447,15 @@ def build_optA_stage(
         "VB_TAIL", "VB_NCAS", "VB_PCAS", "VB_PLOAD", "VB_REF", "VCMO",
         "VREFP", "VREFN", "VCM",
         "PHI1", "PHI1B", "PHI1E", "PHI1EB", "PHI2", "PHI2B", "CLK",
-        "EN_REFP", "ENB_REFP", "EN_REFN", "ENB_REFN", "EN_VCM", "ENB_VCM",
+        "FORCE_CM",
         "REF_LO", "REF_HI", "OUTP_LO", "OUTN_LO", "OUTP_HI", "OUTN_HI",
         "VDDA3P3", "VDD18", "VSSA",
     ]
     if spec.has_cal:
-        top_ports += [
-            "VCALP", "VCALN", "MCAL_P", "MCAL_N",
-            "EN_CALP", "ENB_CALP", "EN_CALN", "ENB_CALN", "EN_MCAL", "ENB_MCAL",
-        ]
+        top_ports += ["VCALP", "VCALN", "MCAL_P", "MCAL_N", "CAL_EN", "CAL_SEL", "MCAL_EN"]
 
     sp_lines = [
-        f"* Golden Hierarchical LVS Schematic — {spec.name} (Option-A 2D-Packed)",
+        f"* Golden Hierarchical LVS Schematic — {spec.name} (Option-A + Local 3.3V Switch Control)",
         "",
         ota_txt.strip(),
         "",
@@ -390,12 +467,15 @@ def build_optA_stage(
         "",
         sub_sp_txt.strip(),
         "",
+        ctrl_sp_txt.strip(),
+        "",
         f".subckt {spec.name} {' '.join(top_ports)}",
         f"XOTA  {ota_conn} {ota_subckt_name}",
         f"XCMFB OUTP OUTN VB_PLOAD VCMO VB_REF PHI1 PHI1B PHI2 PHI2B VDDA3P3 VSSA {cmfb_cell}",
         f"XMIM  VSUM_P CS_P CF_P VSUM_N CS_N CF_N VSSA {mim_cell}",
         f"XSW   {' '.join(sw_ports)} {sw_cell}",
         f"XSUB  VIN_P VIN_N REF_LO OUTP_LO OUTN_LO VIN_P VIN_N REF_HI OUTP_HI OUTN_HI CLK VDD18 VSSA {sub_cell}",
+        f"XCTRL {' '.join(ctrl_ports)} {ctrl_cell}",
         f".ends {spec.name}",
     ]
     spice_out.write_text("\n".join(sp_lines) + "\n", encoding="utf-8")
@@ -405,7 +485,7 @@ def build_optA_stage(
 
 
 def build_optA_stage18_flash() -> tuple[Path, Path]:
-    """Compact 2D-stacked Stage 18 2-Bit Flash (3x 2.26um comparator slices stacked vertically: ~95 x 122 um!)."""
+    """Compact 2D-stacked Stage 18 2-Bit Flash with top M4 CLK/REF/VIN pins & bottom digital outputs."""
     name = "gigasphere_optA_stage18_flash_sky130"
     gds_out = SCRATCH / f"{name}.gds"
     spice_out = CIRCUITS / f"{name}.spice"
@@ -429,11 +509,11 @@ def build_optA_stage18_flash() -> tuple[Path, Path]:
     x_vssa_w = snap(xmin - 2.2)
     x_vdd18_e = snap(xmax + 2.2)
     y_vssa = snap(top.dymin - 3.5)
-    y_vin_p = snap(top.dymax + 2.2)
-    y_vin_n = snap(top.dymax + 3.4)
-    y_vdd18 = snap(top.dymax + 6.5)
+    y_clk_top = snap(top.dymax + 2.2)
+    y_vin_p = snap(top.dymax + 3.4)
+    y_vin_n = snap(top.dymax + 4.6)
+    y_vdd18 = snap(top.dymax + 8.0)
 
-    # Bottom VSSA rail + West trunk; Top VDD18 rail + East trunk
     add_rect(top, x_vssa_w - 0.75, snap(y_vssa - 1.5), x_vdd18_e + 0.75, snap(y_vssa + 1.5), L["m3"])
     add_rect(top, x_vssa_w - 0.75, snap(y_vdd18 - 1.5), x_vdd18_e + 0.75, snap(y_vdd18 + 1.5), L["m3"])
     add_rect(top, x_vssa_w - 0.75, y_vssa, x_vssa_w + 0.75, snap(refs[-1][1].dymax), L["m3"])
@@ -441,7 +521,6 @@ def build_optA_stage18_flash() -> tuple[Path, Path]:
     add_pin_m3(top, "VSSA", snap(0.5 * (xmin + xmax)), y_vssa, w=2.0, h=1.8)
     add_pin_m3(top, "VDD18", snap(0.5 * (xmin + xmax)), y_vdd18, w=2.0, h=1.8)
 
-    from generators.telescopic_ota_sky130 import add_via2
     clk_ys = []
     for tag, r, dx, dy, sp, lpins in refs:
         vx, vy = snap(sp["VSSA_RING"][0] + dx), snap(sp["VSSA_RING"][1] + dy)
@@ -460,12 +539,14 @@ def build_optA_stage18_flash() -> tuple[Path, Path]:
         _add_via3(top, cx, cy, L)
         clk_ys.append((cx, cy))
 
-    # Shared CLK single vertical M4 bar across all 3 stacked slices!
+    # Shared CLK single vertical M4 bar up to y_clk_top horizontal M4 bar (goes WEST, clear of INN on East!)
     x_clk = clk_ys[0][0]
-    add_rect(top, snap(x_clk - 0.22), clk_ys[0][1], snap(x_clk + 0.22), clk_ys[-1][1], m4_layer)
-    add_pin_m3(top, "CLK", x_clk, clk_ys[-1][1], w=0.60, h=0.44)
+    add_rect(top, snap(x_clk - 0.22), clk_ys[0][1], snap(x_clk + 0.22), y_clk_top, m4_layer)
+    add_rect(top, snap(x_clk - 12.0), snap(y_clk_top - 0.22), snap(x_clk + 0.22), snap(y_clk_top + 0.22), m4_layer)
+    top.add_label("CLK", position=(snap(x_clk - 6.0), y_clk_top), layer=m4_lbl)
+    top.add_label("CLK", position=(snap(x_clk - 6.0), y_clk_top), layer=m4_pin)
 
-    # Shared VIN_P & VIN_N vertical M4 bars rising straight through all 3 stacked slices to horizontal M4 pins!
+    # Shared VIN_P & VIN_N vertical M4 bars up to horizontal M4 pin bars (VIN_N goes EAST, clear of CLK on West!)
     for net, pfx, yb in (("VIN_P", "INP", y_vin_p), ("VIN_N", "INN", y_vin_n)):
         px0 = snap(refs[0][5][f"{pfx}_{tags[0]}"][0] + refs[0][2])
         for tag, _, dx, dy, _, lpins in refs:
@@ -473,10 +554,11 @@ def build_optA_stage18_flash() -> tuple[Path, Path]:
             _add_via3(top, px, py, L)
         y_bot = snap(refs[0][5][f"{pfx}_{tags[0]}"][1] + refs[0][3])
         add_rect(top, snap(px0 - 0.22), y_bot, snap(px0 + 0.22), yb, m4_layer)
-        # Short horizontal M4 pin bar so pipeline_18stage_lvs_sky130 can tap VIN_P/N cleanly!
-        add_rect(top, snap(px0 - 4.0), snap(yb - 0.22), snap(px0 + 4.0), snap(yb + 0.22), m4_layer)
-        top.add_label(net, position=(px0, yb), layer=m4_lbl)
-        top.add_label(net, position=(px0, yb), layer=m4_pin)
+        x_h0, x_h1 = (snap(px0 - 0.22), snap(px0 + 5.0)) if net == "VIN_N" else (snap(px0 - 2.5), snap(px0 + 2.5))
+        add_rect(top, x_h0, snap(yb - 0.22), x_h1, snap(yb + 0.22), m4_layer)
+        xm = snap(0.5 * (x_h0 + x_h1))
+        top.add_label(net, position=(xm, yb), layer=m4_lbl)
+        top.add_label(net, position=(xm, yb), layer=m4_pin)
 
     gds_out.parent.mkdir(parents=True, exist_ok=True)
     top.write_gds(gds_out)
@@ -534,9 +616,11 @@ def main() -> None:
     cmfb_be = build_compact_cmfb("gigasphere_cmfb_compact_sky130", None)
     sub_fe = build_stacked_subadc("gigasphere_subadc_stacked_320_sky130", 3.20, None)
     sub_be = build_stacked_subadc("gigasphere_subadc_stacked_226_sky130", 2.26, None)
+    ctrl_cal = build_stage_ctrl_3p3("gigasphere_stage_ctrl_cal_sky130", True, None)
+    ctrl_g2 = build_stage_ctrl_3p3("gigasphere_stage_ctrl_g2_sky130", False, None)
 
     for spec in OPTA_SPECS:
-        build_optA_stage(spec, cmfb_fe, cmfb_be, sub_fe, sub_be)
+        build_optA_stage(spec, cmfb_fe, cmfb_be, sub_fe, sub_be, ctrl_cal, ctrl_g2)
     build_optA_stage18_flash()
 
 

@@ -1,4 +1,4 @@
-* Golden Hierarchical LVS Schematic — gigasphere_optA_stage9to17_tierD_sky130 (Option-A 2D-Packed)
+* Golden Hierarchical LVS Schematic — gigasphere_optA_stage9to17_tierD_sky130 (Option-A + Local 3.3V Switch Control)
 
 * GigaSphere Tier-A 3.3 V Telescopic Cascode OTA (Symmetric x=0 Strip, SKY130 g5v0d10v5)
 * Auto-generated from telescopic_ota_strip_sky130.py for KLayout & Magic/Netgen LVS signoff
@@ -190,10 +190,51 @@ XM_rst3_HI OUTP_HI FN_HI   VSSA  VSSA  sky130_fd_pr__nfet_01v8 w=8 l=0.5
 XM_rst4_HI OUTN_HI FP_HI   VSSA  VSSA  sky130_fd_pr__nfet_01v8 w=8 l=0.5
 .ends gigasphere_subadc_stacked_226_sky130
 
-.subckt gigasphere_optA_stage9to17_tierD_sky130 VIN_P VIN_N OUTP OUTN VB_TAIL VB_NCAS VB_PCAS VB_PLOAD VB_REF VCMO VREFP VREFN VCM PHI1 PHI1B PHI1E PHI1EB PHI2 PHI2B CLK EN_REFP ENB_REFP EN_REFN ENB_REFN EN_VCM ENB_VCM REF_LO REF_HI OUTP_LO OUTN_LO OUTP_HI OUTN_HI VDDA3P3 VDD18 VSSA
+* Golden LVS Schematic — gigasphere_stage_ctrl_g2_sky130 (3.3V MDAC Switch-Control & Level Shifter)
+.subckt gigasphere_stage_ctrl_g2_sky130 OUTP_LO OUTN_LO OUTP_HI OUTN_HI PHI2 FORCE_CM EN_REFP ENB_REFP EN_REFN ENB_REFN EN_VCM ENB_VCM VDDA3P3 VSSA
+XMN_LSLO_P VSSA OUTP_LO DB_LO VSSA sky130_fd_pr__nfet_g5v0d10v5 w=4 l=0.5
+XMN_LSLO_N VSSA OUTN_LO D_LO VSSA sky130_fd_pr__nfet_g5v0d10v5 w=4 l=0.5
+XMN_LSHI_P VSSA OUTP_HI DB_HI VSSA sky130_fd_pr__nfet_g5v0d10v5 w=4 l=0.5
+XMN_LSHI_N VSSA OUTN_HI D_HI VSSA sky130_fd_pr__nfet_g5v0d10v5 w=4 l=0.5
+XMN_REFP_A VSSA PHI2 N_REFP_M VSSA sky130_fd_pr__nfet_g5v0d10v5 w=4 l=0.5
+XMN_REFP_B N_REFP_M D_HI ENB_REFP VSSA sky130_fd_pr__nfet_g5v0d10v5 w=4 l=0.5
+XMN_REFP_I VSSA ENB_REFP EN_REFP VSSA sky130_fd_pr__nfet_g5v0d10v5 w=4 l=0.5
+XMN_REFN_A VSSA PHI2 N_REFN_M VSSA sky130_fd_pr__nfet_g5v0d10v5 w=4 l=0.5
+XMN_REFN_B N_REFN_M DB_LO ENB_REFN VSSA sky130_fd_pr__nfet_g5v0d10v5 w=4 l=0.5
+XMN_REFN_I VSSA ENB_REFN EN_REFN VSSA sky130_fd_pr__nfet_g5v0d10v5 w=4 l=0.5
+XMN_MID_A VSSA D_HI MID VSSA sky130_fd_pr__nfet_g5v0d10v5 w=4 l=0.5
+XMN_MID_B VSSA DB_LO MID VSSA sky130_fd_pr__nfet_g5v0d10v5 w=4 l=0.5
+XMN_VCMOR_A VSSA MID VCM_REQB VSSA sky130_fd_pr__nfet_g5v0d10v5 w=4 l=0.5
+XMN_VCMOR_B VSSA FORCE_CM VCM_REQB VSSA sky130_fd_pr__nfet_g5v0d10v5 w=4 l=0.5
+XMN_VCMORI VSSA VCM_REQB VCM_REQ VSSA sky130_fd_pr__nfet_g5v0d10v5 w=4 l=0.5
+XMN_VCM_A VSSA PHI2 N_VCM_M VSSA sky130_fd_pr__nfet_g5v0d10v5 w=4 l=0.5
+XMN_VCM_B N_VCM_M VCM_REQ ENB_VCM VSSA sky130_fd_pr__nfet_g5v0d10v5 w=4 l=0.5
+XMN_VCM_I VSSA ENB_VCM EN_VCM VSSA sky130_fd_pr__nfet_g5v0d10v5 w=4 l=0.5
+XMP_LSLO_P VDDA3P3 D_LO DB_LO VDDA3P3 sky130_fd_pr__pfet_g5v0d10v5 w=4 l=0.5
+XMP_LSLO_N VDDA3P3 DB_LO D_LO VDDA3P3 sky130_fd_pr__pfet_g5v0d10v5 w=4 l=0.5
+XMP_LSHI_P VDDA3P3 D_HI DB_HI VDDA3P3 sky130_fd_pr__pfet_g5v0d10v5 w=4 l=0.5
+XMP_LSHI_N VDDA3P3 DB_HI D_HI VDDA3P3 sky130_fd_pr__pfet_g5v0d10v5 w=4 l=0.5
+XMP_REFP_A VDDA3P3 PHI2 ENB_REFP VDDA3P3 sky130_fd_pr__pfet_g5v0d10v5 w=4 l=0.5
+XMP_REFP_B VDDA3P3 D_HI ENB_REFP VDDA3P3 sky130_fd_pr__pfet_g5v0d10v5 w=4 l=0.5
+XMP_REFP_I VDDA3P3 ENB_REFP EN_REFP VDDA3P3 sky130_fd_pr__pfet_g5v0d10v5 w=4 l=0.5
+XMP_REFN_A VDDA3P3 PHI2 ENB_REFN VDDA3P3 sky130_fd_pr__pfet_g5v0d10v5 w=4 l=0.5
+XMP_REFN_B VDDA3P3 DB_LO ENB_REFN VDDA3P3 sky130_fd_pr__pfet_g5v0d10v5 w=4 l=0.5
+XMP_REFN_I VDDA3P3 ENB_REFN EN_REFN VDDA3P3 sky130_fd_pr__pfet_g5v0d10v5 w=4 l=0.5
+XMP_MID_A VDDA3P3 D_HI P_MID_M VDDA3P3 sky130_fd_pr__pfet_g5v0d10v5 w=4 l=0.5
+XMP_MID_B P_MID_M DB_LO MID VDDA3P3 sky130_fd_pr__pfet_g5v0d10v5 w=4 l=0.5
+XMP_VCMOR_A VDDA3P3 MID P_VCMOR_M VDDA3P3 sky130_fd_pr__pfet_g5v0d10v5 w=4 l=0.5
+XMP_VCMOR_B P_VCMOR_M FORCE_CM VCM_REQB VDDA3P3 sky130_fd_pr__pfet_g5v0d10v5 w=4 l=0.5
+XMP_VCMORI VDDA3P3 VCM_REQB VCM_REQ VDDA3P3 sky130_fd_pr__pfet_g5v0d10v5 w=4 l=0.5
+XMP_VCM_A VDDA3P3 PHI2 ENB_VCM VDDA3P3 sky130_fd_pr__pfet_g5v0d10v5 w=4 l=0.5
+XMP_VCM_B VDDA3P3 VCM_REQ ENB_VCM VDDA3P3 sky130_fd_pr__pfet_g5v0d10v5 w=4 l=0.5
+XMP_VCM_I VDDA3P3 ENB_VCM EN_VCM VDDA3P3 sky130_fd_pr__pfet_g5v0d10v5 w=4 l=0.5
+.ends gigasphere_stage_ctrl_g2_sky130
+
+.subckt gigasphere_optA_stage9to17_tierD_sky130 VIN_P VIN_N OUTP OUTN VB_TAIL VB_NCAS VB_PCAS VB_PLOAD VB_REF VCMO VREFP VREFN VCM PHI1 PHI1B PHI1E PHI1EB PHI2 PHI2B CLK FORCE_CM REF_LO REF_HI OUTP_LO OUTN_LO OUTP_HI OUTN_HI VDDA3P3 VDD18 VSSA
 XOTA  VDDA3P3 VSSA VSUM_P VSUM_N OUTP OUTN VB_TAIL VB_NCAS VB_PCAS VB_PLOAD gigasphere_optA_stage9to17_tierD_sky130_ota
 XCMFB OUTP OUTN VB_PLOAD VCMO VB_REF PHI1 PHI1B PHI2 PHI2B VDDA3P3 VSSA gigasphere_cmfb_compact_sky130
 XMIM  VSUM_P CS_P CF_P VSUM_N CS_N CF_N VSSA gigasphere_optA_stage9to17_tierD_sky130_mim
 XSW   VIN_P VIN_N CS_P CS_N CF_P CF_N VSUM_P VSUM_N OUTP OUTN VREFP VREFN VCM PHI1 PHI1B PHI1E PHI1EB PHI2 PHI2B EN_REFP ENB_REFP EN_REFN ENB_REFN EN_VCM ENB_VCM VDDA3P3 VSSA gigasphere_optA_stage9to17_tierD_sky130_sw
 XSUB  VIN_P VIN_N REF_LO OUTP_LO OUTN_LO VIN_P VIN_N REF_HI OUTP_HI OUTN_HI CLK VDD18 VSSA gigasphere_subadc_stacked_226_sky130
+XCTRL OUTP_LO OUTN_LO OUTP_HI OUTN_HI PHI2 FORCE_CM EN_REFP ENB_REFP EN_REFN ENB_REFN EN_VCM ENB_VCM VDDA3P3 VSSA gigasphere_stage_ctrl_g2_sky130
 .ends gigasphere_optA_stage9to17_tierD_sky130
