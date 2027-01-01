@@ -1,0 +1,43 @@
+* Golden LVS Schematic — gigasphere_cmfb_compact_sky130 (Cs1=Cs2=Cr1=Cr2=40.96fF >= 40fF, W=4u/8u)
+.subckt gigasphere_cmfb_compact_sky130 OUTP OUTN VB_PLOAD VCMO VB_REF PHI1 PHI1B PHI2 PHI2B VDDA3P3 VSSA
+XCs1_0 VB_PLOAD OUTP sky130_fd_pr__cap_mim_m3_1 w=3.2 l=3.2
+XCs2_0 VB_PLOAD OUTN sky130_fd_pr__cap_mim_m3_1 w=3.2 l=3.2
+XCr1_0 NR1_B NR1_A sky130_fd_pr__cap_mim_m3_1 w=3.2 l=3.2
+XCr2_0 NR2_B NR2_A sky130_fd_pr__cap_mim_m3_1 w=3.2 l=3.2
+XCs1_1 VB_PLOAD OUTP sky130_fd_pr__cap_mim_m3_1 w=3.2 l=3.2
+XCs2_1 VB_PLOAD OUTN sky130_fd_pr__cap_mim_m3_1 w=3.2 l=3.2
+XCr1_1 NR1_B NR1_A sky130_fd_pr__cap_mim_m3_1 w=3.2 l=3.2
+XCr2_1 NR2_B NR2_A sky130_fd_pr__cap_mim_m3_1 w=3.2 l=3.2
+XDUM_0 VSSA VSSA sky130_fd_pr__cap_mim_m3_1 w=3.2 l=3.2
+XDUM_1 VSSA VSSA sky130_fd_pr__cap_mim_m3_1 w=3.2 l=3.2
+XDUM_2 VSSA VSSA sky130_fd_pr__cap_mim_m3_1 w=3.2 l=3.2
+XDUM_3 VSSA VSSA sky130_fd_pr__cap_mim_m3_1 w=3.2 l=3.2
+XDUM_4 VSSA VSSA sky130_fd_pr__cap_mim_m3_1 w=3.2 l=3.2
+XDUM_5 VSSA VSSA sky130_fd_pr__cap_mim_m3_1 w=3.2 l=3.2
+XDUM_6 VSSA VSSA sky130_fd_pr__cap_mim_m3_1 w=3.2 l=3.2
+XDUM_7 VSSA VSSA sky130_fd_pr__cap_mim_m3_1 w=3.2 l=3.2
+XDUM_8 VSSA VSSA sky130_fd_pr__cap_mim_m3_1 w=3.2 l=3.2
+XDUM_9 VSSA VSSA sky130_fd_pr__cap_mim_m3_1 w=3.2 l=3.2
+XDUM_10 VSSA VSSA sky130_fd_pr__cap_mim_m3_1 w=3.2 l=3.2
+XDUM_11 VSSA VSSA sky130_fd_pr__cap_mim_m3_1 w=3.2 l=3.2
+XDUM_12 VSSA VSSA sky130_fd_pr__cap_mim_m3_1 w=3.2 l=3.2
+XDUM_13 VSSA VSSA sky130_fd_pr__cap_mim_m3_1 w=3.2 l=3.2
+XDUM_14 VSSA VSSA sky130_fd_pr__cap_mim_m3_1 w=3.2 l=3.2
+XDUM_15 VSSA VSSA sky130_fd_pr__cap_mim_m3_1 w=3.2 l=3.2
+XMN_R1a NR1_A PHI1 VCMO VSSA sky130_fd_pr__nfet_g5v0d10v5 w=8 l=0.5
+XMP_R1a NR1_A PHI1B VCMO VDDA3P3 sky130_fd_pr__pfet_g5v0d10v5 w=8 l=0.5
+XMN_R1b NR1_B PHI1 VB_REF VSSA sky130_fd_pr__nfet_g5v0d10v5 w=8 l=0.5
+XMP_R1b NR1_B PHI1B VB_REF VDDA3P3 sky130_fd_pr__pfet_g5v0d10v5 w=8 l=0.5
+XMN_R2a NR2_A PHI1 VCMO VSSA sky130_fd_pr__nfet_g5v0d10v5 w=8 l=0.5
+XMP_R2a NR2_A PHI1B VCMO VDDA3P3 sky130_fd_pr__pfet_g5v0d10v5 w=8 l=0.5
+XMN_R2b NR2_B PHI1 VB_REF VSSA sky130_fd_pr__nfet_g5v0d10v5 w=8 l=0.5
+XMP_R2b NR2_B PHI1B VB_REF VDDA3P3 sky130_fd_pr__pfet_g5v0d10v5 w=8 l=0.5
+XMN_S1a NR1_A PHI2 OUTP VSSA sky130_fd_pr__nfet_g5v0d10v5 w=8 l=0.5
+XMP_S1a NR1_A PHI2B OUTP VDDA3P3 sky130_fd_pr__pfet_g5v0d10v5 w=8 l=0.5
+XMN_S1b NR1_B PHI2 VB_PLOAD VSSA sky130_fd_pr__nfet_g5v0d10v5 w=8 l=0.5
+XMP_S1b NR1_B PHI2B VB_PLOAD VDDA3P3 sky130_fd_pr__pfet_g5v0d10v5 w=8 l=0.5
+XMN_S2a NR2_A PHI2 OUTN VSSA sky130_fd_pr__nfet_g5v0d10v5 w=8 l=0.5
+XMP_S2a NR2_A PHI2B OUTN VDDA3P3 sky130_fd_pr__pfet_g5v0d10v5 w=8 l=0.5
+XMN_S2b NR2_B PHI2 VB_PLOAD VSSA sky130_fd_pr__nfet_g5v0d10v5 w=8 l=0.5
+XMP_S2b NR2_B PHI2B VB_PLOAD VDDA3P3 sky130_fd_pr__pfet_g5v0d10v5 w=8 l=0.5
+.ends gigasphere_cmfb_compact_sky130

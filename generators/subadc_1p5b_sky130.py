@@ -266,7 +266,9 @@ def _build_comp_slice(tag: str) -> tuple[gf.Component, dict[str, tuple[float, fl
         if net == "VCMP":
             x_hi = max(px for px, _ in pts) + 0.30
             add_rect(top, snap(x_cap_col["VCMP"] - 0.25), snap(yt - 0.22), x_hi, snap(yt + 0.22), L["m3"])
-        elif net in ("INP", "REF"):
+        elif net == "INP":
+            add_rect(top, snap(x_cap_col[net] - 0.30), snap(yt - 0.22), snap(x_cap_col[net] + 2.60), snap(yt + 0.22), L["m3"])
+        elif net == "REF":
             add_rect(top, snap(x_cap_col[net] - 0.30), snap(yt - 0.22), snap(x_cap_col[net] + 1.20), snap(yt + 0.22), L["m3"])
 
     # Connect 4:1 MIM cap leads cleanly through the open [8.80..11.20] inter-row channel!
@@ -294,7 +296,7 @@ def _build_comp_slice(tag: str) -> tuple[gf.Component, dict[str, tuple[float, fl
     add_rect(top, snap(xc - 0.26), snap(yt - 0.26), snap(xc + 0.26), snap(yt + 0.26), m4_layer)
 
     # Place explicit M3 pins for this slice
-    add_pin_m3(top, f"INP_{tag}", snap(x_cap_col["INP"] + 0.50), track_y["INP"], w=0.60, h=0.44)
+    add_pin_m3(top, f"INP_{tag}", snap(x_cap_col["INP"] + 2.20), track_y["INP"], w=0.60, h=0.44)
     add_pin_m3(top, f"REF_{tag}", snap(x_cap_col["REF"] + 0.50), track_y["REF"], w=0.60, h=0.44)
     add_pin_m3(top, f"INN_{tag}", snap(net_m2_ports["INN"][0][0]), track_y["INN"], w=0.60, h=0.44)
     add_pin_m3(top, f"OUTP_{tag}", snap(max(px for px, _ in net_m2_ports["OUTP"])), track_y["OUTP"], w=0.60, h=0.44)
