@@ -37,7 +37,7 @@ CIRCUITS = ROOT / "circuits"
 
 
 def build_ota_1v8_strip(
-    cell_name: str = "gigasphere_moa_tierD_1v8_ota",
+    cell_name: str = "gigasphere_moa_tierC_1v8_ota",
     prefix: str = "O18",
 ) -> tuple[gf.Component, str]:
     """Symmetric x=0 1.8V thin-oxide telescopic cascode OTA (Exp #2 + Exp #5 low-C_cc routing, NO HVI!)."""
@@ -181,9 +181,9 @@ M8 PCASN VB_PLOAD VDD18 VDD18 sky130_fd_pr__pfet_01v8 L={m7_i['l_um']:.4f} W={m7
     return top, sp_txt
 
 
-def build_stage_tierD_1v8() -> tuple[Path, Path]:
-    """Assemble full 1.8V thin-oxide Tier-D MoA stage (single VDD18 rail, 0 HVI, 40/40 fF MIM)."""
-    name = "gigasphere_moa_stage9to17_tierD_1v8_sky130"
+def build_stage_tierC_1v8() -> tuple[Path, Path]:
+    """Assemble full 1.8V thin-oxide Tier-C MoA stage (Stages 4-17, single VDD18 rail, 0 HVI, 80/80 fF MIM)."""
+    name = "gigasphere_moa_stage4to17_tierC_1v8_sky130"
     gds_out = SCRATCH / f"{name}.gds"
     sp_out = CIRCUITS / f"{name}.spice"
 
@@ -487,4 +487,4 @@ def build_stage_tierD_1v8() -> tuple[Path, Path]:
 
 
 if __name__ == "__main__":
-    build_stage_tierD_1v8()
+    build_stage_tierC_1v8()

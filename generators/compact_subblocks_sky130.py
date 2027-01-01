@@ -580,6 +580,7 @@ def _build_half_switch_bank(
     has_cal: bool,
     w_n: float,
     w_p: float,
+    gain_1x: bool = False,
 ) -> tuple[gf.Component, dict[str, tuple[float, float]]]:
     """Single-side (P or N) switch half-bank with NMOS/PMOS guard rings + M3 tracks."""
     R = dict(SKY130_RULES)
@@ -598,7 +599,7 @@ def _build_half_switch_bank(
     if not has_boot:
         base = [
             ("IN",  f"VIN_{s}", f"CS_{s}", "PHI1", "PHI1B"),
-            ("INF", f"VIN_{s}", f"CF_{s}", "PHI1", "PHI1B"),
+            ("INF", "VCM" if gain_1x else f"VIN_{s}", f"CF_{s}", "PHI1", "PHI1B"),
         ] + base
     if has_cal:
         base += [
@@ -723,14 +724,15 @@ def build_folded_switch_bank(
     w_n: float = 8.0,
     w_p: float = 16.0,
     export_spice: Path | None = None,
+    gain_1x: bool = False,
 ) -> tuple[gf.Component, str, list[str]]:
     """Build DRC+LVS-clean Folded P-over-N Switch Bank (~50% narrower in X!)."""
     R = SKY130_RULES
     L = R["layers"]
     top = gf.Component(name)
 
-    hp, pp = _build_half_switch_bank(f"{name}_P", "P", has_boot, has_cal, w_n, w_p)
-    hn, pn = _build_half_switch_bank(f"{name}_N", "N", has_boot, has_cal, w_n, w_p)
+    hp, pp = _build_half_switch_bank(f"{name}_P", "P", has_boot, has_cal, w_n, w_p, gain_1x=gain_1x)
+    hn, pn = _build_half_switch_bank(f"{name}_N", "N", has_boot, has_cal, w_n, w_p, gain_1x=gain_1x)
 
     rp = top.add_ref(hp); rp.dmove((0.0, 0.0))
     dy_n = snap(rp.dymax + 3.5 - hn.dymin)
@@ -834,7 +836,7 @@ def build_folded_switch_bank(
         if not has_boot:
             tlist = [
                 ("IN",  f"VIN_{s}", f"CS_{s}", "PHI1", "PHI1B"),
-                ("INF", f"VIN_{s}", f"CF_{s}", "PHI1", "PHI1B"),
+                ("INF", "VCM" if gain_1x else f"VIN_{s}", f"CF_{s}", "PHI1", "PHI1B"),
             ] + tlist
         if has_cal:
             tlist += [

@@ -35,22 +35,37 @@ OUT_SPICE = CIRCUITS / f"{TOP_NAME}.spice"
 MOA_STAGE_CLASSES: list[tuple[int, str]] = [
     (1,  "gigasphere_moa_stage1_tierA_sky130"),
     (2,  "gigasphere_moa_stage2_tierB_sky130"),
-    (3,  "gigasphere_moa_stage3_tierB_sky130"),
-    (4,  "gigasphere_moa_stage4to6_tierC_sky130"),
-    (5,  "gigasphere_moa_stage4to6_tierC_sky130"),
-    (6,  "gigasphere_moa_stage4to6_tierC_sky130"),
-    (7,  "gigasphere_moa_stage7to8_tierD_sky130"),
-    (8,  "gigasphere_moa_stage7to8_tierD_sky130"),
-    (9,  "gigasphere_moa_stage9to17_tierD_sky130"),
-    (10, "gigasphere_moa_stage9to17_tierD_sky130"),
-    (11, "gigasphere_moa_stage9to17_tierD_sky130"),
-    (12, "gigasphere_moa_stage9to17_tierD_sky130"),
-    (13, "gigasphere_moa_stage9to17_tierD_sky130"),
-    (14, "gigasphere_moa_stage9to17_tierD_sky130"),
-    (15, "gigasphere_moa_stage9to17_tierD_sky130"),
-    (16, "gigasphere_moa_stage9to17_tierD_sky130"),
-    (17, "gigasphere_moa_stage9to17_tierD_sky130"),
+    (3,  "gigasphere_moa_stage3_tierB_1x_handoff_sky130"),
+    (4,  "gigasphere_moa_stage4to17_tierC_1v8_sky130"),
+    (5,  "gigasphere_moa_stage4to17_tierC_1v8_sky130"),
+    (6,  "gigasphere_moa_stage4to17_tierC_1v8_sky130"),
+    (7,  "gigasphere_moa_stage4to17_tierC_1v8_sky130"),
+    (8,  "gigasphere_moa_stage4to17_tierC_1v8_sky130"),
+    (9,  "gigasphere_moa_stage4to17_tierC_1v8_sky130"),
+    (10, "gigasphere_moa_stage4to17_tierC_1v8_sky130"),
+    (11, "gigasphere_moa_stage4to17_tierC_1v8_sky130"),
+    (12, "gigasphere_moa_stage4to17_tierC_1v8_sky130"),
+    (13, "gigasphere_moa_stage4to17_tierC_1v8_sky130"),
+    (14, "gigasphere_moa_stage4to17_tierC_1v8_sky130"),
+    (15, "gigasphere_moa_stage4to17_tierC_1v8_sky130"),
+    (16, "gigasphere_moa_stage4to17_tierC_1v8_sky130"),
+    (17, "gigasphere_moa_stage4to17_tierC_1v8_sky130"),
     (18, "gigasphere_optA_stage18_flash_sky130"),
+]
+
+# Dual-Domain Global Analog & Clock Buses (3.3V FE S1-S3 + 1.8V BE S4-S17 + 1.8V S18 Flash)
+DUAL_ANALOG_NETS: list[str] = [
+    "VB_TAIL", "VB_NCAS", "VB_PCAS", "VB_REF", "VCMO", "VCMO_S3",
+    "VREFP", "VREFN", "VCM", "REF_LO", "REF_HI",
+    "VCALP", "VCALN", "MCAL_P", "MCAL_N",
+    "VB_TAIL_18", "VB_NCAS_18", "VB_PCAS_18", "VB_REF_18", "VCMO_18",
+    "VREFP_18", "VREFN_18", "VCM_18", "REF_LO_18", "REF_HI_18",
+    "REF_P", "REF_Z", "REF_M",
+]
+DUAL_CLOCK_NETS: list[str] = [
+    "PHI1", "PHI1B", "PHI1E", "PHI1EB", "PHI2", "PHI2B", "PHI2E", "PHI2EB",
+    "PHI1_18", "PHI1B_18", "PHI1E_18", "PHI1EB_18", "PHI2_18", "PHI2B_18", "PHI2E_18", "PHI2EB_18",
+    "CLK_ODD", "CLK_EVEN",
 ]
 
 
@@ -212,7 +227,7 @@ def build_pipeline_18stage_moa() -> tuple[Path, Path]:
     #    Inner Analog/Clock Spine: [242.0 .. 328.0] (86.0 um tall)
     #    Row 2 (top, R -> L, MY-flipped): S11..S18 aligned to y_row2_bot = 328.0
     y_row1_top = 242.0
-    y_row2_bot = 328.0
+    y_row2_bot = 350.0
     stage_gap = 8.0
 
     placed: dict[int, dict] = {}
@@ -253,22 +268,23 @@ def build_pipeline_18stage_moa() -> tuple[Path, Path]:
     row1_ymin = min(p["bb"].bottom for s, p in placed.items() if p["row"] == 1)
     row2_ymax = max(p["bb"].top for s, p in placed.items() if p["row"] == 2)
 
-    # 3. Inner Analog/Clock Spine Track Map [242.0 .. 328.0] (shifted -10.0 um vs opt2)
-    dy_s = -10.0
-    y_entry_r1 = 254.0 + dy_s
-    y_entry_r2 = 336.0 + dy_s
-    y_vin_p, y_vin_n = 256.0 + dy_s, 257.2 + dy_s
-    y_r1a_p, y_r1a_n = 258.4 + dy_s, 259.6 + dy_s
-    y_r1b_p, y_r1b_n = 260.8 + dy_s, 262.0 + dy_s
-    y_uturn_p, y_uturn_n = 263.2 + dy_s, 264.4 + dy_s
-    y_r2a_p, y_r2a_n = 265.6 + dy_s, 266.8 + dy_s
-    y_r2b_p, y_r2b_n = 268.0 + dy_s, 269.2 + dy_s
-    glob_analog_y = {n: snap(271.0 + dy_s + i * 1.20) for i, n in enumerate(GLOBAL_ANALOG_NETS)}
-    glob_clk_y = {n: snap(292.2 + dy_s + i * 1.20) for i, n in enumerate(GLOBAL_CLOCK_NETS)}
-    y_vdda = 310.0 + dy_s
-    y_vssa_shield = 316.5 + dy_s
-    y_vdd18 = 322.0 + dy_s
-    y_h1, y_h2, y_h3 = 305.5 + dy_s, 314.5 + dy_s, 318.5 + dy_s
+    # 3. Inner Dual-Domain Analog/Clock Spine Track Map [242.0 .. 350.0] (3.3V FE + 1.8V BE cleanly isolated!)
+    y_entry_r1 = 244.0
+    y_entry_r2 = 348.0
+    y_vin_p, y_vin_n = 246.0, 247.2
+    y_r1a_p, y_r1a_n = 248.4, 249.6
+    y_r1b_p, y_r1b_n = 250.8, 252.0
+    y_uturn_p, y_uturn_n = 253.2, 254.4
+    y_r2a_p, y_r2a_n = 255.6, 256.8
+    y_r2b_p, y_r2b_n = 258.0, 259.2
+    glob_analog_y = {n: snap(261.0 + i * 1.20) for i, n in enumerate(DUAL_ANALOG_NETS)}
+    glob_clk_y = {n: snap(295.8 + i * 1.20) for i, n in enumerate(DUAL_CLOCK_NETS)}
+    y_h1 = 319.0
+    y_vdda = 324.0
+    y_h2 = 328.5
+    y_vssa_shield = 330.5
+    y_h3 = 332.5
+    y_vdd18 = 336.5
 
     # 4. Global Power Rails + Outer VSSA Ring + VSSA M4 Shield
     add_box(all_xmin, y_vdda - 3.0, all_xmax, y_vdda + 3.0, li_m3)
@@ -407,37 +423,50 @@ def build_pipeline_18stage_moa() -> tuple[Path, Path]:
         x_in = tap_stage_m4_to_spine(k + 1, "VIN_N", yn, prefer_right=(k >= 11))
         add_m4_h(x_on, x_in, yn, 0.44)
 
-    # 7. Wire ALL 17 Global Analog Bias / Reference / Cal-DAC Buses
-    analog_taps: dict[str, list[float]] = {n: [] for n in GLOBAL_ANALOG_NETS}
+    # 7. Wire ALL 28 Dual-Domain Global Analog Bias / Reference / Cal-DAC Buses
+    analog_taps: dict[str, list[float]] = {n: [] for n in DUAL_ANALOG_NETS}
     for rnet in ("VREFP", "VREFN"):
         analog_taps[rnet].append(decap_tap_x[rnet])
 
+    def _map_analog_net(sidx: int, local_net: str) -> str | None:
+        if sidx == 18:
+            return local_net if local_net in ("REF_P", "REF_Z", "REF_M") else None
+        if sidx <= 3:
+            if local_net == "VCMO" and sidx == 3:
+                return "VCMO_S3"
+            return local_net if local_net in DUAL_ANALOG_NETS else None
+        # S4..S17 (1.8V Tier-C back-end -> dedicated *_18 buses!)
+        g18 = f"{local_net}_18"
+        return g18 if g18 in DUAL_ANALOG_NETS else None
+
     for sidx, cname in MOA_STAGE_CLASSES:
         bars = stage_meta[cname]["m4_bars"]
-        for gnet in GLOBAL_ANALOG_NETS:
-            if gnet in bars:
-                xt = tap_stage_m4_to_spine(sidx, gnet, glob_analog_y[gnet])
+        for local_a in list(bars.keys()):
+            gnet = _map_analog_net(sidx, local_a)
+            if gnet is not None:
+                xt = tap_stage_m4_to_spine(sidx, local_a, glob_analog_y[gnet])
                 analog_taps[gnet].append(xt)
 
     for gnet, xs in analog_taps.items():
         if xs:
-            w_bus = 0.60 if gnet in ("VREFP", "VREFN", "VCM") else 0.44
+            w_bus = 0.60 if gnet in ("VREFP", "VREFN", "VCM", "VREFP_18", "VREFN_18", "VCM_18") else 0.44
             x_lo_a, x_hi_a = (min(xs) - 4.0, max(xs) + 4.0) if len(xs) == 1 else (min(xs), max(xs))
             add_m4_h(x_lo_a, x_hi_a, glob_analog_y[gnet], w_bus)
             add_pin_text(gnet, 0.5 * (x_lo_a + x_hi_a), glob_analog_y[gnet], is_m4=True)
 
-    # 8. Wire ALL 10 Alternating 2-Phase Clock & Comparator Clock Buses
-    clk_taps: dict[str, list[float]] = {c: [] for c in GLOBAL_CLOCK_NETS}
+    # 8. Wire ALL 18 Dual-Domain Alternating 2-Phase Clock & Comparator Clock Buses
+    clk_taps: dict[str, list[float]] = {c: [] for c in DUAL_CLOCK_NETS}
     for sidx, cname in MOA_STAGE_CLASSES:
         bars = stage_meta[cname]["m4_bars"]
         is_odd = (sidx % 2 == 1)
+        suf = "" if sidx <= 3 else "_18"
         if sidx <= 17:
             cmap = (
-                {"PHI1": "PHI1", "PHI1B": "PHI1B", "PHI1E": "PHI1E", "PHI1EB": "PHI1EB",
-                 "PHI2": "PHI2", "PHI2B": "PHI2B", "CLK": "CLK_ODD"}
+                {"PHI1": f"PHI1{suf}", "PHI1B": f"PHI1B{suf}", "PHI1E": f"PHI1E{suf}", "PHI1EB": f"PHI1EB{suf}",
+                 "PHI2": f"PHI2{suf}", "PHI2B": f"PHI2B{suf}", "CLK": "CLK_ODD"}
                 if is_odd
-                else {"PHI1": "PHI2", "PHI1B": "PHI2B", "PHI1E": "PHI2E", "PHI1EB": "PHI2EB",
-                      "PHI2": "PHI1", "PHI2B": "PHI1B", "CLK": "CLK_EVEN"}
+                else {"PHI1": f"PHI2{suf}", "PHI1B": f"PHI2B{suf}", "PHI1E": f"PHI2E{suf}", "PHI1EB": f"PHI2EB{suf}",
+                      "PHI2": f"PHI1{suf}", "PHI2B": f"PHI1B{suf}", "CLK": "CLK_EVEN"}
             )
         else:
             cmap = {"CLK": "CLK_EVEN"}
@@ -448,10 +477,11 @@ def build_pipeline_18stage_moa() -> tuple[Path, Path]:
 
     for global_c, xs in clk_taps.items():
         if xs:
-            add_m4_h(min(xs), max(xs), glob_clk_y[global_c], 0.48)
-            add_pin_text(global_c, 0.5 * (min(xs) + max(xs)), glob_clk_y[global_c], is_m4=True)
+            x_lo_c, x_hi_c = (min(xs) - 4.0, max(xs) + 4.0) if len(xs) == 1 else (min(xs), max(xs))
+            add_m4_h(x_lo_c, x_hi_c, glob_clk_y[global_c], 0.48)
+            add_pin_text(global_c, 0.5 * (x_lo_c + x_hi_c), glob_clk_y[global_c], is_m4=True)
 
-    # 9. Route ALL 115 Digital Pins strictly along the OUTSIDE digital perimeter to the East edge!
+    # 9. Route ALL Digital Pins strictly along the OUTSIDE digital perimeter to the East edge!
     x_dig_east = snap(all_xmax + 14.0)
     dig_top_ports: list[str] = []
     dig_pitch = 0.72
@@ -464,7 +494,7 @@ def build_pipeline_18stage_moa() -> tuple[Path, Path]:
         bmap = stage_meta[info["cname"]]["bot_dig_map"]
         y_stub = snap(info["bb"].bottom)
         dlist = ["OUTP_LO", "OUTN_LO", "OUTP_HI", "OUTN_HI", "FORCE_CM"] + (
-            ["CAL_EN", "CAL_SEL", "MCAL_EN"] if sidx <= 8 else []
+            ["CAL_EN", "CAL_SEL", "MCAL_EN"] if sidx <= 3 else []
         )
         for dnet in dlist:
             xd = snap(bmap[dnet] + tr.disp.x)
@@ -529,8 +559,8 @@ def build_pipeline_18stage_moa() -> tuple[Path, Path]:
 
     top_ports = (
         ["VIN_P", "VIN_N"]
-        + GLOBAL_ANALOG_NETS
-        + GLOBAL_CLOCK_NETS
+        + DUAL_ANALOG_NETS
+        + DUAL_CLOCK_NETS
         + ["VDDA3P3", "VDD18", "VSSA"]
         + dig_top_ports
     )
@@ -541,6 +571,7 @@ def build_pipeline_18stage_moa() -> tuple[Path, Path]:
         ports = stage_ports[cname]
         bars = stage_meta[cname]["m4_bars"]
         is_odd = (sidx % 2 == 1)
+        suf = "" if sidx <= 3 else "_18"
         conns = []
         for p in ports:
             if p in ("VDDA3P3", "VDD18", "VSSA"):
@@ -553,15 +584,15 @@ def build_pipeline_18stage_moa() -> tuple[Path, Path]:
                 conns.append(f"S{sidx}_OUTP")
             elif p == "OUTN" and sidx <= 17:
                 conns.append(f"S{sidx}_OUTN")
-            elif p in GLOBAL_ANALOG_NETS and p in bars:
-                conns.append(p)
+            elif _map_analog_net(sidx, p) is not None and p in bars:
+                conns.append(_map_analog_net(sidx, p))
             elif sidx <= 17 and p in ("PHI1", "PHI1B", "PHI1E", "PHI1EB", "PHI2", "PHI2B") and p in bars:
                 if is_odd:
-                    conns.append(p)
+                    conns.append(f"{p}{suf}")
                 else:
                     conns.append({
-                        "PHI1": "PHI2", "PHI1B": "PHI2B", "PHI1E": "PHI2E", "PHI1EB": "PHI2EB",
-                        "PHI2": "PHI1", "PHI2B": "PHI1B",
+                        "PHI1": f"PHI2{suf}", "PHI1B": f"PHI2B{suf}", "PHI1E": f"PHI2E{suf}", "PHI1EB": f"PHI2EB{suf}",
+                        "PHI2": f"PHI1{suf}", "PHI2B": f"PHI1B{suf}",
                     }[p])
             elif p == "CLK" and p in bars:
                 conns.append("CLK_ODD" if (sidx <= 17 and is_odd) else "CLK_EVEN")

@@ -88,21 +88,18 @@ class MoAStageSpec:
     sw_wn: float
     sw_wp: float
     compact_backend: bool
+    gain_1x: bool = False
 
 
-# Exact same capacitor values & ratios as v1.0 (all >= 40 fF floor!):
-#   S1    : 10x4 @ 3.20 um (corner dummy -> 19:20 -> 389 fF / 410 fF)
-#   S2    : 10x4 @ 2.26 um (corner dummy -> 19:20 -> 194 fF / 204 fF)
-#   S3    :  5x4 @ 2.26 um (corner dummy ->  9:10 ->  92 fF / 102 fF)
-#   S4-8  :  3x4 @ 2.05 um (corner dummy ->  5:6  ->  42 fF /  50 fF)
-#   S9-17 :  1x2 @ 3.55 um (no corner dummy -> 1:1 -> 40.3 fF / 40.3 fF)
+# K = 3 Dual-Domain Architecture (3.3 V Front-End S1-S3 + 1.8 V 80fF Tier-C Back-End S4-S17):
+#   S1    : Tier A (3.3V) 10x4 @ 3.20 um (19:20 -> 389 / 410 fF, bootstrapped + cal)
+#   S2    : Tier B (3.3V) 10x4 @ 2.26 um (19:20 -> 194 / 204 fF, 2x flip-around + cal)
+#   S3    : Tier B 1x Handoff (3.3V -> 1.8V) 5x4 @ 2.26 um (9:10 -> 92 / 102 fF, 0.95x non-flip-around!)
+#   S4-17 : Tier C (1.8V thin-oxide, 80/80 fF MIM) built by pipeline_stage_moa_1v8_sky130.py!
 MOA_SPECS: list[MoAStageSpec] = [
-    MoAStageSpec("gigasphere_moa_stage1_tierA_sky130",     "M1", 1.00,  48, 8.0, 10, 4, 3.20, True,  True,  True,   8.0, 16.0, False),
-    MoAStageSpec("gigasphere_moa_stage2_tierB_sky130",     "M2", 0.50,  24, 8.0, 10, 4, 2.26, True,  False, True,   8.0, 16.0, False),
-    MoAStageSpec("gigasphere_moa_stage3_tierB_sky130",     "M3", 0.50,  24, 8.0,  5, 4, 2.26, True,  False, True,   8.0, 16.0, False),
-    MoAStageSpec("gigasphere_moa_stage4to6_tierC_sky130",  "M4", 0.25,  16, 4.0,  3, 4, 2.05, True,  False, True,   4.0,  8.0, True),
-    MoAStageSpec("gigasphere_moa_stage7to8_tierD_sky130",  "M7", 0.125, 16, 4.0,  3, 4, 2.05, True,  False, True,   4.0,  8.0, True),
-    MoAStageSpec("gigasphere_moa_stage9to17_tierD_sky130", "M9", 0.125, 16, 4.0,  1, 2, 3.55, False, False, False,  4.0,  8.0, True),
+    MoAStageSpec("gigasphere_moa_stage1_tierA_sky130",            "M1", 1.00, 48, 8.0, 10, 4, 3.20, True, True,  True, 8.0, 16.0, False, False),
+    MoAStageSpec("gigasphere_moa_stage2_tierB_sky130",            "M2", 0.50, 24, 8.0, 10, 4, 2.26, True, False, True, 8.0, 16.0, False, False),
+    MoAStageSpec("gigasphere_moa_stage3_tierB_1x_handoff_sky130", "M3", 0.50, 24, 8.0,  5, 4, 2.26, True, False, True, 8.0, 16.0, False, True),
 ]
 
 
@@ -137,7 +134,7 @@ def build_moa_stage(
     cmfb, cmfb_sp_txt = cmfb_be if spec.compact_backend else cmfb_fe
     cmfb_cell = "gigasphere_cmfb_compact_sky130" if spec.compact_backend else "gigasphere_adcpipe_stage_cmfb_sky130"
     mim, mim_sp_txt = build_m3m4_diff_mim(mim_cell, spec.mim_cols, spec.mim_rows, spec.mim_cw, spec.mim_corner_dummy)
-    sw, sw_sp_txt, sw_ports = build_folded_switch_bank(sw_cell, spec.has_boot, spec.has_cal, spec.sw_wn, spec.sw_wp)
+    sw, sw_sp_txt, sw_ports = build_folded_switch_bank(sw_cell, spec.has_boot, spec.has_cal, spec.sw_wn, spec.sw_wp, gain_1x=spec.gain_1x)
     subadc, sub_sp_txt = sub_be if spec.compact_backend else sub_fe
     sub_cell = "gigasphere_subadc_stacked_226_sky130" if spec.compact_backend else "gigasphere_subadc_stacked_320_sky130"
 
