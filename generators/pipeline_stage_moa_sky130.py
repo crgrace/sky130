@@ -97,12 +97,12 @@ class MoAStageSpec:
 #   S4-8  :  3x4 @ 2.05 um (corner dummy ->  5:6  ->  42 fF /  50 fF)
 #   S9-17 :  1x2 @ 3.55 um (no corner dummy -> 1:1 -> 40.3 fF / 40.3 fF)
 MOA_SPECS: list[MoAStageSpec] = [
-    MoAStageSpec("gigasphere_moa_stage1_tierA_sky130",     "M1", 1.00,  48, 8.0, 10, 4, 3.20, True,  True,  True,  8.0, 16.0, False),
-    MoAStageSpec("gigasphere_moa_stage2_tierB_sky130",     "M2", 0.50,  24, 8.0, 10, 4, 2.26, True,  False, True,  8.0, 16.0, False),
-    MoAStageSpec("gigasphere_moa_stage3_tierB_sky130",     "M3", 0.50,  24, 8.0,  5, 4, 2.26, True,  False, True,  8.0, 16.0, False),
-    MoAStageSpec("gigasphere_moa_stage4to6_tierC_sky130",  "M4", 0.25,  16, 4.0,  3, 4, 2.05, True,  False, True,  4.0,  8.0, True),
-    MoAStageSpec("gigasphere_moa_stage7to8_tierD_sky130",  "M7", 0.125, 16, 4.0,  3, 4, 2.05, True,  False, True,  4.0,  8.0, True),
-    MoAStageSpec("gigasphere_moa_stage9to17_tierD_sky130", "M9", 0.125, 16, 4.0,  1, 2, 3.55, False, False, False, 4.0,  8.0, True),
+    MoAStageSpec("gigasphere_moa_stage1_tierA_sky130",     "M1", 1.00,  48, 8.0, 10, 4, 3.20, True,  True,  True,   8.0, 16.0, False),
+    MoAStageSpec("gigasphere_moa_stage2_tierB_sky130",     "M2", 0.50,  24, 8.0, 10, 4, 2.26, True,  False, True,  16.0, 32.0, False),
+    MoAStageSpec("gigasphere_moa_stage3_tierB_sky130",     "M3", 0.50,  24, 8.0,  5, 4, 2.26, True,  False, True,   8.0, 16.0, False),
+    MoAStageSpec("gigasphere_moa_stage4to6_tierC_sky130",  "M4", 0.25,  16, 4.0,  3, 4, 2.05, True,  False, True,   4.0,  8.0, True),
+    MoAStageSpec("gigasphere_moa_stage7to8_tierD_sky130",  "M7", 0.125, 16, 4.0,  3, 4, 2.05, True,  False, True,   4.0,  8.0, True),
+    MoAStageSpec("gigasphere_moa_stage9to17_tierD_sky130", "M9", 0.125, 16, 4.0,  1, 2, 3.55, False, False, False,  4.0,  8.0, True),
 ]
 
 
@@ -141,36 +141,33 @@ def build_moa_stage(
     subadc, sub_sp_txt = sub_be if spec.compact_backend else sub_fe
     sub_cell = "gigasphere_subadc_stacked_226_sky130" if spec.compact_backend else "gigasphere_subadc_stacked_320_sky130"
 
-    # 2D MoA Placement (ZERO extra X beyond SW + 6 + SUBADC on ALL 6 stage classes!):
+    # Low-Parasitic Analog-to-Analog MoA Placement:
     #   Bottom-West : CMFB ONLY (narrower than OTA -> 0 wasted X!)
-    #   Top-West    : OTA (M1-M3 only -> 0 M4, 0 MIM over high-Z analog!)
-    #   Top-East    : SUBADC (at x_east_0) + SW (at x_east_0 + sub + 6, 0 M4!)
-    #   Bottom-East : CTRL_M1M2 (at x_east_0, 0 M3/M4 over body) + MIM_M3M4 stacked
-    #                 DIRECTLY ON TOP of CTRL under SW + CTRL's staircased M3 pins
-    #                 immediately East of MIM (STILL 100% under SW, 0 overlap with SUBADC!)
+    #   Top-West    : OTA (INP/INN/OUTP/OUTN tapped at FAR EAST edge right next to SW+MIM!)
+    #   Top-East    : SW (at x_east_0, IMMEDIATELY East of OTA!) + SUBADC (at far East edge, digital outside!)
+    #   Bottom-East : CTRL_M1M2 (at x_east_0, 0 M3/M4 over body) + MIM_M3M4 stacked DIRECTLY under SW!
     en_nets = ["EN_REFP", "ENB_REFP", "EN_REFN", "ENB_REFN", "EN_VCM", "ENB_VCM"]
     if spec.has_cal:
         en_nets += ["EN_CALP", "ENB_CALP", "EN_CALN", "ENB_CALN", "EN_MCAL", "ENB_MCAL"]
     sw_fixed = {"PHI1", "PHI1B", "PHI2", "PHI2B", "PHI1E", "PHI1EB", "VREFP", "VREFN", "VCM", "VCALP", "VCALN"} | set(en_nets)
-    x_sw_rel = snap(subadc.xsize + 6.0)
     sw_rel_pins = _extract_m3_pins(sw)
-    # CTRL local origin has dxmin ~= -2.8, so relative-to-x_east_0 -> CTRL-local = x_rel - 2.8
-    x_sw_vdda_rel = snap(x_sw_rel + sw.xsize - 6.5)
+    x_sw_vdda_rel = snap(sw.xsize - 6.5)
     mcal_avoid = []
     for k in ("MCAL_P", "MCAL_N"):
         if k in sw_rel_pins:
-            mx = snap(x_sw_rel + (sw_rel_pins[k][0] - sw.dxmin) - 2.8)
+            mx = snap((sw_rel_pins[k][0] - sw.dxmin) - 2.8)
             mcal_avoid.extend([mx, snap(mx - 1.20)])
     sw_avoid_xs = (
-        [snap(x_sw_rel + (px - sw.dxmin) - 2.8) for k, (px, _) in sw_rel_pins.items() if k in sw_fixed]
+        [snap((px - sw.dxmin) - 2.8) for k, (px, _) in sw_rel_pins.items() if k in sw_fixed]
         + [snap(x_sw_vdda_rel - 2.8 + d) for d in (-0.8, 0.0, 0.8)]
         + mcal_avoid
     )
-    # Put MIM 5.5 um East of SW's West edge (clear of SW's West-edge M4 jumpers at 0..4.3 um!),
-    # and put CTRL staircased M3 pins cleanly East of MIM (or East of SW on Stage 1 which has C_boot MIM at SW East!)
-    x_mim_rel = snap(x_sw_rel + 5.5)
+    # Put MIM 5.5 um East of SW's West edge (clear of SW West-edge M4 jumpers), and CTRL staircased M3 pins
+    # cleanly East of MIM (or East of SUBADC on Stage 1 which has C_boot MIM at SW East!)
+    x_mim_rel = snap(5.5)
     x_mim_rel_end = snap(x_mim_rel + mim.xsize)
-    ctrl_pin_start = snap(x_sw_rel + sw.xsize + 2.0) if spec.has_boot else snap(x_mim_rel_end + 1.5)
+    x_sub_rel = snap(sw.xsize + 6.0)
+    ctrl_pin_start = snap(x_sub_rel + subadc.xsize + 1.0) if (spec.has_boot or spec.has_cal) else snap(x_mim_rel_end + 1.5)
     ctrl, ctrl_sp_txt, ctrl_ports, _ = build_stage_ctrl_m1m2(
         ctrl_cell,
         has_cal=spec.has_cal,
@@ -200,8 +197,11 @@ def build_moa_stage(
     r_mim, p_mim = _place(mim, snap(x_east_0 + x_mim_rel), y_mim)
 
     y_top_east = snap(max(r_ctrl.dymax, r_mim.dymax) + 4.0)
-    r_sub, p_sub = _place(subadc, x_east_0, y_top_east)
-    r_sw, p_sw = _place(sw, snap(x_east_0 + x_sw_rel), y_top_east)
+    r_sw, p_sw = _place(sw, x_east_0, y_top_east)
+    # Ensure SUBADC sits cleanly East of BOTH SW and CTRL pins (for S2-S17 where CTRL pins sit under SW!)
+    max_ctrl_px = max(px for k, (px, _) in p_ctrl.items() if k not in ("VSSA", "VDDA3P3"))
+    x_sub_0 = snap(r_sw.dxmax + 6.0) if (spec.has_boot or spec.has_cal) else snap(max(r_sw.dxmax + 6.0, max_ctrl_px + 3.0))
+    r_sub, p_sub = _place(subadc, x_sub_0, y_top_east)
 
     refs = {"OTA": r_ota, "CMFB": r_cmfb, "MIM": r_mim, "SW": r_sw, "SUBADC": r_sub, "CTRL": r_ctrl}
     pins_top = {"OTA": p_ota, "CMFB": p_cmfb, "MIM": p_mim, "SW": p_sw, "SUBADC": p_sub, "CTRL": p_ctrl}
@@ -247,10 +247,13 @@ def build_moa_stage(
 
     cal_dig_nets = ["FORCE_CM"] + (["CAL_EN", "CAL_SEL", "MCAL_EN"] if spec.has_cal else [])
 
+    # Separate VSUM_P and VSUM_N with a grounded VSSA M4 shield track (`VSUM_SHIELD`) AND keep OUTP/OUTN
+    # far away from VSUM_P/VSUM_N (eliminating Miller VSUM_P<->VSUM_N & positive-feedback VSUM<->OUTN C_cc!)
     bus_nets = (
         [
-            "OUTP", "OUTN", "VB_PLOAD", "VSUM_P", "VSUM_N",
-            "CS_P", "CS_N", "CF_P", "CF_N",
+            "VSUM_P", "VSUM_SHIELD", "VSUM_N",
+            "CS_P", "CS_N", "CF_P", "CF_N", "VB_PLOAD",
+            "OUTP", "OUTN",
             "VIN_P", "VIN_N", "PHI1", "PHI1B", "PHI2", "PHI2B",
             "OUTP_LO", "OUTN_LO", "OUTP_HI", "OUTN_HI",
         ]
@@ -260,67 +263,56 @@ def build_moa_stage(
     )
 
     y_bus_entry = snap(blk_ymax + 1.5)
-    y_vdd18_jmp = snap(blk_ymax + 2.9)
-    y_bus_0 = snap(blk_ymax + 4.4)
+    y_bus_0 = snap(blk_ymax + 3.2)
     bus_y = {n: snap(y_bus_0 + i * 1.05) for i, n in enumerate(bus_nets)}
     y_top_rail = snap(y_bus_0 + len(bus_nets) * 1.05 + 4.0)
 
-    # Top separated VDDA3P3 & VDD18 rails:
-    #   Put VDD18 horizontal M4 jumper at y_vdd18_jmp (strictly BETWEEN y_bus_entry and y_bus_0 where ZERO
-    #   stage-internal or top-level 18-stage M4 shapes exist -> 100% immune to top-level spine taps!).
-    x_vdd18_strap = snap(max(r_sw.dxmax, r_ctrl.dxmax) + 1.5)
+    # Top separated VDDA3P3 & VDD18 rails (SUBADC is now at far East -> straight M3 VDD18 strap, ZERO M4 jumper!)
+    x_vdd18_strap = snap(max(r_sub.dxmax, r_ctrl.dxmax) + 1.5)
     x_vdda_end = snap(x_vdd18_strap - 4.0)
     x_vdd18_start = snap(x_vdd18_strap - 2.0)
     add_rect(top, xmin, snap(y_top_rail - 2.0), x_vdda_end, snap(y_top_rail + 2.0), L["m3"])
     add_pin_m3(top, "VDDA3P3", snap(0.5 * (xmin + x_vdda_end)), y_top_rail, w=2.0, h=1.8)
     add_rect(top, x_vdd18_start, snap(y_top_rail - 1.5), snap(x_vdd18_strap + 2.0), snap(y_top_rail + 1.5), L["m3"])
     add_pin_m3(top, "VDD18", x_vdd18_strap, y_top_rail, w=2.0, h=1.8)
-    # Connect SUBADC top VDD18 -> vertical M3 in SUBADC<->SW gap up to y_vdd18_jmp -> M4 East -> x_vdd18_strap -> M3 UP!
-    x_sub_vdd_gap = snap(r_sub.dxmax + 1.8)
-    add_rect(top, snap(r_sub.dxmax - 2.0), snap(r_sub.dymax - 2.5), snap(x_sub_vdd_gap + 0.8), snap(r_sub.dymax - 0.5), L["m3"])
-    add_m3_v(x_sub_vdd_gap, snap(r_sub.dymax - 1.5), y_vdd18_jmp, 1.4)
-    _add_via3(top, x_sub_vdd_gap, y_vdd18_jmp, L)
-    _add_via3(top, x_vdd18_strap, y_vdd18_jmp, L)
-    add_m4_h(x_sub_vdd_gap, x_vdd18_strap, y_vdd18_jmp, 1.0)
-    add_m3_v(x_vdd18_strap, y_vdd18_jmp, y_top_rail, 1.6)
+    add_rect(top, snap(r_sub.dxmax - 2.0), snap(r_sub.dymax - 2.5), snap(x_vdd18_strap + 1.0), snap(r_sub.dymax - 0.5), L["m3"])
+    add_m3_v(x_vdd18_strap, snap(r_sub.dymax - 1.5), y_top_rail, 2.0)
 
     # VSSA Straps (100% pure M3, ZERO crossings!):
-    #   1. CMFB bottom VSSA -> straight down
     add_m3_v(snap(r_cmfb.dxmin + 2.0), y_vssa, snap(r_cmfb.dymin + 1.5), 2.0)
     add_m3_v(snap(r_cmfb.dxmax - 2.0), y_vssa, snap(r_cmfb.dymin + 1.5), 2.0)
-    #   2. CTRL West VSSA M3 pad -> straight down
     add_m3_v(p_ctrl["VSSA"][0], y_vssa, p_ctrl["VSSA"][1], 1.6)
-    #   3. MIM bottom VSSA M3 rail -> straight down (CTRL has 0 M3 underneath!)
     add_m3_v(p_mim["VSSA"][0], y_vssa, p_mim["VSSA"][1], 1.6)
-    #   4. OTA bottom VSSA -> West trunk x_west_vssa -> down to y_vssa
     y_ota_vssa = snap(r_ota.dymin + 1.5)
     add_rect(top, x_west_vssa, snap(y_ota_vssa - 1.0), snap(r_ota.dxmin + 2.0), snap(y_ota_vssa + 1.0), L["m3"])
     add_m3_v(x_west_vssa, y_vssa, y_ota_vssa, 2.0)
-    #   5. SUBADC bottom VSSA -> gap West of SUBADC (x_gap_vssa = x_west_max + 5.5) -> down to y_vssa!
+    # SW bottom VSSA -> gap West of SW (x_gap_vssa = x_west_max + 5.5) -> down to y_vssa!
     x_gap_vssa = snap(x_west_max + 5.5)
-    y_sub_vssa = snap(r_sub.dymin + 1.5)
-    add_rect(top, snap(x_gap_vssa - 1.0), snap(y_sub_vssa - 1.0), snap(r_sub.dxmin + 2.0), snap(y_sub_vssa + 1.0), L["m3"])
-    add_m3_v(x_gap_vssa, y_vssa, y_sub_vssa, 2.0)
-    #   6. SW bottom VSSA -> gap between SUBADC & SW (x_sw_vssa = r_sub.dxmax + 4.0) straight DOWN over CTRL (0 M3!) to y_vssa!
-    x_sw_vssa = snap(r_sub.dxmax + 4.2)
     y_sw_vssa = snap(r_sw.dymin + 1.5)
-    add_rect(top, snap(x_sw_vssa - 0.8), snap(y_sw_vssa - 0.8), snap(r_sw.dxmin + 2.0), snap(y_sw_vssa + 0.8), L["m3"])
-    add_m3_v(x_sw_vssa, y_vssa, y_sw_vssa, 1.6)
+    add_rect(top, snap(x_gap_vssa - 1.0), snap(y_sw_vssa - 1.0), snap(r_sw.dxmin + 2.0), snap(y_sw_vssa + 1.0), L["m3"])
+    add_m3_v(x_gap_vssa, y_vssa, y_sw_vssa, 2.0)
+    # Grounded VSSA M4 shield track between VSUM_P and VSUM_N (tied at West end to x_west_vssa!)
+    y_sh = bus_y["VSUM_SHIELD"]
+    add_m3_v(x_west_vssa, y_ota_vssa, snap(y_sh + 0.5), 1.6)
+    _add_via3(top, x_west_vssa, y_sh, L)
+    add_m4_h(x_west_vssa, snap(r_sw.dxmax), y_sh, 0.44)
+    # SUBADC bottom VSSA -> drop straight DOWN at r_sub.dxmin - 1.5 (in SW<->SUBADC gap, 0 M3 in CTRL!) to y_vssa!
+    x_sub_vssa = snap(r_sub.dxmin - 1.5)
+    y_sub_vssa = snap(r_sub.dymin + 1.5)
+    add_rect(top, snap(x_sub_vssa - 0.8), snap(y_sub_vssa - 0.8), snap(r_sub.dxmin + 2.0), snap(y_sub_vssa + 0.8), L["m3"])
+    add_m3_v(x_sub_vssa, y_vssa, y_sub_vssa, 1.6)
 
     # VDDA3P3 Straps (100% clean, ZERO crossings!):
-    #   1. OTA top VDDA3P3 -> straight UP
     add_m3_v(snap(r_ota.dxmin + 1.5), snap(r_ota.dymax - 1.5), y_top_rail, 2.0)
-    #   2. CMFB top VDDA3P3 -> x_gap_vdda = x_west_max + 2.5 -> straight UP (extending down to y_ctrl_vdda if CTRL_g2 is shorter!)
     x_gap_vdda = snap(x_west_max + 2.5)
     y_cmfb_vdda = snap(r_cmfb.dymax - 1.5)
     x_ctrl_vdda, y_ctrl_vdda = p_ctrl["VDDA3P3"]
     add_rect(top, snap(r_cmfb.dxmax - 2.0), snap(y_cmfb_vdda - 1.0), snap(x_gap_vdda + 1.0), snap(y_cmfb_vdda + 1.0), L["m3"])
     add_m3_v(x_gap_vdda, min(y_cmfb_vdda, snap(y_ctrl_vdda - 0.8)), y_top_rail, 2.0)
-    #   3. CTRL West VDDA3P3 pad -> hop over x_gap_vssa on M4 (via3 on both ends!) to x_gap_vdda!
     _add_via3(top, x_gap_vdda, y_ctrl_vdda, L)
     _add_via3(top, x_ctrl_vdda, y_ctrl_vdda, L)
     add_m4_h(x_gap_vdda, x_ctrl_vdda, y_ctrl_vdda, 1.2)
-    #   4. SW top VDDA3P3 -> straight UP on M3 at r_sw.dxmax - 6.5 (clear of MCAL_P/N, VDD18, AND CTRL pins!)
+    # SW top VDDA3P3 -> straight UP on M3 at r_sw.dxmax - 6.5 (clear of MCAL_P/N and CTRL pins!)
     x_sw_vdda = snap(r_sw.dxmax - 6.5)
     add_m3_v(x_sw_vdda, snap(r_sw.dymax - 1.5), y_top_rail, 1.6)
 
@@ -395,8 +387,7 @@ def build_moa_stage(
         snap(r_ota.dxmin + 1.5),
         x_gap_vdda,
         x_gap_vssa,
-        x_sub_vdd_gap,
-        x_sw_vssa,
+        x_sub_vssa,
         x_sw_vdda,
         x_vdd18_strap,
     ]
@@ -406,13 +397,21 @@ def build_moa_stage(
         if bname in ("SUBADC", "CTRL"):
             return x
         if bname == "MIM":
-            # MIM pins sit at top of MIM (open M3 above array!) -> nudge by +-1.20 um if near a SW M4 riser or another MIM pin!
             step = 1.20 if (x - r_mim.dxmin) < 0.5 * r_mim.dxsize else -1.20
             other_mim = [mx for mx in mim_raw_xs if abs(mx - px) > 0.05]
             while any(abs(x - ux) < 1.00 for ux in used_xs) or any(abs(x - fx) < 2.20 for fx in forbidden) or any(abs(x - mx) < 1.00 for mx in other_mim):
                 x = snap(x + step)
-        elif bname in ("OTA", "CMFB"):
-            step = 1.20 if (x - refs[bname].dxmin) < 8.0 else -1.20
+        elif bname == "OTA":
+            # Tap INP/INN/OUTP/OUTN at the FAR EAST edge of OTA (closest to SW+MIM -> cuts ~150 um of M4 wire!)
+            if pname in ("INP", "INN", "OUTP", "OUTN"):
+                x = snap(r_ota.dxmax - 4.0)
+                step = -1.20
+            else:
+                step = 1.20 if (x - r_ota.dxmin) < 8.0 else -1.20
+            while any(abs(x - ux) < 1.00 for ux in used_xs) or any(abs(x - fx) < 2.50 for fx in forbidden):
+                x = snap(x + step)
+        elif bname == "CMFB":
+            step = 1.20 if (x - r_cmfb.dxmin) < 8.0 else -1.20
             while any(abs(x - ux) < 1.00 for ux in used_xs) or any(abs(x - fx) < 2.50 for fx in forbidden):
                 x = snap(x + step)
         elif bname == "SW":
@@ -490,13 +489,13 @@ def build_moa_stage(
     bal_x1 = snap(bal_x0 + bal_w)
     bal_y0 = snap(r_sub.dymax + 2.2)
     bal_y1 = snap(bal_y0 + 4.0)
-    # M1 VSSA shield under M2 -> tie West to x_gap_vssa M3 VSSA trunk!
+    # M1 VSSA shield under M2 -> tie West to x_sub_vssa M3 VSSA trunk!
     add_rect(top, snap(bal_x0 - 0.4), snap(bal_y0 - 0.4), snap(bal_x1 + 0.4), snap(bal_y1 + 0.4), L["m1"])
     y_v_tie = snap(0.5 * (bal_y0 + bal_y1))
-    add_rect(top, snap(x_gap_vssa - 0.5), snap(y_v_tie - 0.4), bal_x0, snap(y_v_tie + 0.4), L["m1"])
-    add_via1(top, x_gap_vssa, y_v_tie, R_bal)
-    add_via2(top, x_gap_vssa, y_v_tie, R_bal)
-    add_m3_v(x_gap_vssa, y_vssa, snap(y_v_tie + 0.5), 1.6)
+    add_rect(top, snap(x_sub_vssa - 0.5), snap(y_v_tie - 0.4), bal_x0, snap(y_v_tie + 0.4), L["m1"])
+    add_via1(top, x_sub_vssa, y_v_tie, R_bal)
+    add_via2(top, x_sub_vssa, y_v_tie, R_bal)
+    add_m3_v(x_sub_vssa, y_vssa, snap(y_v_tie + 0.5), 1.6)
     # M2 VIN_N plate -> tap straight up via2+via3 onto VIN_N's vertical M4 riser at (x_inn_sub, y_v_tie)!
     add_rect(top, bal_x0, bal_y0, bal_x1, bal_y1, L["m2"])
     add_via2(top, x_inn_sub, y_v_tie, R_bal)

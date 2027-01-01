@@ -592,7 +592,7 @@ def build_optA_stage18_flash() -> tuple[Path, Path]:
             _add_via3(top, px, py, L)
         y_bot = snap(refs[0][5][f"{pfx}_{tags[0]}"][1] + refs[0][3])
         add_rect(top, snap(px0 - 0.22), y_bot, snap(px0 + 0.22), yb, m4_layer)
-        x_h0, x_h1 = (snap(px0 - 0.22), snap(px0 + 5.0)) if net == "VIN_N" else (snap(px0 - 5.0), snap(px0 + 0.22))
+        x_h0, x_h1 = (snap(px0 - 0.22), snap(px0 + 14.0)) if net == "VIN_N" else (snap(px0 - 12.0), snap(px0 + 0.22))
         add_rect(top, x_h0, snap(yb - 0.22), x_h1, snap(yb + 0.22), m4_layer)
         xm = snap(0.5 * (x_h0 + x_h1))
         top.add_label(net, position=(xm, yb), layer=m4_lbl)
