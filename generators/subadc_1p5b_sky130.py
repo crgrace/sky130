@@ -126,11 +126,11 @@ def _build_comp_slice(tag: str) -> gf.Component:
     r_swp = top.add_ref(sw_p); r_swp.dmove((snap(sw_x0 - sw_p.dxmin), y_swp))
     sw_xmax = max(r_swn.dxmax, r_swp.dxmax)
 
-    # Guard rings around 3.3 V switches + NWELL + HVI
-    sw_ptap = add_tap_ring(top, snap(sw_x0 - 2.0), -2.2, snap(sw_xmax + 2.0), snap(r_swn.dymax + 1.4), False, R)
-    sw_ntap = add_tap_ring(top, snap(sw_x0 - 2.0), snap(y_swp - 1.4), snap(sw_xmax + 2.0), snap(r_swp.dymax + 2.0), True, R)
-    add_rect(top, sw_x0 - 2.6, y_swp - 2.2, sw_xmax + 2.6, r_swp.dymax + 2.6, L["nwell"])
-    add_rect(top, sw_x0 - 2.8, -2.8, sw_xmax + 2.8, r_swp.dymax + 2.8, L["hvi"])
+    # Guard rings around 3.3 V switches + NWELL + HVI (extra clearance for rail-tied dummy tabs)
+    sw_ptap = add_tap_ring(top, snap(sw_x0 - 2.0), -3.0, snap(sw_xmax + 2.0), snap(r_swn.dymax + 1.4), False, R)
+    sw_ntap = add_tap_ring(top, snap(sw_x0 - 2.0), snap(y_swp - 1.4), snap(sw_xmax + 2.0), snap(r_swp.dymax + 3.0), True, R)
+    add_rect(top, sw_x0 - 2.6, y_swp - 2.2, sw_xmax + 2.6, r_swp.dymax + 3.6, L["nwell"])
+    add_rect(top, sw_x0 - 2.8, -3.6, sw_xmax + 2.8, r_swp.dymax + 3.8, L["hvi"])
     top.add_label(f"SW33_{tag}", position=(snap(0.5 * (sw_x0 + sw_xmax)), snap(y_swp - 2.0)), layer=L["m3_lbl"])
 
     # 3. 1.8 V Core Double-Tail Dynamic Comparator (mirrored left/right + dedicated kickback guard ring!)
@@ -149,9 +149,9 @@ def _build_comp_slice(tag: str) -> gf.Component:
     cmp_xmax = max(r_cnr.dxmax, r_cpr.dxmax)
 
     # Dedicated kickback isolation guard rings around comparator
-    add_tap_ring(top, snap(cmp_x0 - 2.0), -2.2, snap(cmp_xmax + 2.0), snap(r_cnr.dymax + 1.4), False, R)
-    add_tap_ring(top, snap(cmp_x0 - 2.0), snap(y_cp - 1.4), snap(cmp_xmax + 2.0), snap(r_cpr.dymax + 2.0), True, R)
-    add_rect(top, cmp_x0 - 2.6, y_cp - 2.2, cmp_xmax + 2.6, r_cpr.dymax + 2.6, L["nwell"])
+    add_tap_ring(top, snap(cmp_x0 - 2.0), -3.0, snap(cmp_xmax + 2.0), snap(r_cnr.dymax + 1.4), False, R)
+    add_tap_ring(top, snap(cmp_x0 - 2.0), snap(y_cp - 1.4), snap(cmp_xmax + 2.0), snap(r_cpr.dymax + 3.0), True, R)
+    add_rect(top, cmp_x0 - 2.6, y_cp - 2.2, cmp_xmax + 2.6, r_cpr.dymax + 3.6, L["nwell"])
     top.add_label(f"DYN_CMP_{tag}", position=(snap(0.5 * (cmp_x0 + cmp_xmax)), snap(y_cp - 2.0)), layer=L["m3_lbl"])
 
     # Lateral VSSA-shielded CLK line on M3 between switch domain and comparator domain

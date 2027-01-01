@@ -29,6 +29,7 @@ from generators.telescopic_ota_sky130 import (
 )
 from generators.mdac_mim_cap_array_sky130 import build_diff_stage1_mim_array
 from generators.mdac_switches_sky130 import build_stage1_switch_bank
+from generators.sc_cmfb_sky130 import build_adcpipe_stage_cmfb
 from generators.subadc_1p5b_sky130 import build_subadc_1p5b
 from generators.telescopic_ota_strip_sky130 import build_routed_telescopic_ota_strip
 
@@ -144,16 +145,18 @@ def build_stage1_mdac_top() -> gf.Component:
     L = SKY130_RULES["layers"]
     top = gf.Component("gigasphere_stage1_mdac_top_sky130")
 
-    sw_bank = build_stage1_switch_bank()
-    mim_arr = build_diff_stage1_mim_array()
     ota_strip = build_routed_telescopic_ota_strip(export_spice=None)
+    cmfb = build_adcpipe_stage_cmfb()
+    mim_arr = build_diff_stage1_mim_array()
+    sw_bank = build_stage1_switch_bank()
     subadc = build_subadc_1p5b()
 
-    # Align all 4 sub-macros horizontally along X, centered in Y inside [0, Y_max]
+    # Strict monotonic 3-domain X-partitioning: Quiet Analog -> Switching -> Comparators/Digital
     blocks = [
-        ("STAGE1_SWITCHES", sw_bank),
-        ("STAGE1_MIM_380_400FF", mim_arr),
         ("STAGE1_TIERA_OTA", ota_strip),
+        ("STAGE1_SC_CMFB", cmfb),
+        ("STAGE1_MIM_380_400FF", mim_arr),
+        ("STAGE1_SWITCHES", sw_bank),
         ("STAGE1_SUBADC_1P5B", subadc),
     ]
     x_cursor = 0.0
