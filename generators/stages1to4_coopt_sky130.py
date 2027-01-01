@@ -306,13 +306,15 @@ def build_coopt_stages1to4() -> dict:
     p1 = stage_records[0]["pins"]
     x_in1_p = snap(p1["INP"][0] - 4.0)
     x_in1_n = snap(p1["INN"][0] + 4.0)
-    add_m4_h(0.0, x_in1_p, y_in_p, 0.50)
-    add_m4_h(0.0, x_in1_n, y_in_n, 0.50)
+    x_in1_end = max(x_in1_p, x_in1_n)
+    add_m4_h(0.0, x_in1_end, y_in_p, 0.50)
+    add_m4_h(0.0, x_in1_end, y_in_n, 0.50)
     add_via3(x_in1_p, p1["INP"][1])
     add_m4_v(x_in1_p, p1["INP"][1], 85.0, 0.44)
     add_m3_bridge_v(x_in1_p, 85.0, y_in_p, 0.44)
     add_via3(x_in1_n, p1["INN"][1])
-    add_m4_v(x_in1_n, p1["INN"][1], y_in_n, 0.44)
+    add_m4_v(x_in1_n, p1["INN"][1], 85.0, 0.44)
+    add_m3_bridge_v(x_in1_n, 85.0, y_in_n, 0.44)
     top.add_label("INP_S1", position=(8.0, y_in_p), layer=m4_lbl)
     top.add_label("INP_S1", position=(8.0, y_in_p), layer=m4_pin)
     top.add_label("INN_S1", position=(8.0, y_in_n), layer=m4_lbl)
@@ -324,6 +326,7 @@ def build_coopt_stages1to4() -> dict:
         pk = rec["pins"]
         x_on, y_on = pk["OUTN"]
         x_op, y_op = pk["OUTP"]
+        x_out_start = min(x_on, x_op)
 
         # Rise from Stage k OTA OUTN / OUTP on M4 -> short M3 bridge cleanly over IN tracks into OUT tracks
         add_via3(x_on, y_on)
@@ -339,32 +342,34 @@ def build_coopt_stages1to4() -> dict:
             pn = nxt["pins"]
             x_np = snap(pn["INP"][0] - 4.0)
             x_nn = snap(pn["INN"][0] + 4.0)
-            # Clean jog inside the 10 um inter-stage gap (x_jog_n, x_jog_p): OUT -> next IN!
+            x_in_end = max(x_np, x_nn)
+            # Clean matched jog inside the 10 um inter-stage gap: identical M3 bridges on P & N!
             x_jog_n = snap(rec["xmax"] + 2.5)
             x_jog_p = snap(rec["xmax"] + 5.0)
-            add_m4_h(x_on, x_jog_n, y_out_n, 0.50)
-            add_m4_v(x_jog_n, y_in_n, y_out_n, 0.50)
-            add_m4_h(x_jog_n, x_nn, y_in_n, 0.50)
+            add_m4_h(x_out_start, x_jog_n, y_out_n, 0.50)
+            add_m3_bridge_v(x_jog_n, y_in_n, y_out_n, 0.50)
+            add_m4_h(x_jog_n, x_in_end, y_in_n, 0.50)
 
-            add_m4_h(x_op, x_jog_p, y_out_p, 0.50)
+            add_m4_h(x_out_start, x_jog_p, y_out_p, 0.50)
             add_m3_bridge_v(x_jog_p, y_in_p, y_out_p, 0.50)
-            add_m4_h(x_jog_p, x_np, y_in_p, 0.50)
+            add_m4_h(x_jog_p, x_in_end, y_in_p, 0.50)
 
-            # Drop into Stage k+1 OTA INP / INN
+            # Drop into Stage k+1 OTA INP / INN with identical M3 bridges
             add_via3(x_np, pn["INP"][1])
             add_m4_v(x_np, pn["INP"][1], 85.0, 0.44)
             add_m3_bridge_v(x_np, 85.0, y_in_p, 0.44)
             add_via3(x_nn, pn["INN"][1])
-            add_m4_v(x_nn, pn["INN"][1], y_in_n, 0.44)
+            add_m4_v(x_nn, pn["INN"][1], 85.0, 0.44)
+            add_m3_bridge_v(x_nn, 85.0, y_in_n, 0.44)
 
             top.add_label(f"OUTP_S{k+1}", position=(snap(0.5 * (x_op + x_jog_p)), y_out_p), layer=m4_lbl)
             top.add_label(f"OUTP_S{k+1}", position=(snap(0.5 * (x_op + x_jog_p)), y_out_p), layer=m4_pin)
             top.add_label(f"OUTN_S{k+1}", position=(snap(0.5 * (x_on + x_jog_n)), y_out_n), layer=m4_lbl)
             top.add_label(f"OUTN_S{k+1}", position=(snap(0.5 * (x_on + x_jog_n)), y_out_n), layer=m4_pin)
         else:
-            # Stage 4 output exits straight East!
-            add_m4_h(x_op, x_total, y_out_p, 0.50)
-            add_m4_h(x_on, x_total, y_out_n, 0.50)
+            # Stage 4 output exits straight East with equalized horizontal M4 span!
+            add_m4_h(x_out_start, x_total, y_out_p, 0.50)
+            add_m4_h(x_out_start, x_total, y_out_n, 0.50)
             top.add_label("OUTP_S4", position=(snap(x_total - 8.0), y_out_p), layer=m4_lbl)
             top.add_label("OUTP_S4", position=(snap(x_total - 8.0), y_out_p), layer=m4_pin)
             top.add_label("OUTN_S4", position=(snap(x_total - 8.0), y_out_n), layer=m4_lbl)
