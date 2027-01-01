@@ -169,14 +169,152 @@ def build_stage1_mdac_top() -> gf.Component:
         refs.append((name, r))
         x_cursor = snap(r.dxmax + 6.0)
 
-    # Continuous top VDDA3P3 and bottom VSSA M3 channel rails (5.0 um wide for full 754 um span EM/IR)
+    # Continuous top VDDA3P3 and bottom VSSA M3 channel rails (5.0 um wide for full ~754 um span EM/IR)
+    # Leave dedicated M4 inter-block signal corridors between the blocks and the 5.0 um power rails.
+    via3_layer = (70, 44)
+    m4_layer = (71, 20)
+    m3_pin = (70, 16)
+    m4_pin = (71, 16)
+    m4_lbl = (71, 5)
+
+    def add_via3_array(cx: float, cy: float, nx: int = 2, ny: int = 2, pitch: float = 0.44) -> None:
+        w = 0.20
+        x0 = cx - 0.5 * (nx - 1) * pitch
+        y0 = cy - 0.5 * (ny - 1) * pitch
+        for ix in range(nx):
+            for iy in range(ny):
+                vx = snap(x0 + ix * pitch)
+                vy = snap(y0 + iy * pitch)
+                add_rect(top, vx - 0.5 * w, vy - 0.5 * w, vx + 0.5 * w, vy + 0.5 * w, via3_layer)
+        pad_x = snap(0.5 * (nx - 1) * pitch + 0.5 * w + 0.12)
+        pad_y = snap(0.5 * (ny - 1) * pitch + 0.5 * w + 0.12)
+        add_rect(top, snap(cx - pad_x), snap(cy - pad_y), snap(cx + pad_x), snap(cy + pad_y), L["m3"])
+        add_rect(top, snap(cx - pad_x), snap(cy - pad_y), snap(cx + pad_x), snap(cy + pad_y), m4_layer)
+
+    def add_m3_strap_v(x_center: float, y0: float, y1: float, width: float = 3.0) -> None:
+        ylo, yhi = (y0, y1) if y0 < y1 else (y1, y0)
+        add_rect(top, snap(x_center - 0.5 * width), snap(ylo), snap(x_center + 0.5 * width), snap(yhi), L["m3"])
+
+    def add_m4_h(x0: float, x1: float, cy: float, width: float = 0.50) -> None:
+        xlo, xhi = (x0, x1) if x0 < x1 else (x1, x0)
+        add_rect(top, snap(xlo), snap(cy - 0.5 * width), snap(xhi), snap(cy + 0.5 * width), m4_layer)
+
+    def add_m4_v(cx: float, y0: float, y1: float, width: float = 0.50) -> None:
+        ylo, yhi = (y0, y1) if y0 < y1 else (y1, y0)
+        add_rect(top, snap(cx - 0.5 * width), snap(ylo), snap(cx + 0.5 * width), snap(yhi), m4_layer)
+
     xmin, xmax = snap(top.dxmin), snap(top.dxmax)
-    y_vssa = snap(top.dymin - 3.5)
-    y_vdda = snap(top.dymax + 3.5)
-    add_rect(top, xmin, y_vssa - 2.5, xmax, y_vssa + 2.5, L["m3"])
-    add_rect(top, xmin, y_vdda - 2.5, xmax, y_vdda + 2.5, L["m3"])
+    blk_ymin, blk_ymax = snap(top.dymin), snap(top.dymax)
+    y_vssa = snap(blk_ymin - 8.5)
+    y_vdda = snap(blk_ymax + 8.5)
+    add_rect(top, xmin, snap(y_vssa - 2.5), xmax, snap(y_vssa + 2.5), L["m3"])
+    add_rect(top, xmin, snap(y_vdda - 2.5), xmax, snap(y_vdda + 2.5), L["m3"])
     top.add_label("VSSA_CH", position=(snap(0.5 * (xmin + xmax)), y_vssa), layer=L["m3_lbl"])
+    top.add_label("VSSA_CH", position=(snap(0.5 * (xmin + xmax)), y_vssa), layer=m3_pin)
     top.add_label("VDDA3P3_CH", position=(snap(0.5 * (xmin + xmax)), y_vdda), layer=L["m3_lbl"])
+    top.add_label("VDDA3P3_CH", position=(snap(0.5 * (xmin + xmax)), y_vdda), layer=m3_pin)
+
+    # 1. Strap every sub-block's 3.0 um M3 VDDA3P3/VSSA rails into the 5.0 um top/bottom rails
+    #    using redundant 3.0 um-wide planar M3 vertical trunks at both left and right edges.
+    ref_map = {n: r for n, r in refs}
+    m3_rail_blocks = [
+        # (name, x_left_inset, x_right_inset, vssa_rail_cy, vdda_rail_cy)
+        ("STAGE1_TIERA_OTA", 3.5, 3.5, 1.50, 65.82),
+        ("STAGE1_SC_CMFB", 2.0, 2.0, 16.38, 50.94),
+        ("STAGE1_SWITCHES", 2.5, 2.5, 8.11, 59.21),
+        ("STAGE1_SUBADC_1P5B", 2.0, 2.0, 18.68, 48.64),
+    ]
+    for bname, li, ri, y_s, y_d in m3_rail_blocks:
+        br = ref_map[bname]
+        xl = snap(br.dxmin + li)
+        xr = snap(br.dxmax - ri)
+        add_m3_strap_v(xl, y_vssa + 1.5, y_s, 3.0)
+        add_m3_strap_v(xr, y_vssa + 1.5, y_s, 3.0)
+        add_m3_strap_v(xl, y_d, y_vdda - 1.5, 3.0)
+        add_m3_strap_v(xr, y_d, y_vdda - 1.5, 3.0)
+
+    # Tie both halves of the 19:20 MIM Array outer VSSA dummy M4 ring down to VSSA_CH via via3 arrays
+    mim_r = ref_map["STAGE1_MIM_380_400FF"]
+    mim_vssa_xs = [snap(mim_r.dxmin + 2.0), snap(mim_r.dxmax - 2.0)]
+    y_mim_ring_bot = snap(mim_r.dymin + 0.50)
+    for mx in mim_vssa_xs:
+        add_via3_array(mx, y_mim_ring_bot, nx=2, ny=2, pitch=0.44)
+        add_m3_strap_v(mx, y_vssa + 1.5, y_mim_ring_bot + 0.25, 3.0)
+
+    # 2. Upper M4 inter-block corridor: OUTN / OUTP differential bus + VB_PLOAD CMFB feedback
+    #    Completely outside all active MIM cap bodies and M3 power straps.
+    y_outn = snap(blk_ymax + 1.8)
+    y_outp = snap(blk_ymax + 3.0)
+    y_vbpl = snap(blk_ymax + 4.2)
+    x_ota_cmfb_gap = snap(ref_map["STAGE1_TIERA_OTA"].dxmax + 3.0)
+    x_cmfb_mim_gap = snap(ref_map["STAGE1_SC_CMFB"].dxmax + 3.0)
+    x_mim_sw_gap = snap(ref_map["STAGE1_MIM_380_400FF"].dxmax + 3.0)
+    x_sw_sub_gap = snap(ref_map["STAGE1_SWITCHES"].dxmax + 3.0)
+
+    # OUTN: OTA (57.54, 29.0) -> upper corridor -> CMFB gap -> MIM edge gap -> SUBADC gap
+    x_ota_outn, y_ota_outn = 57.54, 29.00
+    x_ota_outp, y_ota_outp = 278.03, 30.30
+    x_ota_vbpl, y_ota_vbpl = 169.84, 63.42
+
+    add_via3_array(x_ota_outn, y_ota_outn, nx=1, ny=1)
+    add_m4_v(x_ota_outn, y_ota_outn, y_outn + 0.25, 0.50)
+    add_m4_h(x_ota_outn, x_sw_sub_gap + 0.6, y_outn, 0.50)
+    add_m4_v(x_ota_cmfb_gap - 0.6, snap(ref_map["STAGE1_SC_CMFB"].dymin + 10.0), y_outn + 0.25, 0.50)
+    add_m4_v(x_sw_sub_gap - 0.6, snap(ref_map["STAGE1_SUBADC_1P5B"].dymin + 10.0), y_outn + 0.25, 0.50)
+
+    # OUTP: OTA (278.03, 30.3) -> upper corridor -> CMFB gap -> MIM edge gap -> SUBADC gap
+    add_via3_array(x_ota_outp, y_ota_outp, nx=1, ny=1)
+    add_m4_v(x_ota_outp, y_ota_outp, y_outp + 0.25, 0.50)
+    add_m4_h(x_ota_outp, x_sw_sub_gap + 0.6, y_outp, 0.50)
+    add_m4_v(x_ota_cmfb_gap + 0.6, snap(ref_map["STAGE1_SC_CMFB"].dymin + 10.0), y_outp + 0.25, 0.50)
+    add_m4_v(x_sw_sub_gap + 0.6, snap(ref_map["STAGE1_SUBADC_1P5B"].dymin + 10.0), y_outp + 0.25, 0.50)
+
+    # VB_PLOAD: OTA (169.84, 63.42) -> upper corridor -> CMFB gap (routes to SC-CMFB VB_PLOAD_CMFB)
+    add_via3_array(x_ota_vbpl, y_ota_vbpl, nx=1, ny=1)
+    add_m4_v(x_ota_vbpl, y_ota_vbpl, y_vbpl + 0.25, 0.50)
+    add_m4_h(x_ota_vbpl, snap(ref_map["STAGE1_SC_CMFB"].dxmin + 14.5), y_vbpl, 0.50)
+    add_m4_v(snap(ref_map["STAGE1_SC_CMFB"].dxmin + 14.5), snap(ref_map["STAGE1_SC_CMFB"].dymax + 0.25), y_vbpl + 0.25, 0.50)
+
+    top.add_label("OUTN", position=(snap(0.5 * (x_ota_outn + x_sw_sub_gap)), y_outn), layer=m4_lbl)
+    top.add_label("OUTN", position=(snap(0.5 * (x_ota_outn + x_sw_sub_gap)), y_outn), layer=m4_pin)
+    top.add_label("OUTP", position=(snap(0.5 * (x_ota_outp + x_sw_sub_gap)), y_outp), layer=m4_lbl)
+    top.add_label("OUTP", position=(snap(0.5 * (x_ota_outp + x_sw_sub_gap)), y_outp), layer=m4_pin)
+    top.add_label("VB_PLOAD", position=(snap(0.5 * (x_ota_vbpl + x_ota_cmfb_gap)), y_vbpl), layer=m4_lbl)
+    top.add_label("VB_PLOAD", position=(snap(0.5 * (x_ota_vbpl + x_ota_cmfb_gap)), y_vbpl), layer=m4_pin)
+
+    # 3. Lower M4 inter-block corridor: INP / INN virtual-ground summing nodes flanked by VSSA shields
+    y_sh_bot = snap(blk_ymin - 4.7)
+    y_inp = snap(blk_ymin - 3.6)
+    y_sh_mid = snap(blk_ymin - 2.5)
+    y_inn = snap(blk_ymin - 1.4)
+    y_sh_top = snap(blk_ymin - 0.5)
+
+    x_ota_in = 152.84
+    x_sw_tap = snap(x_mim_sw_gap)
+    # VSSA lateral shield traces on M4, tied to VSSA_CH at both ends via via3
+    for y_sh in (y_sh_bot, y_sh_mid, y_sh_top):
+        add_m4_h(snap(x_ota_in - 2.0), snap(x_sw_tap + 2.0), y_sh, 0.36)
+    for sx in (snap(x_ota_in - 1.5), snap(x_sw_tap + 1.5)):
+        add_m4_v(sx, y_vssa + 1.5, y_sh_top + 0.18, 0.40)
+        add_via3_array(sx, snap(y_vssa + 1.5), nx=1, ny=1)
+
+    # INP / INN bus from OTA summing inputs -> MIM edge gap -> Switch bank gap
+    add_via3_array(x_ota_in, 6.30, nx=1, ny=1)
+    add_m4_v(x_ota_in, y_inp - 0.25, 6.30, 0.44)
+    add_m4_h(x_ota_in, x_sw_tap + 0.5, y_inp, 0.44)
+    add_m4_v(x_cmfb_mim_gap + 0.5, y_inp - 0.25, snap(mim_r.dymin + 1.0), 0.44)
+    add_m4_v(x_sw_tap + 0.5, y_inp - 0.25, snap(ref_map["STAGE1_SWITCHES"].dymin + 8.0), 0.44)
+
+    add_via3_array(snap(x_ota_in + 1.2), 7.50, nx=1, ny=1)
+    add_m4_v(snap(x_ota_in + 1.2), y_inn - 0.25, 7.50, 0.44)
+    add_m4_h(snap(x_ota_in + 1.2), x_sw_tap - 0.5, y_inn, 0.44)
+    add_m4_v(x_cmfb_mim_gap - 0.5, y_inn - 0.25, snap(mim_r.dymin + 1.0), 0.44)
+    add_m4_v(x_sw_tap - 0.5, y_inn - 0.25, snap(ref_map["STAGE1_SWITCHES"].dymin + 8.0), 0.44)
+
+    top.add_label("INP", position=(snap(0.5 * (x_ota_in + x_sw_tap)), y_inp), layer=m4_lbl)
+    top.add_label("INP", position=(snap(0.5 * (x_ota_in + x_sw_tap)), y_inp), layer=m4_pin)
+    top.add_label("INN", position=(snap(0.5 * (x_ota_in + x_sw_tap)), y_inn), layer=m4_lbl)
+    top.add_label("INN", position=(snap(0.5 * (x_ota_in + x_sw_tap)), y_inn), layer=m4_pin)
 
     return top
 
