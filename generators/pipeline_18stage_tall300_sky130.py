@@ -63,22 +63,53 @@ def _place(parent: gf.Component, child: gf.Component, x: float, y: float, label:
 
 
 def _build_tall_stage1(cmfb: gf.Component, subadc: gf.Component) -> gf.Component:
-    """Re-laid-out tall Stage 1 (`stage_cal_1`, Tier A) inside ~232 x 260 um."""
+    """Height-matched Stage 1 (`stage_cal_1`, Tier A): shorter in Y (~168.2 um) & wider in X (~293 um)
+    so it abuts seamlessly with Tier B at the exact same Y-dimension!"""
     c = gf.Component("tall300_stage1_tierA")
-    ota = build_telescopic_ota()  # 114.04 x 168.20 um (0 DRC, LVS PASS)
+    ota = build_telescopic_ota()  # 114.04 x 168.20 um (sets exact 168.2 um stage height!)
     mim = build_diff_stage1_mim_array()
     sw = build_stage1_switch_bank()
 
+    # West side: tall Tier-A OTA (114.04 x 168.20 um)
     r_ota = _place(c, ota, 0.0, 0.0, "STG1_OTA_A")
-    # Tuck Switches & CMFB vertically right beside the tall OTA (total H ~98 um <= 168 um)
-    x_side = snap(r_ota.dxmax + 6.0)
-    r_sw = _place(c, sw, x_side, 0.0, "STG1_SW_16TG")
-    _place(c, cmfb, x_side, snap(r_sw.dymax + 6.0), "STG1_CMFB")
 
-    # Stack 19:20 MIM Array & 1.5-Bit Sub-ADC directly above OTA
-    y_mid = snap(r_ota.dymax + 6.0)
-    r_mim = _place(c, mim, 0.0, y_mid, "STG1_MIM_380_400")
-    _place(c, subadc, 0.0, snap(r_mim.dymax + 6.0), "STG1_SUBADC")
+    # East side: 3 neat vertical bands inside y=[0, 168.20] (Switches+CMFB | MIM 19:20 | Sub-ADC)
+    x_e = snap(r_ota.dxmax + 6.0)
+    r_sw = _place(c, sw, x_e, 0.0, "STG1_SW_16TG")
+    _place(c, cmfb, snap(r_sw.dxmax + 6.0), 0.0, "STG1_CMFB")
+
+    y_mim = snap(r_sw.dymax + 6.0)
+    r_mim = _place(c, mim, x_e, y_mim, "STG1_MIM_380_400")
+
+    y_sub = snap(r_mim.dymax + 6.0)
+    _place(c, subadc, x_e, y_sub, "STG1_SUBADC")
+    return c
+
+
+def _build_tall_tierB_stage(
+    name: str,
+    ota: gf.Component,
+    mim: gf.Component,
+    sw: gf.Component,
+    cmfb: gf.Component,
+    subadc: gf.Component,
+) -> gf.Component:
+    """Height-matched Tier-B Stage (Stages 2-3): taller in Y (~168 um) & narrower in X (~152 um)
+    so Tier A and Tier B abut with matching Y-dimensions and minimal area!"""
+    c = gf.Component(name)
+    # 4 narrow vertical bands stacked to match Tier A's 168.2 um height:
+    #   Band 0: Tier-B OTA (narrower/taller)
+    #   Band 1: MIM Cap Array
+    #   Band 2: Switch Bank + SC-CMFB side-by-side
+    #   Band 3: 1.5-Bit Sub-ADC
+    r_ota = _place(c, ota, 0.0, 0.0)
+    y1 = snap(r_ota.dymax + 6.0)
+    r_mim = _place(c, mim, 0.0, y1)
+    y2 = snap(r_mim.dymax + 6.0)
+    r_sw = _place(c, sw, 0.0, y2)
+    r_cmfb = _place(c, cmfb, snap(r_sw.dxmax + 6.0), y2)
+    y3 = snap(max(r_sw.dymax, r_cmfb.dymax) + 6.0)
+    _place(c, subadc, 0.0, y3)
     return c
 
 
@@ -90,15 +121,16 @@ def _build_tall_mid_stage(
     cmfb: gf.Component,
     subadc: gf.Component,
 ) -> gf.Component:
-    """Tall column layout for Stages 2-6 (~175-225 um wide x ~170-210 um tall)."""
+    """Height-matched column layout for Stages 4-6 (Tier C, ~150 um wide x ~160 um tall)."""
     c = gf.Component(name)
     r_ota = _place(c, ota, 0.0, 0.0)
     y1 = snap(r_ota.dymax + 6.0)
     r_mim = _place(c, mim, 0.0, y1)
     r_sw = _place(c, sw, snap(r_mim.dxmax + 6.0), y1)
     y2 = snap(max(r_mim.dymax, r_sw.dymax) + 6.0)
-    r_sub = _place(c, subadc, 0.0, y2)
-    _place(c, cmfb, snap(r_sub.dxmax + 6.0), y2)
+    r_cmfb = _place(c, cmfb, 0.0, y2)
+    y3 = snap(r_cmfb.dymax + 6.0)
+    _place(c, subadc, 0.0, y3)
     return c
 
 
@@ -152,8 +184,8 @@ def build_pipeline_18stage_tall300() -> dict:
     sw_dc = _build_tgate_bank("t300_sw_Dcal", 7, 2.0, 6.0)
     sw_d2 = _build_tgate_bank("t300_sw_Dg2", 5, 2.0, 6.0)
 
-    s2 = _build_tall_mid_stage("tall300_stage2_tierB", ota_b, mim_s2, sw_s2, shared_cmfb, shared_subadc)
-    s3 = _build_tall_mid_stage("tall300_stage3_tierB", ota_b, mim_s3, sw_s2, shared_cmfb, shared_subadc)
+    s2 = _build_tall_tierB_stage("tall300_stage2_tierB", ota_b, mim_s2, sw_s2, shared_cmfb, shared_subadc)
+    s3 = _build_tall_tierB_stage("tall300_stage3_tierB", ota_b, mim_s3, sw_s2, shared_cmfb, shared_subadc)
     sc = _build_tall_mid_stage("tall300_stage4to6_tierC", ota_c, mim_c, sw_c, shared_cmfb, shared_subadc)
 
     # Compact ~85-100 um-tall Tier-D stages (TWO fit vertically inside 300 um!)
@@ -184,7 +216,12 @@ def build_pipeline_18stage_tall300() -> dict:
                 add_rect(top, vx - 0.5 * w, vy - 0.5 * w, vx + 0.5 * w, vy + 0.5 * w, via3_layer)
 
     y_active_bot = 6.0
-    y_active_top = 276.0  # 270 um active band + 5 um VSSA/VDDA rails + bias bus <= 295 um!
+    # Compute tight matched active height from Tier A, Tier B, Tier C, paired Tier D, and Support
+    max_col_h = max(
+        s1.ysize, s2.ysize, s3.ysize, sc.ysize, sup_col.ysize,
+        sdc_half.ysize * 2.0 + 14.0, sd2_half.ysize * 2.0 + 14.0,
+    )
+    y_active_top = snap(y_active_bot + max_col_h + 6.0)
     col_gap = 8.0
     x_cursor = 0.0
 
@@ -298,8 +335,11 @@ def build_pipeline_18stage_tall300() -> dict:
         "y_target_um": 300.0,
         "fits_300um": top.ysize <= 300.0,
         "decap_fill_tiles": decap_fill_tiles,
-        "stage1_w_x_h_um": [round(s1.xsize, 2), round(s1.ysize, 2)],
-        "tierD_half_w_x_h_um": [round(sd2_half.xsize, 2), round(sd2_half.ysize, 2)],
+        "stage1_tierA_w_x_h_um": [round(s1.xsize, 2), round(s1.ysize, 2)],
+        "stage2_tierB_w_x_h_um": [round(s2.xsize, 2), round(s2.ysize, 2)],
+        "stage3_tierB_w_x_h_um": [round(s3.xsize, 2), round(s3.ysize, 2)],
+        "stage4_tierC_w_x_h_um": [round(sc.xsize, 2), round(sc.ysize, 2)],
+        "tierD_pair_h_um": round(sd2_half.ysize * 2.0 + 14.0, 2),
     }
 
 
