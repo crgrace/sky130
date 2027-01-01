@@ -98,12 +98,14 @@ def _build_single_side(prefix: str, unit: gf.Component, R: dict = SKY130_MIM_RUL
     p = R["unit_pitch"]
     cw = R["capm_w"]
 
-    # 6 x 12 matrix: 1-unit perimeter dummy ring ('D') surrounding the 4 x 10 active core (20 F, 19 S, 1 center D)
+    # 6 x 12 matrix: 1-unit perimeter dummy ring ('D') surrounding the 4 x 10 active core (20 F, 19 S, 1 D)
+    # Place the single extra dummy 'D' at the top-right active corner (row 3 of active_core, col 9)
+    # so both plates tie straight out to the VSSA ring without crossing any active V_SUM M4 bars.
     active_core = [
         ["F", "S", "F", "S", "F", "S", "F", "S", "F", "S"],
-        ["S", "F", "S", "F", "D", "F", "S", "F", "S", "F"],
-        ["F", "S", "F", "S", "S", "S", "F", "S", "F", "S"],
-        ["S", "F", "S", "F", "F", "F", "S", "F", "S", "F"],
+        ["S", "F", "S", "F", "S", "F", "S", "F", "S", "F"],
+        ["F", "S", "F", "S", "F", "S", "F", "S", "F", "S"],
+        ["S", "F", "S", "F", "S", "F", "S", "F", "F", "D"],
     ]
     n_f = sum(row.count("F") for row in active_core)
     n_s = sum(row.count("S") for row in active_core)
@@ -151,7 +153,8 @@ def _build_single_side(prefix: str, unit: gf.Component, R: dict = SKY130_MIM_RUL
         y0 = snap(r * p)
         if 1 <= r <= 4:
             y_m4 = snap(y0 + 0.5 * cw)
-            add_rect(c, snap(p + 0.10), y_m4 - 0.25, snap(10 * p + cw - 0.10), y_m4 + 0.25, L["m4"])
+            m4_end_col = 9 if r == 4 else 10
+            add_rect(c, snap(p + 0.10), y_m4 - 0.25, snap(m4_end_col * p + cw - 0.10), y_m4 + 0.25, L["m4"])
 
             y_m2_cs = snap(y0 + 0.50)
             y_m2_cf = snap(y0 - 0.65)
