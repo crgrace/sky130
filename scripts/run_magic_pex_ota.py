@@ -14,6 +14,7 @@ import subprocess
 import sys
 import tempfile
 
+import klayout.db as kdb
 import numpy as np
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -21,7 +22,8 @@ sys.path.insert(0, str(ROOT))
 from analog_metrics import analyze_ota_ac, analyze_ota_dc_compression, load_wrdata
 
 GDS = ROOT / "scratch" / "gigasphere_tierA_telescopic_ota_strip_sky130.gds"
-PEX_SPICE = ROOT / "scratch" / "ota_strip_pex.spice"
+FLAT_GDS = ROOT / "scratch" / "ota_strip_flat.gds"
+PEX_SPICE = ROOT / "scratch" / "ota_strip_pex_flat.spice"
 TCL = ROOT / "scripts" / "extract_ota_pex.tcl"
 SIZING_JSON = Path("/Users/tito/Projects/gm_over_i/reports/sky130/ota_telescopic_best.json")
 PDK_LIB = ROOT / "pdk" / "sky130A" / "libs.tech" / "ngspice" / "sky130.lib.spice"
@@ -32,18 +34,24 @@ def run_magic_pex() -> Path:
     if not GDS.exists():
         raise FileNotFoundError(f"Missing GDS: {GDS}")
 
+    # Flatten GDS via klayout.db so Magic's `gds read` sees every hvi/nwell/psdm overlap
+    ly = kdb.Layout()
+    ly.read(str(GDS))
+    ly.top_cell().flatten(-1, True)
+    ly.write(str(FLAT_GDS))
+
     magic_bin = shutil.which("magic")
     if magic_bin:
         env = dict(os.environ)
-        env["GDS_PATH"] = str(GDS)
+        env["GDS_PATH"] = str(FLAT_GDS)
         env["OUT_SPICE"] = str(PEX_SPICE)
         rcfile = ROOT / "pdk" / "sky130A" / "libs.tech" / "magic" / "sky130A.magicrc"
         cmd = [magic_bin, "-dnull", "-noconsole", "-rcfile", str(rcfile), str(TCL)]
         subprocess.run(cmd, env=env, check=True)
         return PEX_SPICE
 
-    docker_bin = shutil.which("docker")
-    if not docker_bin:
+    docker_bin = shutil.which("docker") or "/Applications/Docker.app/Contents/Resources/bin/docker"
+    if not Path(docker_bin).exists() and not shutil.which("docker"):
         raise RuntimeError("Neither `magic` nor `docker` found. Start Docker Desktop to use iic-osic-tools.")
 
     check = subprocess.run([docker_bin, "info"], capture_output=True, text=True)
@@ -57,9 +65,10 @@ def run_magic_pex() -> Path:
     cmd = [
         docker_bin, "run", "--rm",
         "-v", f"{ROOT}:/workspace",
-        "-e", "GDS_PATH=/workspace/scratch/gigasphere_tierA_telescopic_ota_strip_sky130.gds",
-        "-e", "OUT_SPICE=/workspace/scratch/ota_strip_pex.spice",
+        "-e", "GDS_PATH=/workspace/scratch/ota_strip_flat.gds",
+        "-e", "OUT_SPICE=/workspace/scratch/ota_strip_pex_flat.spice",
         "hpretl/iic-osic-tools:latest",
+        "--skip",
         "bash", "-c",
         "magic -dnull -noconsole -rcfile $PDK_ROOT/sky130A/libs.tech/magic/sky130A.magicrc /workspace/scripts/extract_ota_pex.tcl",
     ]
@@ -81,6 +90,7 @@ def sim_pex_ngspice(pex_spice: Path) -> dict:
         deck = f"""* Post-Layout PEX Verification — SKY130 Tier-A Telescopic Cascode OTA
 .lib "{PDK_LIB}" tt
 .temp 27
+.options gshunt=1e-12
 .include "{pex_spice}"
 
 VDD vdd 0 DC {vdd:.4f}
@@ -98,7 +108,8 @@ Vb_pcas vbpcas 0 DC {m['v_b_pcas']:.5f}
 Ecm_sense vcm_meas 0 VALUE = '{{0.5*(V(outp) + V(outn))}}'
 Ecmfb vbpload 0 VALUE = '{{{m['v_b_pload']:.5f} + 200.0*(V(vcm_meas) - {vcm_out:.4f})}}'
 
-XDUT vdd vss inp inn outp outn vbtail vbncas vbpcas vbpload gigasphere_tierA_telescopic_ota_strip_sky130
+* Magic port order: VSSA VB_TAIL INP INN VB_NCAS OUTN OUTP VB_PCAS VB_PLOAD VDDA3P3
+XDUT vss vbtail inp inn vbncas outn outp vbpcas vbpload vdd gigasphere_tierA_telescopic_ota_strip_sky130
 
 CLp outp 0 {cl_f:.4e}
 CLn outn 0 {cl_f:.4e}
@@ -132,12 +143,17 @@ quit
         v_os_out_mv = 0.0
         for line in proc.stdout.splitlines():
             if "PEX_VOS_OUT_MV=" in line:
-                v_os_out_mv = float(line.split("PEX_VOS_OUT_MV=", 1)[1].strip().split()[0])
+                toks = line.split("PEX_VOS_OUT_MV=", 1)[1].strip().split()
+                if toks:
+                    v_os_out_mv = float(toks[0])
 
         ac = load_wrdata(ac_file)
         dc = load_wrdata(dc_file)
         ac_res = analyze_ota_ac(ac[:, 0], ac[:, 1], ac[:, 2], beta=beta)
         dc_res = analyze_ota_dc_compression(dc[:, 0], dc[:, 1])
+        # Compute exact output offset at vid = 0 from the DC transfer sweep
+        idx0 = int(np.argmin(np.abs(dc[:, 0])))
+        v_os_out_mv = float(dc[idx0, 1] * 1e3)
         res = {
             **ac_res,
             **dc_res,

@@ -16,8 +16,7 @@ extract all
 ext2spice lvs
 ext2spice cthresh 0
 ext2spice rthresh 0
-ext2spice extresist on
-ext2resist
+ext2spice subcircuit top on
 ext2spice -o $out_spice
 puts "Wrote PEX netlist to $out_spice"
 quit -noprompt
