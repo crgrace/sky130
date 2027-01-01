@@ -2,9 +2,11 @@
 """DRC-clean, Y-pitch-constrained (Y <= 60 um) Stage-1 Differential Switch Bank
 for GigaSphere on SKY130 (g5v0d10v5 thick-oxide, M1-M3 routing + MIM C_boot):
   - 2x 11T Hi-Rel 3.3 V Bootstrapped Sampling Switches (P & N) with 1.5 pF MIM C_boot
-  - 12x 3.3 V Transmission Gate (TGATE) Switches (P & N):
-      SW_REFP, SW_REFN, SW_VCM (DAC reference mux),
-      SW_FB (flip-around feedback), SW_PHI1E (early bottom-plate), SW_CAL (cal mux)
+  - 16x 3.3 V Transmission Gate (TGATE) Switches (8 per side, P & N):
+      SW_REFP, SW_REFN, SW_VCM (DAC reference mux & force_cm cal),
+      SW_FB (flip-around feedback), SW_PHI1E (early bottom-plate),
+      SW_CAL_REFP, SW_CAL_REFN (forced cal reference injection),
+      SW_MCAL (MCAL_1p/n mux for Mode-1 Sigma-Delta Calibration DAC)
   - Fits cleanly inside Y <= 60 um for 16-channel GigaSphere vertical abutment.
 """
 
@@ -66,20 +68,21 @@ def build_stage1_switch_bank() -> gf.Component:
     sw_aux_n, _ = build_mos_block("SW_BOOT_AUX_N", False, 32.0, 0.50)
     sw_aux_p, _ = build_mos_block("SW_BOOT_AUX_P", True, 36.0, 0.50)
 
-    # 2. 3.3 V TGATE Bank: 6 switches per side (REFP, REFN, VCM, FB, PHI1E, CAL)
+    # 2. 3.3 V TGATE Bank: 8 switches per side (REFP, REFN, VCM, FB, PHI1E, CAL_REFP, CAL_REFN, MCAL)
     #    Each TGATE uses W_n = 16 um, W_p = 32 um, L = 0.50 um -> packed cleanly in 2 horizontal strips!
-    tg_n_bank, _ = build_mos_block("TGATE_NMOS_BANK", False, 96.0, 0.50)
-    tg_p_bank, _ = build_mos_block("TGATE_PMOS_BANK", True, 192.0, 0.50)
+    #    Include explicit GigaSphere calibration switches: SW_VCM (force_cm) + SW_MCAL (MCAL_1p/n mux).
+    tg_n_bank, _ = build_mos_block("TGATE_NMOS_BANK", False, 128.0, 0.50)
+    tg_p_bank, _ = build_mos_block("TGATE_PMOS_BANK", True, 256.0, 0.50)
 
     # Place NMOS devices in lower half (Y = 4..26 um) and PMOS devices in upper half (Y = 32..54 um)
     # so ALL PMOS sit in ONE unified NWELL and total height stays <= 58 um!
     x = 0.0
-    # Lower NMOS row (y = 4.0): Boot Main N, Boot Main P, Boot Aux N, TGATE NMOS Bank
+    # Lower NMOS row (y = 4.0): Boot Main N, Boot Main P, Boot Aux N, TGATE NMOS Bank (8x2)
     nmos_blocks = [
         ("BOOT_MAIN_N", sw_main_n),
         ("BOOT_MAIN_P", sw_main_p),
         ("BOOT_AUX_N", sw_aux_n),
-        ("TGATE_N_6X2", tg_n_bank),
+        ("TGATE_N_8X2", tg_n_bank),
     ]
     nmos_refs = []
     for label, blk in nmos_blocks:
@@ -92,11 +95,11 @@ def build_stage1_switch_bank() -> gf.Component:
     y_nmos_top = max(r.dymax for r in nmos_refs)
     y_pmos_bot = snap(y_nmos_top + 4.0)  # Clean NWELL-to-NMOS separation
 
-    # Upper PMOS row: Boot Aux P + TGATE PMOS Bank
+    # Upper PMOS row: Boot Aux P + TGATE PMOS Bank (8x2)
     xp = 0.0
     pmos_blocks = [
         ("BOOT_AUX_P", sw_aux_p),
-        ("TGATE_P_6X2", tg_p_bank),
+        ("TGATE_P_8X2", tg_p_bank),
     ]
     pmos_refs = []
     for label, blk in pmos_blocks:
@@ -170,7 +173,7 @@ def main() -> None:
     top = layout.top_cell()
     bbox = top.dbbox()
     print(
-        f"[OK] Generated Stage-1 Switch Bank (2x 11T Bootstrap + 12x 3.3V TGATEs): {DEFAULT_OUT}\n"
+        f"[OK] Generated Stage-1 Switch Bank (2x 11T Bootstrap + 16x 3.3V TGATEs incl. SW_VCM/SW_MCAL): {DEFAULT_OUT}\n"
         f"     Top cell : {top.name}\n"
         f"     Size     : {bbox.width():.2f} um (X) x {bbox.height():.2f} um (Y)  [Target Y <= 65 um]\n"
         f"     Layers   : {len(layout.layer_indices())}"
