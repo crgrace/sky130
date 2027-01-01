@@ -137,23 +137,32 @@ def route_m2_to_m3_bus(
 def build_routed_telescopic_ota_strip(
     sizing_json: Path = DEFAULT_SIZING,
     export_spice: Path | None = DEFAULT_OUT_SPICE,
+    scale: float = 1.0,
+    max_nf_per_row: int = 48,
+    unit_finger_w_um: float = 8.0,
+    cell_name: str = "gigasphere_tierA_telescopic_ota_strip_sky130",
+    prefix: str = "",
 ) -> gf.Component:
     data = json.loads(sizing_json.read_text(encoding="utf-8"))
     devs = data["devices"]
 
     R = dict(SKY130_RULES)
     # Compact 1-row / 2-row wide fingers keep Y <= 65 um even WITH full guard rings & 3 channels
-    R["unit_finger_w_um"] = 8.0
-    R["max_nf_per_row"] = 48
+    R["unit_finger_w_um"] = unit_finger_w_um
+    R["max_nf_per_row"] = max_nf_per_row
     L = R["layers"]
 
-    top = gf.Component("gigasphere_tierA_telescopic_ota_strip_sky130")
+    top = gf.Component(cell_name)
 
-    m9_c, m9_i = build_mos_block("M9", False, devs["M9"]["w_actual_um"], devs["M9"]["l_eff_um"], R, n_dummy=2)
-    m1_c, m1_i = build_mos_block("M12h", False, devs["M1_2"]["w_actual_um"] / 2.0, devs["M1_2"]["l_eff_um"], R, n_dummy=2)
-    m3_c, m3_i = build_mos_block("M34", False, devs["M3_4"]["w_actual_um"], devs["M3_4"]["l_eff_um"], R, n_dummy=2)
-    m5_c, m5_i = build_mos_block("M56", True, devs["M5_6"]["w_actual_um"], devs["M5_6"]["l_eff_um"], R, n_dummy=2)
-    m7_c, m7_i = build_mos_block("M78", True, devs["M7_8"]["w_actual_um"], devs["M7_8"]["l_eff_um"], R, n_dummy=2)
+    def sw(dev: str, div: float = 1.0) -> float:
+        return max(unit_finger_w_um * 2.0, snap(devs[dev]["w_actual_um"] * scale / div))
+
+    p = f"{prefix}_" if prefix else ""
+    m9_c, m9_i = build_mos_block(f"{p}M9", False, sw("M9"), devs["M9"]["l_eff_um"], R, n_dummy=2)
+    m1_c, m1_i = build_mos_block(f"{p}M12h", False, sw("M1_2", 2.0), devs["M1_2"]["l_eff_um"], R, n_dummy=2)
+    m3_c, m3_i = build_mos_block(f"{p}M34", False, sw("M3_4"), devs["M3_4"]["l_eff_um"], R, n_dummy=2)
+    m5_c, m5_i = build_mos_block(f"{p}M56", True, sw("M5_6"), devs["M5_6"]["l_eff_um"], R, n_dummy=2)
+    m7_c, m7_i = build_mos_block(f"{p}M78", True, sw("M7_8"), devs["M7_8"]["l_eff_um"], R, n_dummy=2)
 
     def place_box(comp: gf.Component, info: dict[str, float], x_left: float, y_bottom: float) -> dict[str, float]:
         ref = top.add_ref(comp)
