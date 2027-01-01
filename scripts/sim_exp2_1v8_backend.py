@@ -166,10 +166,10 @@ def main() -> None:
         cap_cmp[k] = {"c_3v3_ff": v33, "c_1v8_ff": v18, "delta_pct": round(100.0 * (v18 - v33) / v33, 1)}
         print(f"  {k:8s}: 3.3V = {v33:5.1f} fF  ->  1.8V = {v18:5.1f} fF  ({cap_cmp[k]['delta_pct']:+5.1f}%)")
 
-    print("\n=== 2. 1.8V THIN-OXIDE TIER-D C+CC PEX TRANSIENT SWEEP (40..120 uA @ 1.8V) ===")
-    currents = [40.0, 60.0, 80.0, 120.0]
+    print("\n=== 2. 1.8V THIN-OXIDE TIER-D (80fF MIM) C+CC PEX TRANSIENT SWEEP (60..160 uA @ 1.8V) ===")
+    currents = [60.0, 80.0, 120.0, 160.0]
     biases = [solve_1v8_bias(ic) for ic in currents]
-    tasks = [(str(sp_18), vin, 45e-15, b) for b in biases for vin in (-0.15, +0.15)]
+    tasks = [(str(sp_18), vin, 85e-15, b) for b in biases for vin in (-0.15, +0.15)]
     with ProcessPoolExecutor(max_workers=6) as ex:
         raw = list(ex.map(_sim_1v8_stage, tasks))
 

@@ -195,7 +195,8 @@ def build_stage_tierD_1v8() -> tuple[Path, Path]:
 
     ota, ota_sp = build_ota_1v8_strip(f"{name}_ota", prefix="O18")
     cmfb, cmfb_sp = build_compact_cmfb(f"{name}_cmfb")
-    mim, mim_sp = build_m3m4_diff_mim(f"{name}_mim", 2, 2, 3.20, False)
+    # 80 fF C_S / 80 fF C_F (n_cols=4, n_rows=2 -> 4x 20fF per cap, 0% area overhead over CTRL_M1M2!)
+    mim, mim_sp = build_m3m4_diff_mim(f"{name}_mim", 4, 2, 3.20, False)
     sw, sw_sp, sw_ports = build_folded_switch_bank(f"{name}_sw", False, False, 4.0, 8.0)
     subadc, sub_sp = build_stacked_subadc("gigasphere_subadc_stacked_226_sky130", capm_w=2.26, export_spice=None)
 
