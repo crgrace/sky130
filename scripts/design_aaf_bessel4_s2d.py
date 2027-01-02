@@ -166,10 +166,10 @@ XM_ir_en iref_n pdnb vbn vss sky130_fd_pr__nfet_g5v0d10v5 w=4 l=0.50
 XMn_bg   vbn    vbn  vss vss sky130_fd_pr__nfet_g5v0d10v5 w=4 l=0.60
 XM_bg_cl vbn    pdn  vss vss sky130_fd_pr__nfet_g5v0d10v5 w=4 l=0.50
 
-* Reference baselines: V_ref_in = 1.35V (or 2.15V hole / 1.15V elec), V_cm_mid = V_cmo = 1.350V (ADC V_cmi -> ZERO DC offset current!)
-Vref_in vref_in 0 DC 1.350
-Vcm_mid vcm_mid 0 DC 1.350
-Vcmo    vcmo    0 DC 1.350
+* Reference baselines: V_ref_in = V_cm_mid = V_cmo = VDDA/2 = 1.650 V (symmetric max swing!)
+Vref_in vref_in 0 DC 1.650
+Vcm_mid vcm_mid 0 DC 1.650
+Vcmo    vcmo    0 DC 1.650
 
 * --- Stage 1: Single-Ended Inverting MFB Biquad (f0=28.60 MHz, Q=0.5219, H0=-1.50) ---
 R1_1   vin    n_b1a  {b1['R1_ohm']}
@@ -228,7 +228,7 @@ def run_ac_and_metrics(b1: dict, b2: dict) -> None:
             ac_f = tdp / "ac.txt"
             net = build_aaf_netlist(b1, b2, fc_code=code, pdn=False, temp_c=27.0)
             net += f"""
-Vin vin 0 DC 1.350 AC 1.0
+Vin vin 0 DC 1.650 AC 1.0
 .control
 op
 print -i(VDD)
@@ -279,7 +279,7 @@ quit
         (tdp / ".spiceinit").write_text("set ngbehavior=hsa\nset ng_nomodcheck\n", encoding="utf-8")
         # 3a. Noise (100 kHz - 100 MHz)
         net_n = build_aaf_netlist(b1, b2, fc_code=3, pdn=False, temp_c=27.0) + """
-Vin vin 0 DC 1.350 AC 1.0
+Vin vin 0 DC 1.650 AC 1.0
 .control
 noise v(vop,von) Vin dec 50 100k 100Meg
 setplot noise2
@@ -301,7 +301,7 @@ quit
         # 3b. Linearity (1 MHz sine, 0.80 Vpp SE -> 2.88 Vpp-diff output)
         tr_f = tdp / "lin.txt"
         net_l = build_aaf_netlist(b1, b2, fc_code=3, pdn=False, temp_c=27.0) + f"""
-Vin vin 0 SIN(1.350 0.40 1Meg)
+Vin vin 0 SIN(1.650 0.40 1Meg)
 .control
 tran 10n 3u
 set filetype=ascii
@@ -328,7 +328,7 @@ quit
 
         # 3c. PDN_CH = 1 DC leakage
         net_p = build_aaf_netlist(b1, b2, fc_code=3, pdn=True, temp_c=27.0) + """
-Vin vin 0 DC 1.350
+Vin vin 0 DC 1.650
 .control
 op
 print -i(VDD)
@@ -347,7 +347,7 @@ quit
         # 3d. -200C Cryo AC check
         ac_c = tdp / "ac_cryo.txt"
         net_c = build_aaf_netlist(b1, b2, fc_code=3, pdn=False, temp_c=-200.0) + f"""
-Vin vin 0 DC 1.350 AC 1.0
+Vin vin 0 DC 1.650 AC 1.0
 .control
 op
 print -i(VDD)

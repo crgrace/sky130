@@ -66,9 +66,10 @@ Vamonb amonb 0 DC {0.0 if amon else 3.3}
 Vfc0 fc0 0 DC {3.3 if (code & 1) else 0.0}
 Vfc1 fc1 0 DC {3.3 if (code & 2) else 0.0}
 Vfc2 fc2 0 DC {3.3 if (code & 4) else 0.0}
-Vcm_mid vcm_mid 0 DC 1.350
-Vcmo vcmo 0 DC 1.350
-Vin vin 0 DC 1.350 AC 1.0
+Vcm_mid vcm_mid 0 DC 1.650
+Vcmo vcmo 0 DC 1.650
+Vin vin 0 DC 1.650 AC 1.0
+.nodeset v(vop)=1.650 v(von)=1.650
 {inst}
 CLp vop 0 800f
 CLn von 0 800f
