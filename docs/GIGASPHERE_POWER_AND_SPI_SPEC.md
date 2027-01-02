@@ -172,12 +172,14 @@ Driven directly by `gigasphere_dyn_bias_ctrl_sky130_pex_ccc.spice` at `65 MS/s` 
 
 ---
 
-## 7. 4th-Order Bessel-Thomson Anti-Aliasing Filter + S2D Driver (`gigasphere_aaf_opamp_core_sky130`)
+## 7. 4th-Order Bessel-Thomson Anti-Aliasing Filter + S2D Driver (`gigasphere_aaf_bessel4_s2d_sky130`)
 
-- **Topology:** Two-stage Multiple-Feedback (MFB) 4th-order Bessel-Thomson filter with **Single-Ended-to-Differential (S2D) conversion in Stage 2** (`B1` SE inverting MFB $f_{0,1} = 28.60\text{ MHz}, Q_1 = 0.5219, H_{0,1} = -1.50$; `B2` FD S2D MFB $f_{0,2} = 32.07\text{ MHz}, Q_2 = 0.8055, H_{0,2} = -2.40 \implies +3.60\text{ V/V}$ total).
-- **Layout & Verification ([aaf_bessel4_s2d_sky130.py](file:///Users/tito/Projects/sky130/generators/aaf_bessel4_s2d_sky130.py)):** **`259.72 × 79.94 µm` (`0.0208 mm²`)** — fits easily inside the `801 µm` ADC channel Y-pitch, **0 KLayout `sky130A_mr.drc`**, **strict Magic + Netgen LVS PASS**, and **Magic C+CC PEX verified**:
-  - **Power:** **`1.96 mW`** active (`595 µA @ 3.3 V`, C+CC PEX); **`0.24 nA` (`0.0008 µW`)** in `PDN_CH = 1`.
-  - **DC Gain & Output CM:** `3.556×` (`3.590×` at `−200°C` cryo, `0.000 dB` peaking); `V_cmo = 1.3516 V` (matched to ADC `V_cmi = 1.350 V`).
-  - **3-Bit Programmable `FC_SEL[2:0]`:** 8 binary-weighted MIM cutoff settings spanning `~15–30 MHz` (incl. `15, 20, 25, 30 MHz` + poly/MIM process trim).
+- **Topology:** Complete wired two-stage Multiple-Feedback (MFB) 4th-order Bessel-Thomson filter with **Single-Ended-to-Differential (S2D) conversion in Stage 2** (`B1` SE inverting MFB $f_{0,1} = 28.60\text{ MHz}, Q_1 = 0.5219, H_{0,1} = -1.50$; `B2` FD S2D MFB $f_{0,2} = 32.07\text{ MHz}, Q_2 = 0.8055, H_{0,2} = -2.40 \implies +3.60\text{ V/V}$ total).
+- **Complete Physical Layout & Verification ([aaf_bessel4_s2d_sky130.py](file:///Users/tito/Projects/sky130/generators/aaf_bessel4_s2d_sky130.py)):**
+  - **Full Macro (`gigasphere_aaf_bessel4_s2d_sky130`):** **`297.80 × 188.29 µm` (`0.0561 mm²`)** — contains the active op-amp/switch core (`259.72 × 79.94 µm`) + **all 14 `sky130_fd_pr__res_xhigh_po_1p41` (`2 kΩ/□`) poly resistors** (PTAP-guarded) + **all 13 `sky130_fd_pr__cap_mim_m3_1` MIM capacitors** wired on orthogonal M3/M4. Fits `4.2×` inside the `801 µm` ADC channel Y-pitch.
+  - **DRC / LVS / PEX:** **0 KLayout `sky130A_mr.drc`**, **strict Magic + Netgen LVS PASS (`Circuits match uniquely!`)**, **Magic C+CC PEX (`50 KB`, 0 warnings)**.
+  - **Power & PDN:** **`1.96 mW`** active (`595 µA @ 3.3 V`, full C+CC PEX); **`0.24 nA` (`0.0008 µW`)** in `PDN_CH = 1`.
+  - **DC Gain & Output CM:** `3.465×` full PEX (`3.590×` @ `−200°C` cryo, `0.000 dB` peaking); `V_cmo = 1.3516 V` (matched to ADC `V_cmi = 1.350 V`).
   - **Linearity & Noise ([design_aaf_bessel4_s2d.py](file:///Users/tito/Projects/sky130/scripts/design_aaf_bessel4_s2d.py)):** `HD2 = −83.9 dBc`, `HD3 = −70.5 dBc` (`SFDR = 70.5 dB` @ `2.88 Vpp-diff`); input-referred noise `224 µV_rms` (`100 kHz – 100 MHz`).
-  - **Analog Monitor Tap (`AMON_EN`):** Dedicated TGATE tap (`AMON_P / AMON_N`) routing directly to `PAD_VMON_P/N` (`3.556×` unity pass-through when `AMON_EN = 1`, `−43.8 dB` isolation when `AMON_EN = 0`).
+  - **Analog Monitor Tap (`AMON_EN`):** Dedicated TGATE tap (`AMON_P / AMON_N`) routing directly to `PAD_VMON_P/N` (`3.465×` unity pass-through when `AMON_EN = 1`, `−43.8 dB` isolation when `AMON_EN = 0`).
+  - **Coupled `AAF PEX → Stage-1 ADC PEX` Co-Simulation ([sim_aaf_to_adc_pex.py](file:///Users/tito/Projects/sky130/scripts/sim_aaf_to_adc_pex.py)):** End-to-end connectivity verified directly between `gigasphere_aaf_bessel4_s2d_sky130_pex_ccc.spice` and `gigasphere_moa_stage1_tierA_sky130_pex_ccc.spice` (`65 MS/s`, `G_total = +2.45 V/V`); identified `PHI1` `800 fF` sampling kickback (`~209 mV` peak onto the `1.96 mW` AAF output), motivating an optional `~3–5 pF` differential charge-bucket cap + `50 Ω` damping R (or Class-AB output buffer) at the AAF→ADC interface for full `65 MS/s` settling.
