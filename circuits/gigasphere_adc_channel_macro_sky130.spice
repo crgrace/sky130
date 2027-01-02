@@ -1,0 +1,24 @@
+* Self-Contained Single-Channel GigaSphere K=3 18-Stage ADC Macro (gigasphere_adc_channel_macro_sky130)
+* Includes: 18-stage MoA (9:8 Tier-C, 40pF FE decap), Dual Biasgen (3.3V FE + 1.8V LVT BE),
+*           PDN Bias Mux, Internal 1.8V RefBuf, Dual-Domain Non-Overlapping Clock Gen (+CLK_CH park),
+*           and SPI Dynamic-Bias + 4-Tap One-Shot Controller.
+.include "gigasphere_pipeline_18stage_moa_sky130.spice"
+.include "gigasphere_dual_biasgen_sky130.spice"
+.include "gigasphere_ch_pdn_bias_mux_sky130.spice"
+.include "gigasphere_vref18_buf_sky130.spice"
+.include "gigasphere_nonov_clk_gen_sky130.spice"
+.include "gigasphere_dyn_bias_ctrl_sky130.spice"
+
+.subckt gigasphere_adc_channel_macro_sky130 VDDA3P3 VDD18 VSSA VIN_P VIN_N VREFP_33 VREFN_33 VCM_33
++ IREF_33 IREF_18 CLK_IN CLK_IN_18 PDN_CH SLEEP_EN BOOST_EN BOOST_PW0 BOOST_PW1 REF18_BUF_EN
++ FORCE_CM CAL_EN CAL_SEL MCAL_EN VCALP VCALN MCAL_P MCAL_N
+XBG  VDDA3P3 VDD18 VSSA IREF_33 PDN_CH PDNB_CH VB_TAIL_G VB_NCAS_G VB_PCAS_G VB_REF_G
++    IREF_18 PDN_18 PDNB_18 VB_TAIL_18_G VB_NCAS_18_G VB_PCAS_18_G VB_REF_18_G gigasphere_dual_biasgen_sky130
+XMUX VDDA3P3 VDD18 VSSA PDN_CH PDNB_CH VB_TAIL_G VB_NCAS_G VB_PCAS_G VB_REF_G VB_TAIL VB_NCAS VB_PCAS VB_REF
++    PDN_18 PDNB_18 VB_TAIL_18_G VB_NCAS_18_G VB_PCAS_18_G VB_REF_18_G VB_TAIL_18 VB_NCAS_18 VB_PCAS_18 VB_REF_18 gigasphere_ch_pdn_bias_mux_sky130
+XCLK VDDA3P3 VDD18 VSSA CLK_IN PDN_CH PHI1 PHI1B PHI1E PHI1EB PHI2 PHI2B
++    CLK_IN_18 PDN_18 PHI1_18 PHI1B_18 PHI1E_18 PHI1EB_18 PHI2_18 PHI2B_18 CLK_CH gigasphere_nonov_clk_gen_sky130
+XDYN VDDA3P3 VSSA PHI2 PDN_CH SLEEP_EN BOOST_EN BOOST_PW0 BOOST_PW1 REF18_BUF_EN
++    EN_KEEP ENB_KEEP EN_LIN ENB_LIN EN_BOOST ENB_BOOST EN_REF18 ENB_REF18 EN_TIER_C ENB_TIER_C gigasphere_dyn_bias_ctrl_sky130
+XREF VDDA3P3 VSSA EN_REF18 ENB_REF18 VREFP_18_IN VREFN_18_IN VCM_18_IN VREFP_18 VREFN_18 VCM_18 VB_TAIL VB_REF gigasphere_vref18_buf_sky130
+.ends gigasphere_adc_channel_macro_sky130

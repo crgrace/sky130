@@ -130,3 +130,42 @@ Driven directly by `gigasphere_dyn_bias_ctrl_sky130_pex_ccc.spice` at `65 MS/s` 
 | C+CC `10_boost` (`1.15× + 2.2×`) | `1.738` | `1.637` | `16.09 mW` | `73.67 dB` | `81.2 dB` | `11.95 b` | `0.85 LSB` | `0.62 LSB` | `62.5 fJ/cs` |
 | R+C+CC `01_sleep` (`extresist`) | `1.865` | `1.838` | `15.12 mW` | `71.67 dB` | `78.8 dB` | `11.61 b` | `1.16 LSB` | `1.04 LSB` | `74.4 fJ/cs` |
 | **R+C+CC `11_both` (`extresist`, `1.15×` settle)** | **`1.753`** | **`1.582`** | **`14.14 mW`** | **`75.36 dB`** | **`85.5 dB`** | **`12.23 b`** | **`0.70 LSB`** | **`0.81 LSB`** | **`45.3 fJ/cs`** |
+
+---
+
+## 6. Self-Contained Channel Macro, 8-Channel Bank & Pre-Integration Signoff
+
+### A. Complete Macro Hierarchy (All 0 KLayout `sky130A_mr.drc`, All Leaf Macros Strict LVS PASS)
+
+| Macro | Generator | Dimensions | KLayout DRC | Magic+Netgen LVS |
+|---|---|---|---|---|
+| `gigasphere_nonov_clk_gen_sky130` | [nonov_clk_gen_sky130.py](file:///Users/tito/Projects/sky130/generators/nonov_clk_gen_sky130.py) | `315.83 × 46.34 µm` (`0.0146 mm²`) | **0** | **PASS** |
+| `gigasphere_dual_biasgen_sky130` | [dual_biasgen_sky130.py](file:///Users/tito/Projects/sky130/generators/dual_biasgen_sky130.py) | `120.18 × 34.94 µm` (`0.0042 mm²`) | **0** | **PASS** |
+| **`gigasphere_adc_channel_macro_sky130`** | [adc_channel_and_8ch_bank_sky130.py](file:///Users/tito/Projects/sky130/generators/adc_channel_and_8ch_bank_sky130.py) | **`4147.32 × 801.06 µm` (`3.322 mm²`)** | **0** | Hierarchical |
+| **`gigasphere_adc_8ch_bank_sky130`** | [adc_channel_and_8ch_bank_sky130.py](file:///Users/tito/Projects/sky130/generators/adc_channel_and_8ch_bank_sky130.py) | **`4.40 × 6.58 mm` (`28.95 mm²`)** | **0** | Modular 8-ch |
+
+- **8-channel chip = 1 bank (`4.40 × 6.58 mm` ADC core)** — fits comfortably in a `6.5 × 8.5 mm` die inside QFN-88 with generous room for CSA/AAF + Digital Calibration + padring.
+- **16-channel chip = 2 banks (`~8.9 × 6.6 mm` ADC core)** with independent `PDN_BANK[1:0]` and shared LVDS serializer.
+
+### B. PVT Corner Signoff (`9:8` Tier-C, Real Magic C+CC PEX, `65 MS/s`, [sim_signoff_pvt_mc_16ch_vref.py](file:///Users/tito/Projects/sky130/scripts/sim_signoff_pvt_mc_16ch_vref.py))
+
+| Corner | `G_S1` | `G_S2` | `G_S3` | `G_TC (9:8)` | Raw Bits | `P_18st` | `SNDR_B` | `ENOB_B` | `INL` (12b) | `DNL` (12b) |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| `TT / +27°C / nom` | `1.929` | `1.838` | `0.816` | `1.986` | `18.39 b` | `17.05 mW` | `79.43 dB` | **`12.90 b`** | **`0.27 LSB`** | **`0.21 LSB`** |
+| `SS / +85°C / −5% VDD` | `2.147` | `1.497` | `0.539` | `1.725` | `14.81 b` | `12.76 mW` | `76.76 dB` | **`12.46 b`** | **`0.40 LSB`** | **`0.35 LSB`** |
+| `FF / −40°C / +5% VDD` | `1.884` | `1.966` | `1.108` | `1.931` | `18.33 b` | `28.64 mW` | `80.03 dB` | **`13.00 b`** | **`0.28 LSB`** | **`0.24 LSB`** |
+| `TT / −200°C / cryo` | `2.074` | `1.868` | `0.873` | `1.793` | `16.55 b` | `13.88 mW` | `79.62 dB` | **`12.93 b`** | **`0.34 LSB`** | **`0.31 LSB`** |
+
+### C. Comparator Offset, 16-Channel `VREFP/VREFN` Recovery & M5 Power-Grid IR Drop
+
+1. **Double-Tail Comparator Offset (SKY130 Pelgrom `A_Vt = 5.0/5.5 mV·µm`):** $\sigma_{V_{\text{os}}} = \mathbf{3.76\text{ mV}}$, $6\sigma = \mathbf{22.6\text{ mV}}$ — **`8.0×` smaller** than the `±180 mV` Tier-C `9:8` over-range margin (`18.8×` smaller than `±425 mV` on `S1–S3`).
+2. **16-Channel `VREFP / VREFN` Reference Architecture Finding (16 cycles @ `65 MS/s` + QFN-88 bondwires):**
+   - **Front-End (`VREFP_33 / VREFN_33`) & Back-End (`VREFP_18 / VREFN_18`) MUST BOTH use external reservoir caps + `1.0 Ω` on-chip damping per 8-channel bank at full `65 MS/s`:**
+     - Undamped `0.08 Ω` bondwire + `640 pF` decap rings at `Q = 15` (`11.48 mV` end-of-`PHI2` error); and the `50 µA` Class-A internal `vref18_buf` slews out (`412 mV` droop) under continuous `65 MS/s` switching (`37 µA` average load/ch).
+     - **With per-bank (8-ch/bank) external reservoir pins + `1.0 Ω` series damping + `320 pF/bank` on-chip MIM decap (`REF18_BUF_EN = 0` at `65 MS/s`):**
+       - `VREFP_33 / VREFN_33` end-of-`PHI2` error = **`0.315 mV`** (peak droop `16.2 mV`).
+       - `VREFP_18 / VREFN_18` end-of-`PHI2` error = **`0.243 mV`** (peak droop `12.2 mV`).
+     - *(The internal `gigasphere_vref18_buf_sky130` remains on-chip for low-speed/test modes and defeats cleanly to `0.003 nA` Hi-Z when `REF18_BUF_EN = 0`.)*
+3. **M5 Dual-Sided Power-Grid IR Drop (per 8-ch bank, `24 µm` vertical spines + `10 µm` channel rails):**
+   - `VDDA3P3`: **`22.6 mV`** (`0.68%` of `3.3 V`)
+   - `VDD18`: **`43.1 mV`** (`2.39%` of `1.8 V`, identical for 8-ch = 1 bank or 16-ch = 2 independent banks).

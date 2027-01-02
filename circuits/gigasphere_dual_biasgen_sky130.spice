@@ -1,0 +1,27 @@
+* Golden LVS Schematic — gigasphere_dual_biasgen_sky130 (Front-End 3.3V + Back-End 1.8V LVT Dual Biasgen w/ PDN Clamps)
+.subckt gigasphere_dual_biasgen_sky130 VDDA3P3 VDD18 VSSA IREF_33 PDN_CH PDNB_CH VB_TAIL VB_NCAS VB_PCAS VB_REF IREF_18 PDN_18 PDNB_18 VB_TAIL_18 VB_NCAS_18 VB_PCAS_18 VB_REF_18
+XBG33_MN_EN IREF_33 PDNB_CH VB_TAIL VSSA sky130_fd_pr__nfet_g5v0d10v5 w=8 l=0.5
+XBG33_MN_D VB_TAIL VB_TAIL VSSA VSSA sky130_fd_pr__nfet_g5v0d10v5 w=8 l=0.8
+XBG33_MN_M1 VB_REF VB_TAIL VSSA VSSA sky130_fd_pr__nfet_g5v0d10v5 w=8 l=0.8
+XBG33_MN_M2 VB_PCAS VB_TAIL VSSA VSSA sky130_fd_pr__nfet_g5v0d10v5 w=8 l=0.8
+XBG33_MN_NC_D VB_NCAS VB_NCAS VSSA VSSA sky130_fd_pr__nfet_g5v0d10v5 w=8 l=1.2
+XBG33_MN_CL_T VB_TAIL PDN_CH VSSA VSSA sky130_fd_pr__nfet_g5v0d10v5 w=8 l=0.5
+XBG33_MN_CL_N VB_NCAS PDN_CH VSSA VSSA sky130_fd_pr__nfet_g5v0d10v5 w=8 l=0.5
+XBG33_MP_D VB_REF VB_REF VDDA3P3 VDDA3P3 sky130_fd_pr__pfet_g5v0d10v5 w=16 l=0.75
+XBG33_MP_PC_D VB_PCAS VB_PCAS VDDA3P3 VDDA3P3 sky130_fd_pr__pfet_g5v0d10v5 w=8 l=1.2
+XBG33_MP_M3 VB_NCAS VB_REF VDDA3P3 VDDA3P3 sky130_fd_pr__pfet_g5v0d10v5 w=16 l=0.75
+XBG33_MP_CL_R VB_REF PDNB_CH VDDA3P3 VDDA3P3 sky130_fd_pr__pfet_g5v0d10v5 w=8 l=0.5
+XBG33_MP_CL_P VB_PCAS PDNB_CH VDDA3P3 VDDA3P3 sky130_fd_pr__pfet_g5v0d10v5 w=8 l=0.5
+XBG18_MN_EN IREF_18 PDNB_18 VB_TAIL_18 VSSA sky130_fd_pr__nfet_01v8_lvt w=8 l=0.5
+XBG18_MN_D VB_TAIL_18 VB_TAIL_18 VSSA VSSA sky130_fd_pr__nfet_01v8_lvt w=8 l=0.5
+XBG18_MN_M1 VB_REF_18 VB_TAIL_18 VSSA VSSA sky130_fd_pr__nfet_01v8_lvt w=8 l=0.5
+XBG18_MN_M2 VB_PCAS_18 VB_TAIL_18 VSSA VSSA sky130_fd_pr__nfet_01v8_lvt w=8 l=0.5
+XBG18_MN_NC_D VB_NCAS_18 VB_NCAS_18 VSSA VSSA sky130_fd_pr__nfet_01v8_lvt w=8 l=1
+XBG18_MN_CL_T VB_TAIL_18 PDN_18 VSSA VSSA sky130_fd_pr__nfet_01v8_lvt w=8 l=0.5
+XBG18_MN_CL_N VB_NCAS_18 PDN_18 VSSA VSSA sky130_fd_pr__nfet_01v8_lvt w=8 l=0.5
+XBG18_MP_D VB_REF_18 VB_REF_18 VDD18 VDD18 sky130_fd_pr__pfet_01v8_lvt w=16 l=0.5
+XBG18_MP_PC_D VB_PCAS_18 VB_PCAS_18 VDD18 VDD18 sky130_fd_pr__pfet_01v8_lvt w=8 l=1
+XBG18_MP_M3 VB_NCAS_18 VB_REF_18 VDD18 VDD18 sky130_fd_pr__pfet_01v8_lvt w=16 l=0.5
+XBG18_MP_CL_R VB_REF_18 PDNB_18 VDD18 VDD18 sky130_fd_pr__pfet_01v8_lvt w=8 l=0.5
+XBG18_MP_CL_P VB_PCAS_18 PDNB_18 VDD18 VDD18 sky130_fd_pr__pfet_01v8_lvt w=8 l=0.5
+.ends gigasphere_dual_biasgen_sky130
