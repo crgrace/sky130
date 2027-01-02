@@ -1,0 +1,36 @@
+* Golden LVS Schematic — gigasphere_vref18_buf_sky130 (Internal 1.8V Defeat-able Reference Buffer)
+.subckt gigasphere_vref18_buf_sky130 VIN_REFP VIN_REFN VIN_VCM VREFP_18 VREFN_18 VCM_18 VB_N VB_P EN_BUF ENB_BUF VDD18 VSSA
+XM_P_EN_N VBN_P EN_BUF VB_N VSSA sky130_fd_pr__nfet_01v8 w=4 l=0.5
+XM_P_RST1 VBN_P ENB_BUF VSSA VSSA sky130_fd_pr__nfet_01v8 w=4 l=0.5
+XM_P_TAIL TAIL_P VBN_P VSSA VSSA sky130_fd_pr__nfet_01v8 w=8 l=0.5
+XM_P_IN1 N1_P VREFP_18 TAIL_P VSSA sky130_fd_pr__nfet_01v8_lvt w=8 l=0.5
+XM_P_IN2 G_OUTP VIN_REFP TAIL_P VSSA sky130_fd_pr__nfet_01v8_lvt w=8 l=0.5
+XM_P_SINK VREFP_18 VBN_P VSSA VSSA sky130_fd_pr__nfet_01v8 w=24 l=0.5
+XM_N_EN_N VBP_N EN_BUF VB_P VSSA sky130_fd_pr__nfet_01v8 w=4 l=0.5
+XM_N_LD1 N1_N N1_N VSSA VSSA sky130_fd_pr__nfet_01v8_lvt w=4 l=0.5
+XM_N_LD2 G_OUTN N1_N VSSA VSSA sky130_fd_pr__nfet_01v8_lvt w=4 l=0.5
+XM_N_CLMP G_OUTN ENB_BUF VSSA VSSA sky130_fd_pr__nfet_01v8 w=4 l=0.5
+XM_N_OUT VREFN_18 G_OUTN VSSA VSSA sky130_fd_pr__nfet_01v8_lvt w=24 l=0.5
+XM_C_TAIL TAIL_C VBN_P VSSA VSSA sky130_fd_pr__nfet_01v8 w=4 l=0.5
+XM_C_IN1 N1_C VCM_18 TAIL_C VSSA sky130_fd_pr__nfet_01v8_lvt w=4 l=0.5
+XM_C_IN2 G_OUTC VIN_VCM TAIL_C VSSA sky130_fd_pr__nfet_01v8_lvt w=4 l=0.5
+XM_C_SINK VCM_18 VBN_P VSSA VSSA sky130_fd_pr__nfet_01v8 w=8 l=0.5
+XM_P_EN_P VBN_P ENB_BUF VB_N VDD18 sky130_fd_pr__pfet_01v8 w=8 l=0.5
+XM_P_LD1 N1_P N1_P VDD18 VDD18 sky130_fd_pr__pfet_01v8_lvt w=8 l=0.5
+XM_P_LD2 G_OUTP N1_P VDD18 VDD18 sky130_fd_pr__pfet_01v8_lvt w=8 l=0.5
+XM_P_CLMP G_OUTP EN_BUF VDD18 VDD18 sky130_fd_pr__pfet_01v8 w=4 l=0.5
+XM_P_OUT VREFP_18 G_OUTP VDD18 VDD18 sky130_fd_pr__pfet_01v8_lvt w=48 l=0.5
+XM_N_EN_P VBP_N ENB_BUF VB_P VDD18 sky130_fd_pr__pfet_01v8 w=8 l=0.5
+XM_N_RST1 VBP_N EN_BUF VDD18 VDD18 sky130_fd_pr__pfet_01v8 w=4 l=0.5
+XM_N_TAIL TAIL_N VBP_N VDD18 VDD18 sky130_fd_pr__pfet_01v8 w=16 l=0.5
+XM_N_IN1 N1_N VREFN_18 TAIL_N VDD18 sky130_fd_pr__pfet_01v8_lvt w=16 l=0.5
+XM_N_IN2 G_OUTN VIN_REFN TAIL_N VDD18 sky130_fd_pr__pfet_01v8_lvt w=16 l=0.5
+XM_N_SRC VREFN_18 VBP_N VDD18 VDD18 sky130_fd_pr__pfet_01v8 w=48 l=0.5
+XM_C_LD1 N1_C N1_C VDD18 VDD18 sky130_fd_pr__pfet_01v8_lvt w=4 l=0.5
+XM_C_LD2 G_OUTC N1_C VDD18 VDD18 sky130_fd_pr__pfet_01v8_lvt w=4 l=0.5
+XM_C_CLMP G_OUTC EN_BUF VDD18 VDD18 sky130_fd_pr__pfet_01v8 w=4 l=0.5
+XM_C_OUT VCM_18 G_OUTC VDD18 VDD18 sky130_fd_pr__pfet_01v8_lvt w=16 l=0.5
+XC_P_MILL VREFP_18 G_OUTP sky130_fd_pr__cap_mim_m3_1 w=10 l=10
+XC_N_MILL VREFN_18 G_OUTN sky130_fd_pr__cap_mim_m3_1 w=10 l=10
+XC_C_MILL VCM_18 G_OUTC sky130_fd_pr__cap_mim_m3_1 w=8 l=8
+.ends gigasphere_vref18_buf_sky130

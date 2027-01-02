@@ -1,0 +1,27 @@
+* Golden LVS Schematic — gigasphere_tierA_telescopic_ota_dyn_sky130 (Symmetrically-Gated Dynamic-Bias + PDN OTA)
+.subckt gigasphere_tierA_telescopic_ota_dyn_sky130 VDDA3P3 VSSA INP INN OUTP OUTN VB_TAIL VB_NCAS VB_PCAS VB_PLOAD EN_KEEP ENB_KEEP EN_LIN ENB_LIN EN_BOOST ENB_BOOST
+XM9_K VTAIL VB_TAIL N9S_K VSSA sky130_fd_pr__nfet_g5v0d10v5 w=48 l=0.5
+XS9_K N9S_K EN_KEEP VSSA VSSA sky130_fd_pr__nfet_g5v0d10v5 w=48 l=0.5
+XM9_L VTAIL VB_TAIL N9S_L VSSA sky130_fd_pr__nfet_g5v0d10v5 w=112 l=0.5
+XS9_L N9S_L EN_LIN VSSA VSSA sky130_fd_pr__nfet_g5v0d10v5 w=112 l=0.5
+XM9_B VTAIL VB_TAIL N9S_B VSSA sky130_fd_pr__nfet_g5v0d10v5 w=96 l=0.5
+XS9_B N9S_B EN_BOOST VSSA VSSA sky130_fd_pr__nfet_g5v0d10v5 w=96 l=0.5
+XM1 NCASP INP VTAIL VSSA sky130_fd_pr__nfet_g5v0d10v5 w=192 l=0.625
+XM2 NCASN INN VTAIL VSSA sky130_fd_pr__nfet_g5v0d10v5 w=192 l=0.625
+XM3 OUTN VB_NCAS NCASP VSSA sky130_fd_pr__nfet_g5v0d10v5 w=224 l=0.65
+XM4 OUTP VB_NCAS NCASN VSSA sky130_fd_pr__nfet_g5v0d10v5 w=224 l=0.65
+XM5 OUTN VB_PCAS PCASP VDDA3P3 sky130_fd_pr__pfet_g5v0d10v5 w=608 l=0.56
+XM6 OUTP VB_PCAS PCASN VDDA3P3 sky130_fd_pr__pfet_g5v0d10v5 w=608 l=0.56
+XM7_K PCASP VB_PLOAD P7S_K VDDA3P3 sky130_fd_pr__pfet_g5v0d10v5 w=48 l=0.755
+XS7_K P7S_K ENB_KEEP VDDA3P3 VDDA3P3 sky130_fd_pr__pfet_g5v0d10v5 w=48 l=0.5
+XM8_K PCASN VB_PLOAD P8S_K VDDA3P3 sky130_fd_pr__pfet_g5v0d10v5 w=48 l=0.755
+XS8_K P8S_K ENB_KEEP VDDA3P3 VDDA3P3 sky130_fd_pr__pfet_g5v0d10v5 w=48 l=0.5
+XM7_L PCASP VB_PLOAD P7S_L VDDA3P3 sky130_fd_pr__pfet_g5v0d10v5 w=112 l=0.755
+XS7_L P7S_L ENB_LIN VDDA3P3 VDDA3P3 sky130_fd_pr__pfet_g5v0d10v5 w=112 l=0.5
+XM8_L PCASN VB_PLOAD P8S_L VDDA3P3 sky130_fd_pr__pfet_g5v0d10v5 w=112 l=0.755
+XS8_L P8S_L ENB_LIN VDDA3P3 VDDA3P3 sky130_fd_pr__pfet_g5v0d10v5 w=112 l=0.5
+XM7_B PCASP VB_PLOAD P7S_B VDDA3P3 sky130_fd_pr__pfet_g5v0d10v5 w=80 l=0.755
+XS7_B P7S_B ENB_BOOST VDDA3P3 VDDA3P3 sky130_fd_pr__pfet_g5v0d10v5 w=80 l=0.5
+XM8_B PCASN VB_PLOAD P8S_B VDDA3P3 sky130_fd_pr__pfet_g5v0d10v5 w=80 l=0.755
+XS8_B P8S_B ENB_BOOST VDDA3P3 VDDA3P3 sky130_fd_pr__pfet_g5v0d10v5 w=80 l=0.5
+.ends gigasphere_tierA_telescopic_ota_dyn_sky130

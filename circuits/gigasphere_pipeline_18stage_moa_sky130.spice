@@ -2,15 +2,15 @@
 
 
 .subckt gigasphere_moa_stage1_tierA_sky130_ota VDDA3P3 VSSA INP INN OUTP OUTN VB_TAIL VB_NCAS VB_PCAS VB_PLOAD
-M9 VTAIL VB_TAIL VSSA VSSA sky130_fd_pr__nfet_g5v0d10v5 L=0.7750 W=272.0000
-M1 NCASP INP VTAIL VSSA sky130_fd_pr__nfet_g5v0d10v5 L=1.1400 W=224.0000
-M2 NCASN INN VTAIL VSSA sky130_fd_pr__nfet_g5v0d10v5 L=1.1400 W=224.0000
-M3 OUTN VB_NCAS NCASP VSSA sky130_fd_pr__nfet_g5v0d10v5 L=1.1850 W=240.0000
-M4 OUTP VB_NCAS NCASN VSSA sky130_fd_pr__nfet_g5v0d10v5 L=1.1850 W=240.0000
-M5 OUTN VB_PCAS PCASP VDDA3P3 sky130_fd_pr__pfet_g5v0d10v5 L=1.0150 W=608.0000
-M6 OUTP VB_PCAS PCASN VDDA3P3 sky130_fd_pr__pfet_g5v0d10v5 L=1.0150 W=608.0000
-M7 PCASP VB_PLOAD VDDA3P3 VDDA3P3 sky130_fd_pr__pfet_g5v0d10v5 L=1.3700 W=256.0000
-M8 PCASN VB_PLOAD VDDA3P3 VDDA3P3 sky130_fd_pr__pfet_g5v0d10v5 L=1.3700 W=256.0000
+M9 VTAIL VB_TAIL VSSA VSSA sky130_fd_pr__nfet_g5v0d10v5 L=0.5000 W=272.0000
+M1 NCASP INP VTAIL VSSA sky130_fd_pr__nfet_g5v0d10v5 L=0.6250 W=224.0000
+M2 NCASN INN VTAIL VSSA sky130_fd_pr__nfet_g5v0d10v5 L=0.6250 W=224.0000
+M3 OUTN VB_NCAS NCASP VSSA sky130_fd_pr__nfet_g5v0d10v5 L=0.6500 W=240.0000
+M4 OUTP VB_NCAS NCASN VSSA sky130_fd_pr__nfet_g5v0d10v5 L=0.6500 W=240.0000
+M5 OUTN VB_PCAS PCASP VDDA3P3 sky130_fd_pr__pfet_g5v0d10v5 L=0.5600 W=608.0000
+M6 OUTP VB_PCAS PCASN VDDA3P3 sky130_fd_pr__pfet_g5v0d10v5 L=0.5600 W=608.0000
+M7 PCASP VB_PLOAD VDDA3P3 VDDA3P3 sky130_fd_pr__pfet_g5v0d10v5 L=0.7550 W=256.0000
+M8 PCASN VB_PLOAD VDDA3P3 VDDA3P3 sky130_fd_pr__pfet_g5v0d10v5 L=0.7550 W=256.0000
 .ends gigasphere_moa_stage1_tierA_sky130_ota
 
 .subckt gigasphere_adcpipe_stage_cmfb_sky130 OUTP OUTN VB_PLOAD VCMO VB_REF PHI1 PHI1B PHI2 PHI2B VDDA3P3 VSSA
@@ -286,10 +286,10 @@ XM_in1_LO  FN_LO VCMP_LO TAIL_LO VSSA sky130_fd_pr__nfet_01v8 w=8 l=0.5
 XM_in2_LO  FP_LO INN_LO  TAIL_LO VSSA sky130_fd_pr__nfet_01v8 w=8 l=0.5
 XM_rst1_LO FN_LO CLK VDD18 VDD18 sky130_fd_pr__pfet_01v8 w=8 l=0.5
 XM_rst2_LO FP_LO CLK VDD18 VDD18 sky130_fd_pr__pfet_01v8 w=8 l=0.5
-XM_p1_LO   OUTP_LO FN_LO   VDD18 VDD18 sky130_fd_pr__pfet_01v8 w=8 l=0.5
-XM_p2_LO   OUTN_LO FP_LO   VDD18 VDD18 sky130_fd_pr__pfet_01v8 w=8 l=0.5
-XM_lp1_LO  OUTP_LO OUTN_LO VDD18 VDD18 sky130_fd_pr__pfet_01v8 w=8 l=0.5
-XM_lp2_LO  OUTN_LO OUTP_LO VDD18 VDD18 sky130_fd_pr__pfet_01v8 w=8 l=0.5
+XM_p1_LO   OUTP_S_LO FN_LO   VDD18 VDD18 sky130_fd_pr__pfet_01v8 w=8 l=0.5
+XM_p2_LO   OUTN_S_LO FP_LO   VDD18 VDD18 sky130_fd_pr__pfet_01v8 w=8 l=0.5
+XM_lp1_LO  OUTP_LO OUTN_LO OUTP_S_LO VDD18 sky130_fd_pr__pfet_01v8 w=8 l=0.5
+XM_lp2_LO  OUTN_LO OUTP_LO OUTN_S_LO VDD18 sky130_fd_pr__pfet_01v8 w=8 l=0.5
 XM_ln1_LO  OUTP_LO OUTN_LO VSSA  VSSA  sky130_fd_pr__nfet_01v8 w=8 l=0.5
 XM_ln2_LO  OUTN_LO OUTP_LO VSSA  VSSA  sky130_fd_pr__nfet_01v8 w=8 l=0.5
 XM_rst3_LO OUTP_LO FN_LO   VSSA  VSSA  sky130_fd_pr__nfet_01v8 w=8 l=0.5
@@ -319,10 +319,10 @@ XM_in1_HI  FN_HI VCMP_HI TAIL_HI VSSA sky130_fd_pr__nfet_01v8 w=8 l=0.5
 XM_in2_HI  FP_HI INN_HI  TAIL_HI VSSA sky130_fd_pr__nfet_01v8 w=8 l=0.5
 XM_rst1_HI FN_HI CLK VDD18 VDD18 sky130_fd_pr__pfet_01v8 w=8 l=0.5
 XM_rst2_HI FP_HI CLK VDD18 VDD18 sky130_fd_pr__pfet_01v8 w=8 l=0.5
-XM_p1_HI   OUTP_HI FN_HI   VDD18 VDD18 sky130_fd_pr__pfet_01v8 w=8 l=0.5
-XM_p2_HI   OUTN_HI FP_HI   VDD18 VDD18 sky130_fd_pr__pfet_01v8 w=8 l=0.5
-XM_lp1_HI  OUTP_HI OUTN_HI VDD18 VDD18 sky130_fd_pr__pfet_01v8 w=8 l=0.5
-XM_lp2_HI  OUTN_HI OUTP_HI VDD18 VDD18 sky130_fd_pr__pfet_01v8 w=8 l=0.5
+XM_p1_HI   OUTP_S_HI FN_HI   VDD18 VDD18 sky130_fd_pr__pfet_01v8 w=8 l=0.5
+XM_p2_HI   OUTN_S_HI FP_HI   VDD18 VDD18 sky130_fd_pr__pfet_01v8 w=8 l=0.5
+XM_lp1_HI  OUTP_HI OUTN_HI OUTP_S_HI VDD18 sky130_fd_pr__pfet_01v8 w=8 l=0.5
+XM_lp2_HI  OUTN_HI OUTP_HI OUTN_S_HI VDD18 sky130_fd_pr__pfet_01v8 w=8 l=0.5
 XM_ln1_HI  OUTP_HI OUTN_HI VSSA  VSSA  sky130_fd_pr__nfet_01v8 w=8 l=0.5
 XM_ln2_HI  OUTN_HI OUTP_HI VSSA  VSSA  sky130_fd_pr__nfet_01v8 w=8 l=0.5
 XM_rst3_HI OUTP_HI FN_HI   VSSA  VSSA  sky130_fd_pr__nfet_01v8 w=8 l=0.5
@@ -330,10 +330,18 @@ XM_rst4_HI OUTN_HI FP_HI   VSSA  VSSA  sky130_fd_pr__nfet_01v8 w=8 l=0.5
 .ends gigasphere_subadc_stacked_320_sky130
 
 .subckt gigasphere_moa_stage1_tierA_sky130_ctrl OUTP_LO OUTN_LO OUTP_HI OUTN_HI PHI2 FORCE_CM EN_REFP ENB_REFP EN_REFN ENB_REFN EN_VCM ENB_VCM CAL_EN CAL_SEL MCAL_EN EN_CALP ENB_CALP EN_CALN ENB_CALN EN_MCAL ENB_MCAL VDDA3P3 VSSA
-XMN_LSLO_P VSSA OUTP_LO DB_LO VSSA sky130_fd_pr__nfet_g5v0d10v5 w=4 l=0.5
-XMN_LSLO_N VSSA OUTN_LO D_LO VSSA sky130_fd_pr__nfet_g5v0d10v5 w=4 l=0.5
-XMN_LSHI_P VSSA OUTP_HI DB_HI VSSA sky130_fd_pr__nfet_g5v0d10v5 w=4 l=0.5
-XMN_LSHI_N VSSA OUTN_HI D_HI VSSA sky130_fd_pr__nfet_g5v0d10v5 w=4 l=0.5
+XMN_LSLO_P1 VSSA OUTP_LO DB_LO VSSA sky130_fd_pr__nfet_g5v0d10v5 w=4 l=0.5
+XMN_LSLO_P2 VSSA OUTP_LO DB_LO VSSA sky130_fd_pr__nfet_g5v0d10v5 w=4 l=0.5
+XMN_LSLO_N1 VSSA OUTN_LO D_LO VSSA sky130_fd_pr__nfet_g5v0d10v5 w=4 l=0.5
+XMN_LSLO_N2 VSSA OUTN_LO D_LO VSSA sky130_fd_pr__nfet_g5v0d10v5 w=4 l=0.5
+XMN_LSLO_KP VSSA D_LO DB_LO VSSA sky130_fd_pr__nfet_g5v0d10v5 w=4 l=0.5
+XMN_LSLO_KN VSSA DB_LO D_LO VSSA sky130_fd_pr__nfet_g5v0d10v5 w=4 l=0.5
+XMN_LSHI_P1 VSSA OUTP_HI DB_HI VSSA sky130_fd_pr__nfet_g5v0d10v5 w=4 l=0.5
+XMN_LSHI_P2 VSSA OUTP_HI DB_HI VSSA sky130_fd_pr__nfet_g5v0d10v5 w=4 l=0.5
+XMN_LSHI_N1 VSSA OUTN_HI D_HI VSSA sky130_fd_pr__nfet_g5v0d10v5 w=4 l=0.5
+XMN_LSHI_N2 VSSA OUTN_HI D_HI VSSA sky130_fd_pr__nfet_g5v0d10v5 w=4 l=0.5
+XMN_LSHI_KP VSSA D_HI DB_HI VSSA sky130_fd_pr__nfet_g5v0d10v5 w=4 l=0.5
+XMN_LSHI_KN VSSA DB_HI D_HI VSSA sky130_fd_pr__nfet_g5v0d10v5 w=4 l=0.5
 XMN_REFP_A VSSA PHI2 N_REFP_M VSSA sky130_fd_pr__nfet_g5v0d10v5 w=4 l=0.5
 XMN_REFP_B N_REFP_M D_HI ENB_REFP VSSA sky130_fd_pr__nfet_g5v0d10v5 w=4 l=0.5
 XMN_REFP_I VSSA ENB_REFP EN_REFP VSSA sky130_fd_pr__nfet_g5v0d10v5 w=4 l=0.5
@@ -402,15 +410,15 @@ XCTRL OUTP_LO OUTN_LO OUTP_HI OUTN_HI PHI2 FORCE_CM EN_REFP ENB_REFP EN_REFN ENB
 .ends gigasphere_moa_stage1_tierA_sky130
 
 .subckt gigasphere_moa_stage2_tierB_sky130_ota VDDA3P3 VSSA INP INN OUTP OUTN VB_TAIL VB_NCAS VB_PCAS VB_PLOAD
-M9 VTAIL VB_TAIL VSSA VSSA sky130_fd_pr__nfet_g5v0d10v5 L=0.7750 W=144.0000
-M1 NCASP INP VTAIL VSSA sky130_fd_pr__nfet_g5v0d10v5 L=1.1400 W=96.0000
-M2 NCASN INN VTAIL VSSA sky130_fd_pr__nfet_g5v0d10v5 L=1.1400 W=96.0000
-M3 OUTN VB_NCAS NCASP VSSA sky130_fd_pr__nfet_g5v0d10v5 L=1.1850 W=112.0000
-M4 OUTP VB_NCAS NCASN VSSA sky130_fd_pr__nfet_g5v0d10v5 L=1.1850 W=112.0000
-M5 OUTN VB_PCAS PCASP VDDA3P3 sky130_fd_pr__pfet_g5v0d10v5 L=1.0150 W=320.0000
-M6 OUTP VB_PCAS PCASN VDDA3P3 sky130_fd_pr__pfet_g5v0d10v5 L=1.0150 W=320.0000
-M7 PCASP VB_PLOAD VDDA3P3 VDDA3P3 sky130_fd_pr__pfet_g5v0d10v5 L=1.3700 W=128.0000
-M8 PCASN VB_PLOAD VDDA3P3 VDDA3P3 sky130_fd_pr__pfet_g5v0d10v5 L=1.3700 W=128.0000
+M9 VTAIL VB_TAIL VSSA VSSA sky130_fd_pr__nfet_g5v0d10v5 L=0.5000 W=144.0000
+M1 NCASP INP VTAIL VSSA sky130_fd_pr__nfet_g5v0d10v5 L=0.6250 W=96.0000
+M2 NCASN INN VTAIL VSSA sky130_fd_pr__nfet_g5v0d10v5 L=0.6250 W=96.0000
+M3 OUTN VB_NCAS NCASP VSSA sky130_fd_pr__nfet_g5v0d10v5 L=0.6500 W=112.0000
+M4 OUTP VB_NCAS NCASN VSSA sky130_fd_pr__nfet_g5v0d10v5 L=0.6500 W=112.0000
+M5 OUTN VB_PCAS PCASP VDDA3P3 sky130_fd_pr__pfet_g5v0d10v5 L=0.5600 W=320.0000
+M6 OUTP VB_PCAS PCASN VDDA3P3 sky130_fd_pr__pfet_g5v0d10v5 L=0.5600 W=320.0000
+M7 PCASP VB_PLOAD VDDA3P3 VDDA3P3 sky130_fd_pr__pfet_g5v0d10v5 L=0.7550 W=128.0000
+M8 PCASN VB_PLOAD VDDA3P3 VDDA3P3 sky130_fd_pr__pfet_g5v0d10v5 L=0.7550 W=128.0000
 .ends gigasphere_moa_stage2_tierB_sky130_ota
 
 .subckt gigasphere_moa_stage2_tierB_sky130_mim VSUM_P CS_P CF_P VSUM_N CS_N CF_N VSSA
@@ -453,6 +461,7 @@ XCS_P_15 VSUM_P CS_P sky130_fd_pr__cap_mim_m3_1 w=2.26 l=2.26
 XCS_P_16 VSUM_P CS_P sky130_fd_pr__cap_mim_m3_1 w=2.26 l=2.26
 XCS_P_17 VSUM_P CS_P sky130_fd_pr__cap_mim_m3_1 w=2.26 l=2.26
 XCS_P_18 VSUM_P CS_P sky130_fd_pr__cap_mim_m3_1 w=2.26 l=2.26
+XCS_P_19 VSUM_P CS_P sky130_fd_pr__cap_mim_m3_1 w=2.26 l=2.26
 XDUM_P_0 VSSA VSSA sky130_fd_pr__cap_mim_m3_1 w=2.26 l=2.26
 XDUM_P_1 VSSA VSSA sky130_fd_pr__cap_mim_m3_1 w=2.26 l=2.26
 XDUM_P_2 VSSA VSSA sky130_fd_pr__cap_mim_m3_1 w=2.26 l=2.26
@@ -485,7 +494,6 @@ XDUM_P_28 VSSA VSSA sky130_fd_pr__cap_mim_m3_1 w=2.26 l=2.26
 XDUM_P_29 VSSA VSSA sky130_fd_pr__cap_mim_m3_1 w=2.26 l=2.26
 XDUM_P_30 VSSA VSSA sky130_fd_pr__cap_mim_m3_1 w=2.26 l=2.26
 XDUM_P_31 VSSA VSSA sky130_fd_pr__cap_mim_m3_1 w=2.26 l=2.26
-XDUM_P_32 VSSA VSSA sky130_fd_pr__cap_mim_m3_1 w=2.26 l=2.26
 XCF_N_0 VSUM_N CF_N sky130_fd_pr__cap_mim_m3_1 w=2.26 l=2.26
 XCF_N_1 VSUM_N CF_N sky130_fd_pr__cap_mim_m3_1 w=2.26 l=2.26
 XCF_N_2 VSUM_N CF_N sky130_fd_pr__cap_mim_m3_1 w=2.26 l=2.26
@@ -525,6 +533,7 @@ XCS_N_15 VSUM_N CS_N sky130_fd_pr__cap_mim_m3_1 w=2.26 l=2.26
 XCS_N_16 VSUM_N CS_N sky130_fd_pr__cap_mim_m3_1 w=2.26 l=2.26
 XCS_N_17 VSUM_N CS_N sky130_fd_pr__cap_mim_m3_1 w=2.26 l=2.26
 XCS_N_18 VSUM_N CS_N sky130_fd_pr__cap_mim_m3_1 w=2.26 l=2.26
+XCS_N_19 VSUM_N CS_N sky130_fd_pr__cap_mim_m3_1 w=2.26 l=2.26
 XDUM_N_0 VSSA VSSA sky130_fd_pr__cap_mim_m3_1 w=2.26 l=2.26
 XDUM_N_1 VSSA VSSA sky130_fd_pr__cap_mim_m3_1 w=2.26 l=2.26
 XDUM_N_2 VSSA VSSA sky130_fd_pr__cap_mim_m3_1 w=2.26 l=2.26
@@ -557,7 +566,6 @@ XDUM_N_28 VSSA VSSA sky130_fd_pr__cap_mim_m3_1 w=2.26 l=2.26
 XDUM_N_29 VSSA VSSA sky130_fd_pr__cap_mim_m3_1 w=2.26 l=2.26
 XDUM_N_30 VSSA VSSA sky130_fd_pr__cap_mim_m3_1 w=2.26 l=2.26
 XDUM_N_31 VSSA VSSA sky130_fd_pr__cap_mim_m3_1 w=2.26 l=2.26
-XDUM_N_32 VSSA VSSA sky130_fd_pr__cap_mim_m3_1 w=2.26 l=2.26
 .ends gigasphere_moa_stage2_tierB_sky130_mim
 
 .subckt gigasphere_moa_stage2_tierB_sky130_sw VIN_P VIN_N CS_P CS_N CF_P CF_N VSUM_P VSUM_N OUTP OUTN VREFP VREFN VCM VCALP VCALN MCAL_P MCAL_N PHI1 PHI1B PHI1E PHI1EB PHI2 PHI2B EN_REFP ENB_REFP EN_REFN ENB_REFN EN_VCM ENB_VCM EN_CALP ENB_CALP EN_CALN ENB_CALN EN_MCAL ENB_MCAL VDDA3P3 VSSA
@@ -604,10 +612,18 @@ XMP_MCAL_N CS_N ENB_MCAL MCAL_N VDDA3P3 sky130_fd_pr__pfet_g5v0d10v5 w=16 l=0.5
 .ends gigasphere_moa_stage2_tierB_sky130_sw
 
 .subckt gigasphere_moa_stage2_tierB_sky130_ctrl OUTP_LO OUTN_LO OUTP_HI OUTN_HI PHI2 FORCE_CM EN_REFP ENB_REFP EN_REFN ENB_REFN EN_VCM ENB_VCM CAL_EN CAL_SEL MCAL_EN EN_CALP ENB_CALP EN_CALN ENB_CALN EN_MCAL ENB_MCAL VDDA3P3 VSSA
-XMN_LSLO_P VSSA OUTP_LO DB_LO VSSA sky130_fd_pr__nfet_g5v0d10v5 w=4 l=0.5
-XMN_LSLO_N VSSA OUTN_LO D_LO VSSA sky130_fd_pr__nfet_g5v0d10v5 w=4 l=0.5
-XMN_LSHI_P VSSA OUTP_HI DB_HI VSSA sky130_fd_pr__nfet_g5v0d10v5 w=4 l=0.5
-XMN_LSHI_N VSSA OUTN_HI D_HI VSSA sky130_fd_pr__nfet_g5v0d10v5 w=4 l=0.5
+XMN_LSLO_P1 VSSA OUTP_LO DB_LO VSSA sky130_fd_pr__nfet_g5v0d10v5 w=4 l=0.5
+XMN_LSLO_P2 VSSA OUTP_LO DB_LO VSSA sky130_fd_pr__nfet_g5v0d10v5 w=4 l=0.5
+XMN_LSLO_N1 VSSA OUTN_LO D_LO VSSA sky130_fd_pr__nfet_g5v0d10v5 w=4 l=0.5
+XMN_LSLO_N2 VSSA OUTN_LO D_LO VSSA sky130_fd_pr__nfet_g5v0d10v5 w=4 l=0.5
+XMN_LSLO_KP VSSA D_LO DB_LO VSSA sky130_fd_pr__nfet_g5v0d10v5 w=4 l=0.5
+XMN_LSLO_KN VSSA DB_LO D_LO VSSA sky130_fd_pr__nfet_g5v0d10v5 w=4 l=0.5
+XMN_LSHI_P1 VSSA OUTP_HI DB_HI VSSA sky130_fd_pr__nfet_g5v0d10v5 w=4 l=0.5
+XMN_LSHI_P2 VSSA OUTP_HI DB_HI VSSA sky130_fd_pr__nfet_g5v0d10v5 w=4 l=0.5
+XMN_LSHI_N1 VSSA OUTN_HI D_HI VSSA sky130_fd_pr__nfet_g5v0d10v5 w=4 l=0.5
+XMN_LSHI_N2 VSSA OUTN_HI D_HI VSSA sky130_fd_pr__nfet_g5v0d10v5 w=4 l=0.5
+XMN_LSHI_KP VSSA D_HI DB_HI VSSA sky130_fd_pr__nfet_g5v0d10v5 w=4 l=0.5
+XMN_LSHI_KN VSSA DB_HI D_HI VSSA sky130_fd_pr__nfet_g5v0d10v5 w=4 l=0.5
 XMN_REFP_A VSSA PHI2 N_REFP_M VSSA sky130_fd_pr__nfet_g5v0d10v5 w=4 l=0.5
 XMN_REFP_B N_REFP_M D_HI ENB_REFP VSSA sky130_fd_pr__nfet_g5v0d10v5 w=4 l=0.5
 XMN_REFP_I VSSA ENB_REFP EN_REFP VSSA sky130_fd_pr__nfet_g5v0d10v5 w=4 l=0.5
@@ -675,19 +691,19 @@ XSUB  VIN_P VIN_N REF_LO OUTP_LO OUTN_LO VIN_P VIN_N REF_HI OUTP_HI OUTN_HI CLK 
 XCTRL OUTP_LO OUTN_LO OUTP_HI OUTN_HI PHI2 FORCE_CM EN_REFP ENB_REFP EN_REFN ENB_REFN EN_VCM ENB_VCM CAL_EN CAL_SEL MCAL_EN EN_CALP ENB_CALP EN_CALN ENB_CALN EN_MCAL ENB_MCAL VDDA3P3 VSSA gigasphere_moa_stage2_tierB_sky130_ctrl
 .ends gigasphere_moa_stage2_tierB_sky130
 
-.subckt gigasphere_moa_stage3_tierB_sky130_ota VDDA3P3 VSSA INP INN OUTP OUTN VB_TAIL VB_NCAS VB_PCAS VB_PLOAD
-M9 VTAIL VB_TAIL VSSA VSSA sky130_fd_pr__nfet_g5v0d10v5 L=0.7750 W=144.0000
-M1 NCASP INP VTAIL VSSA sky130_fd_pr__nfet_g5v0d10v5 L=1.1400 W=96.0000
-M2 NCASN INN VTAIL VSSA sky130_fd_pr__nfet_g5v0d10v5 L=1.1400 W=96.0000
-M3 OUTN VB_NCAS NCASP VSSA sky130_fd_pr__nfet_g5v0d10v5 L=1.1850 W=112.0000
-M4 OUTP VB_NCAS NCASN VSSA sky130_fd_pr__nfet_g5v0d10v5 L=1.1850 W=112.0000
-M5 OUTN VB_PCAS PCASP VDDA3P3 sky130_fd_pr__pfet_g5v0d10v5 L=1.0150 W=320.0000
-M6 OUTP VB_PCAS PCASN VDDA3P3 sky130_fd_pr__pfet_g5v0d10v5 L=1.0150 W=320.0000
-M7 PCASP VB_PLOAD VDDA3P3 VDDA3P3 sky130_fd_pr__pfet_g5v0d10v5 L=1.3700 W=128.0000
-M8 PCASN VB_PLOAD VDDA3P3 VDDA3P3 sky130_fd_pr__pfet_g5v0d10v5 L=1.3700 W=128.0000
-.ends gigasphere_moa_stage3_tierB_sky130_ota
+.subckt gigasphere_moa_stage3_tierB_1x_handoff_sky130_ota VDDA3P3 VSSA INP INN OUTP OUTN VB_TAIL VB_NCAS VB_PCAS VB_PLOAD
+M9 VTAIL VB_TAIL VSSA VSSA sky130_fd_pr__nfet_g5v0d10v5 L=0.5000 W=144.0000
+M1 NCASP INP VTAIL VSSA sky130_fd_pr__nfet_g5v0d10v5 L=0.6250 W=96.0000
+M2 NCASN INN VTAIL VSSA sky130_fd_pr__nfet_g5v0d10v5 L=0.6250 W=96.0000
+M3 OUTN VB_NCAS NCASP VSSA sky130_fd_pr__nfet_g5v0d10v5 L=0.6500 W=112.0000
+M4 OUTP VB_NCAS NCASN VSSA sky130_fd_pr__nfet_g5v0d10v5 L=0.6500 W=112.0000
+M5 OUTN VB_PCAS PCASP VDDA3P3 sky130_fd_pr__pfet_g5v0d10v5 L=0.5600 W=320.0000
+M6 OUTP VB_PCAS PCASN VDDA3P3 sky130_fd_pr__pfet_g5v0d10v5 L=0.5600 W=320.0000
+M7 PCASP VB_PLOAD VDDA3P3 VDDA3P3 sky130_fd_pr__pfet_g5v0d10v5 L=0.7550 W=128.0000
+M8 PCASN VB_PLOAD VDDA3P3 VDDA3P3 sky130_fd_pr__pfet_g5v0d10v5 L=0.7550 W=128.0000
+.ends gigasphere_moa_stage3_tierB_1x_handoff_sky130_ota
 
-.subckt gigasphere_moa_stage3_tierB_sky130_mim VSUM_P CS_P CF_P VSUM_N CS_N CF_N VSSA
+.subckt gigasphere_moa_stage3_tierB_1x_handoff_sky130_mim VSUM_P CS_P CF_P VSUM_N CS_N CF_N VSSA
 XCF_P_0 VSUM_P CF_P sky130_fd_pr__cap_mim_m3_1 w=2.26 l=2.26
 XCF_P_1 VSUM_P CF_P sky130_fd_pr__cap_mim_m3_1 w=2.26 l=2.26
 XCF_P_2 VSUM_P CF_P sky130_fd_pr__cap_mim_m3_1 w=2.26 l=2.26
@@ -707,6 +723,7 @@ XCS_P_5 VSUM_P CS_P sky130_fd_pr__cap_mim_m3_1 w=2.26 l=2.26
 XCS_P_6 VSUM_P CS_P sky130_fd_pr__cap_mim_m3_1 w=2.26 l=2.26
 XCS_P_7 VSUM_P CS_P sky130_fd_pr__cap_mim_m3_1 w=2.26 l=2.26
 XCS_P_8 VSUM_P CS_P sky130_fd_pr__cap_mim_m3_1 w=2.26 l=2.26
+XCS_P_9 VSUM_P CS_P sky130_fd_pr__cap_mim_m3_1 w=2.26 l=2.26
 XDUM_P_0 VSSA VSSA sky130_fd_pr__cap_mim_m3_1 w=2.26 l=2.26
 XDUM_P_1 VSSA VSSA sky130_fd_pr__cap_mim_m3_1 w=2.26 l=2.26
 XDUM_P_2 VSSA VSSA sky130_fd_pr__cap_mim_m3_1 w=2.26 l=2.26
@@ -729,7 +746,6 @@ XDUM_P_18 VSSA VSSA sky130_fd_pr__cap_mim_m3_1 w=2.26 l=2.26
 XDUM_P_19 VSSA VSSA sky130_fd_pr__cap_mim_m3_1 w=2.26 l=2.26
 XDUM_P_20 VSSA VSSA sky130_fd_pr__cap_mim_m3_1 w=2.26 l=2.26
 XDUM_P_21 VSSA VSSA sky130_fd_pr__cap_mim_m3_1 w=2.26 l=2.26
-XDUM_P_22 VSSA VSSA sky130_fd_pr__cap_mim_m3_1 w=2.26 l=2.26
 XCF_N_0 VSUM_N CF_N sky130_fd_pr__cap_mim_m3_1 w=2.26 l=2.26
 XCF_N_1 VSUM_N CF_N sky130_fd_pr__cap_mim_m3_1 w=2.26 l=2.26
 XCF_N_2 VSUM_N CF_N sky130_fd_pr__cap_mim_m3_1 w=2.26 l=2.26
@@ -749,6 +765,7 @@ XCS_N_5 VSUM_N CS_N sky130_fd_pr__cap_mim_m3_1 w=2.26 l=2.26
 XCS_N_6 VSUM_N CS_N sky130_fd_pr__cap_mim_m3_1 w=2.26 l=2.26
 XCS_N_7 VSUM_N CS_N sky130_fd_pr__cap_mim_m3_1 w=2.26 l=2.26
 XCS_N_8 VSUM_N CS_N sky130_fd_pr__cap_mim_m3_1 w=2.26 l=2.26
+XCS_N_9 VSUM_N CS_N sky130_fd_pr__cap_mim_m3_1 w=2.26 l=2.26
 XDUM_N_0 VSSA VSSA sky130_fd_pr__cap_mim_m3_1 w=2.26 l=2.26
 XDUM_N_1 VSSA VSSA sky130_fd_pr__cap_mim_m3_1 w=2.26 l=2.26
 XDUM_N_2 VSSA VSSA sky130_fd_pr__cap_mim_m3_1 w=2.26 l=2.26
@@ -771,14 +788,13 @@ XDUM_N_18 VSSA VSSA sky130_fd_pr__cap_mim_m3_1 w=2.26 l=2.26
 XDUM_N_19 VSSA VSSA sky130_fd_pr__cap_mim_m3_1 w=2.26 l=2.26
 XDUM_N_20 VSSA VSSA sky130_fd_pr__cap_mim_m3_1 w=2.26 l=2.26
 XDUM_N_21 VSSA VSSA sky130_fd_pr__cap_mim_m3_1 w=2.26 l=2.26
-XDUM_N_22 VSSA VSSA sky130_fd_pr__cap_mim_m3_1 w=2.26 l=2.26
-.ends gigasphere_moa_stage3_tierB_sky130_mim
+.ends gigasphere_moa_stage3_tierB_1x_handoff_sky130_mim
 
-.subckt gigasphere_moa_stage3_tierB_sky130_sw VIN_P VIN_N CS_P CS_N CF_P CF_N VSUM_P VSUM_N OUTP OUTN VREFP VREFN VCM VCALP VCALN MCAL_P MCAL_N PHI1 PHI1B PHI1E PHI1EB PHI2 PHI2B EN_REFP ENB_REFP EN_REFN ENB_REFN EN_VCM ENB_VCM EN_CALP ENB_CALP EN_CALN ENB_CALN EN_MCAL ENB_MCAL VDDA3P3 VSSA
+.subckt gigasphere_moa_stage3_tierB_1x_handoff_sky130_sw VIN_P VIN_N CS_P CS_N CF_P CF_N VSUM_P VSUM_N OUTP OUTN VREFP VREFN VCM VCALP VCALN MCAL_P MCAL_N PHI1 PHI1B PHI1E PHI1EB PHI2 PHI2B EN_REFP ENB_REFP EN_REFN ENB_REFN EN_VCM ENB_VCM EN_CALP ENB_CALP EN_CALN ENB_CALN EN_MCAL ENB_MCAL VDDA3P3 VSSA
 XMN_IN_P VIN_P PHI1 CS_P VSSA sky130_fd_pr__nfet_g5v0d10v5 w=8 l=0.5
 XMP_IN_P VIN_P PHI1B CS_P VDDA3P3 sky130_fd_pr__pfet_g5v0d10v5 w=16 l=0.5
-XMN_INF_P VIN_P PHI1 CF_P VSSA sky130_fd_pr__nfet_g5v0d10v5 w=8 l=0.5
-XMP_INF_P VIN_P PHI1B CF_P VDDA3P3 sky130_fd_pr__pfet_g5v0d10v5 w=16 l=0.5
+XMN_INF_P VCM PHI1 CF_P VSSA sky130_fd_pr__nfet_g5v0d10v5 w=8 l=0.5
+XMP_INF_P VCM PHI1B CF_P VDDA3P3 sky130_fd_pr__pfet_g5v0d10v5 w=16 l=0.5
 XMN_REFP_P CS_P EN_REFP VREFP VSSA sky130_fd_pr__nfet_g5v0d10v5 w=8 l=0.5
 XMP_REFP_P CS_P ENB_REFP VREFP VDDA3P3 sky130_fd_pr__pfet_g5v0d10v5 w=16 l=0.5
 XMN_REFN_P CS_P EN_REFN VREFN VSSA sky130_fd_pr__nfet_g5v0d10v5 w=8 l=0.5
@@ -797,8 +813,8 @@ XMN_MCAL_P CS_P EN_MCAL MCAL_P VSSA sky130_fd_pr__nfet_g5v0d10v5 w=8 l=0.5
 XMP_MCAL_P CS_P ENB_MCAL MCAL_P VDDA3P3 sky130_fd_pr__pfet_g5v0d10v5 w=16 l=0.5
 XMN_IN_N VIN_N PHI1 CS_N VSSA sky130_fd_pr__nfet_g5v0d10v5 w=8 l=0.5
 XMP_IN_N VIN_N PHI1B CS_N VDDA3P3 sky130_fd_pr__pfet_g5v0d10v5 w=16 l=0.5
-XMN_INF_N VIN_N PHI1 CF_N VSSA sky130_fd_pr__nfet_g5v0d10v5 w=8 l=0.5
-XMP_INF_N VIN_N PHI1B CF_N VDDA3P3 sky130_fd_pr__pfet_g5v0d10v5 w=16 l=0.5
+XMN_INF_N VCM PHI1 CF_N VSSA sky130_fd_pr__nfet_g5v0d10v5 w=8 l=0.5
+XMP_INF_N VCM PHI1B CF_N VDDA3P3 sky130_fd_pr__pfet_g5v0d10v5 w=16 l=0.5
 XMN_REFP_N CS_N EN_REFP VREFP VSSA sky130_fd_pr__nfet_g5v0d10v5 w=8 l=0.5
 XMP_REFP_N CS_N ENB_REFP VREFP VDDA3P3 sky130_fd_pr__pfet_g5v0d10v5 w=16 l=0.5
 XMN_REFN_N CS_N EN_REFN VREFN VSSA sky130_fd_pr__nfet_g5v0d10v5 w=8 l=0.5
@@ -815,13 +831,21 @@ XMN_CALN_N CS_N EN_CALN VCALN VSSA sky130_fd_pr__nfet_g5v0d10v5 w=8 l=0.5
 XMP_CALN_N CS_N ENB_CALN VCALN VDDA3P3 sky130_fd_pr__pfet_g5v0d10v5 w=16 l=0.5
 XMN_MCAL_N CS_N EN_MCAL MCAL_N VSSA sky130_fd_pr__nfet_g5v0d10v5 w=8 l=0.5
 XMP_MCAL_N CS_N ENB_MCAL MCAL_N VDDA3P3 sky130_fd_pr__pfet_g5v0d10v5 w=16 l=0.5
-.ends gigasphere_moa_stage3_tierB_sky130_sw
+.ends gigasphere_moa_stage3_tierB_1x_handoff_sky130_sw
 
-.subckt gigasphere_moa_stage3_tierB_sky130_ctrl OUTP_LO OUTN_LO OUTP_HI OUTN_HI PHI2 FORCE_CM EN_REFP ENB_REFP EN_REFN ENB_REFN EN_VCM ENB_VCM CAL_EN CAL_SEL MCAL_EN EN_CALP ENB_CALP EN_CALN ENB_CALN EN_MCAL ENB_MCAL VDDA3P3 VSSA
-XMN_LSLO_P VSSA OUTP_LO DB_LO VSSA sky130_fd_pr__nfet_g5v0d10v5 w=4 l=0.5
-XMN_LSLO_N VSSA OUTN_LO D_LO VSSA sky130_fd_pr__nfet_g5v0d10v5 w=4 l=0.5
-XMN_LSHI_P VSSA OUTP_HI DB_HI VSSA sky130_fd_pr__nfet_g5v0d10v5 w=4 l=0.5
-XMN_LSHI_N VSSA OUTN_HI D_HI VSSA sky130_fd_pr__nfet_g5v0d10v5 w=4 l=0.5
+.subckt gigasphere_moa_stage3_tierB_1x_handoff_sky130_ctrl OUTP_LO OUTN_LO OUTP_HI OUTN_HI PHI2 FORCE_CM EN_REFP ENB_REFP EN_REFN ENB_REFN EN_VCM ENB_VCM CAL_EN CAL_SEL MCAL_EN EN_CALP ENB_CALP EN_CALN ENB_CALN EN_MCAL ENB_MCAL VDDA3P3 VSSA
+XMN_LSLO_P1 VSSA OUTP_LO DB_LO VSSA sky130_fd_pr__nfet_g5v0d10v5 w=4 l=0.5
+XMN_LSLO_P2 VSSA OUTP_LO DB_LO VSSA sky130_fd_pr__nfet_g5v0d10v5 w=4 l=0.5
+XMN_LSLO_N1 VSSA OUTN_LO D_LO VSSA sky130_fd_pr__nfet_g5v0d10v5 w=4 l=0.5
+XMN_LSLO_N2 VSSA OUTN_LO D_LO VSSA sky130_fd_pr__nfet_g5v0d10v5 w=4 l=0.5
+XMN_LSLO_KP VSSA D_LO DB_LO VSSA sky130_fd_pr__nfet_g5v0d10v5 w=4 l=0.5
+XMN_LSLO_KN VSSA DB_LO D_LO VSSA sky130_fd_pr__nfet_g5v0d10v5 w=4 l=0.5
+XMN_LSHI_P1 VSSA OUTP_HI DB_HI VSSA sky130_fd_pr__nfet_g5v0d10v5 w=4 l=0.5
+XMN_LSHI_P2 VSSA OUTP_HI DB_HI VSSA sky130_fd_pr__nfet_g5v0d10v5 w=4 l=0.5
+XMN_LSHI_N1 VSSA OUTN_HI D_HI VSSA sky130_fd_pr__nfet_g5v0d10v5 w=4 l=0.5
+XMN_LSHI_N2 VSSA OUTN_HI D_HI VSSA sky130_fd_pr__nfet_g5v0d10v5 w=4 l=0.5
+XMN_LSHI_KP VSSA D_HI DB_HI VSSA sky130_fd_pr__nfet_g5v0d10v5 w=4 l=0.5
+XMN_LSHI_KN VSSA DB_HI D_HI VSSA sky130_fd_pr__nfet_g5v0d10v5 w=4 l=0.5
 XMN_REFP_A VSSA PHI2 N_REFP_M VSSA sky130_fd_pr__nfet_g5v0d10v5 w=4 l=0.5
 XMN_REFP_B N_REFP_M D_HI ENB_REFP VSSA sky130_fd_pr__nfet_g5v0d10v5 w=4 l=0.5
 XMN_REFP_I VSSA ENB_REFP EN_REFP VSSA sky130_fd_pr__nfet_g5v0d10v5 w=4 l=0.5
@@ -878,30 +902,30 @@ XMP_CALN_I VDDA3P3 ENB_CALN EN_CALN VDDA3P3 sky130_fd_pr__pfet_g5v0d10v5 w=4 l=0
 XMP_MCAL_A VDDA3P3 PHI2 ENB_MCAL VDDA3P3 sky130_fd_pr__pfet_g5v0d10v5 w=4 l=0.5
 XMP_MCAL_B VDDA3P3 MCAL_EN ENB_MCAL VDDA3P3 sky130_fd_pr__pfet_g5v0d10v5 w=4 l=0.5
 XMP_MCAL_I VDDA3P3 ENB_MCAL EN_MCAL VDDA3P3 sky130_fd_pr__pfet_g5v0d10v5 w=4 l=0.5
-.ends gigasphere_moa_stage3_tierB_sky130_ctrl
+.ends gigasphere_moa_stage3_tierB_1x_handoff_sky130_ctrl
 
-.subckt gigasphere_moa_stage3_tierB_sky130 VIN_P VIN_N OUTP OUTN VB_TAIL VB_NCAS VB_PCAS VB_PLOAD VB_REF VCMO VREFP VREFN VCM PHI1 PHI1B PHI1E PHI1EB PHI2 PHI2B CLK FORCE_CM REF_LO REF_HI OUTP_LO OUTN_LO OUTP_HI OUTN_HI VDDA3P3 VDD18 VSSA VCALP VCALN MCAL_P MCAL_N CAL_EN CAL_SEL MCAL_EN
-XOTA  VDDA3P3 VSSA VSUM_N VSUM_P OUTP OUTN VB_TAIL VB_NCAS VB_PCAS VB_PLOAD gigasphere_moa_stage3_tierB_sky130_ota
+.subckt gigasphere_moa_stage3_tierB_1x_handoff_sky130 VIN_P VIN_N OUTP OUTN VB_TAIL VB_NCAS VB_PCAS VB_PLOAD VB_REF VCMO VREFP VREFN VCM PHI1 PHI1B PHI1E PHI1EB PHI2 PHI2B CLK FORCE_CM REF_LO REF_HI OUTP_LO OUTN_LO OUTP_HI OUTN_HI VDDA3P3 VDD18 VSSA VCALP VCALN MCAL_P MCAL_N CAL_EN CAL_SEL MCAL_EN
+XOTA  VDDA3P3 VSSA VSUM_N VSUM_P OUTP OUTN VB_TAIL VB_NCAS VB_PCAS VB_PLOAD gigasphere_moa_stage3_tierB_1x_handoff_sky130_ota
 XCMFB OUTP OUTN VB_PLOAD VCMO VB_REF PHI1 PHI1B PHI2 PHI2B VDDA3P3 VSSA gigasphere_adcpipe_stage_cmfb_sky130
-XMIM  VSUM_P CS_P CF_P VSUM_N CS_N CF_N VSSA gigasphere_moa_stage3_tierB_sky130_mim
-XSW   VIN_P VIN_N CS_P CS_N CF_P CF_N VSUM_P VSUM_N OUTP OUTN VREFP VREFN VCM VCALP VCALN MCAL_P MCAL_N PHI1 PHI1B PHI1E PHI1EB PHI2 PHI2B EN_REFP ENB_REFP EN_REFN ENB_REFN EN_VCM ENB_VCM EN_CALP ENB_CALP EN_CALN ENB_CALN EN_MCAL ENB_MCAL VDDA3P3 VSSA gigasphere_moa_stage3_tierB_sky130_sw
+XMIM  VSUM_P CS_P CF_P VSUM_N CS_N CF_N VSSA gigasphere_moa_stage3_tierB_1x_handoff_sky130_mim
+XSW   VIN_P VIN_N CS_P CS_N CF_P CF_N VSUM_P VSUM_N OUTP OUTN VREFP VREFN VCM VCALP VCALN MCAL_P MCAL_N PHI1 PHI1B PHI1E PHI1EB PHI2 PHI2B EN_REFP ENB_REFP EN_REFN ENB_REFN EN_VCM ENB_VCM EN_CALP ENB_CALP EN_CALN ENB_CALN EN_MCAL ENB_MCAL VDDA3P3 VSSA gigasphere_moa_stage3_tierB_1x_handoff_sky130_sw
 XSUB  VIN_P VIN_N REF_LO OUTP_LO OUTN_LO VIN_P VIN_N REF_HI OUTP_HI OUTN_HI CLK VDD18 VSSA gigasphere_subadc_stacked_320_sky130
-XCTRL OUTP_LO OUTN_LO OUTP_HI OUTN_HI PHI2 FORCE_CM EN_REFP ENB_REFP EN_REFN ENB_REFN EN_VCM ENB_VCM CAL_EN CAL_SEL MCAL_EN EN_CALP ENB_CALP EN_CALN ENB_CALN EN_MCAL ENB_MCAL VDDA3P3 VSSA gigasphere_moa_stage3_tierB_sky130_ctrl
-.ends gigasphere_moa_stage3_tierB_sky130
+XCTRL OUTP_LO OUTN_LO OUTP_HI OUTN_HI PHI2 FORCE_CM EN_REFP ENB_REFP EN_REFN ENB_REFN EN_VCM ENB_VCM CAL_EN CAL_SEL MCAL_EN EN_CALP ENB_CALP EN_CALN ENB_CALN EN_MCAL ENB_MCAL VDDA3P3 VSSA gigasphere_moa_stage3_tierB_1x_handoff_sky130_ctrl
+.ends gigasphere_moa_stage3_tierB_1x_handoff_sky130
 
-.subckt gigasphere_moa_stage4to6_tierC_sky130_ota VDDA3P3 VSSA INP INN OUTP OUTN VB_TAIL VB_NCAS VB_PCAS VB_PLOAD
-M9 VTAIL VB_TAIL VSSA VSSA sky130_fd_pr__nfet_g5v0d10v5 L=0.7750 W=80.0000
-M1 NCASP INP VTAIL VSSA sky130_fd_pr__nfet_g5v0d10v5 L=1.1400 W=48.0000
-M2 NCASN INN VTAIL VSSA sky130_fd_pr__nfet_g5v0d10v5 L=1.1400 W=48.0000
-M3 OUTN VB_NCAS NCASP VSSA sky130_fd_pr__nfet_g5v0d10v5 L=1.1850 W=56.0000
-M4 OUTP VB_NCAS NCASN VSSA sky130_fd_pr__nfet_g5v0d10v5 L=1.1850 W=56.0000
-M5 OUTN VB_PCAS PCASP VDDA3P3 sky130_fd_pr__pfet_g5v0d10v5 L=1.0150 W=168.0000
-M6 OUTP VB_PCAS PCASN VDDA3P3 sky130_fd_pr__pfet_g5v0d10v5 L=1.0150 W=168.0000
-M7 PCASP VB_PLOAD VDDA3P3 VDDA3P3 sky130_fd_pr__pfet_g5v0d10v5 L=1.3700 W=64.0000
-M8 PCASN VB_PLOAD VDDA3P3 VDDA3P3 sky130_fd_pr__pfet_g5v0d10v5 L=1.3700 W=64.0000
-.ends gigasphere_moa_stage4to6_tierC_sky130_ota
+.subckt gigasphere_moa_stage4to17_tierC_1v8_sky130_ota VDD18 VSSA INP INN OUTP OUTN VB_TAIL VB_NCAS VB_PCAS VB_PLOAD
+M9 VTAIL VB_TAIL VSSA VSSA sky130_fd_pr__nfet_01v8_lvt L=0.5000 W=16.0000
+M1 NCASP INP VTAIL VSSA sky130_fd_pr__nfet_01v8_lvt L=0.5000 W=16.0000
+M2 NCASN INN VTAIL VSSA sky130_fd_pr__nfet_01v8_lvt L=0.5000 W=16.0000
+M3 OUTN VB_NCAS NCASP VSSA sky130_fd_pr__nfet_01v8_lvt L=0.5000 W=8.0000
+M4 OUTP VB_NCAS NCASN VSSA sky130_fd_pr__nfet_01v8_lvt L=0.5000 W=8.0000
+M5 OUTN VB_PCAS PCASP VDD18 sky130_fd_pr__pfet_01v8_lvt L=0.5000 W=24.0000
+M6 OUTP VB_PCAS PCASN VDD18 sky130_fd_pr__pfet_01v8_lvt L=0.5000 W=24.0000
+M7 PCASP VB_PLOAD VDD18 VDD18 sky130_fd_pr__pfet_01v8_lvt L=0.5000 W=32.0000
+M8 PCASN VB_PLOAD VDD18 VDD18 sky130_fd_pr__pfet_01v8_lvt L=0.5000 W=32.0000
+.ends gigasphere_moa_stage4to17_tierC_1v8_sky130_ota
 
-.subckt gigasphere_cmfb_compact_sky130 OUTP OUTN VB_PLOAD VCMO VB_REF PHI1 PHI1B PHI2 PHI2B VDDA3P3 VSSA
+.subckt gigasphere_moa_stage4to17_tierC_1v8_sky130_cmfb OUTP OUTN VB_PLOAD VCMO VB_REF PHI1 PHI1B PHI2 PHI2B VDD18 VSSA
 XCs1_0 VB_PLOAD OUTP sky130_fd_pr__cap_mim_m3_1 w=3.2 l=3.2
 XCs2_0 VB_PLOAD OUTN sky130_fd_pr__cap_mim_m3_1 w=3.2 l=3.2
 XCr1_0 NR1_B NR1_A sky130_fd_pr__cap_mim_m3_1 w=3.2 l=3.2
@@ -926,129 +950,105 @@ XDUM_12 VSSA VSSA sky130_fd_pr__cap_mim_m3_1 w=3.2 l=3.2
 XDUM_13 VSSA VSSA sky130_fd_pr__cap_mim_m3_1 w=3.2 l=3.2
 XDUM_14 VSSA VSSA sky130_fd_pr__cap_mim_m3_1 w=3.2 l=3.2
 XDUM_15 VSSA VSSA sky130_fd_pr__cap_mim_m3_1 w=3.2 l=3.2
-XMN_R1a NR1_A PHI1 VCMO VSSA sky130_fd_pr__nfet_g5v0d10v5 w=8 l=0.5
-XMP_R1a NR1_A PHI1B VCMO VDDA3P3 sky130_fd_pr__pfet_g5v0d10v5 w=8 l=0.5
-XMN_R1b NR1_B PHI1 VB_REF VSSA sky130_fd_pr__nfet_g5v0d10v5 w=8 l=0.5
-XMP_R1b NR1_B PHI1B VB_REF VDDA3P3 sky130_fd_pr__pfet_g5v0d10v5 w=8 l=0.5
-XMN_R2a NR2_A PHI1 VCMO VSSA sky130_fd_pr__nfet_g5v0d10v5 w=8 l=0.5
-XMP_R2a NR2_A PHI1B VCMO VDDA3P3 sky130_fd_pr__pfet_g5v0d10v5 w=8 l=0.5
-XMN_R2b NR2_B PHI1 VB_REF VSSA sky130_fd_pr__nfet_g5v0d10v5 w=8 l=0.5
-XMP_R2b NR2_B PHI1B VB_REF VDDA3P3 sky130_fd_pr__pfet_g5v0d10v5 w=8 l=0.5
-XMN_S1a NR1_A PHI2 OUTP VSSA sky130_fd_pr__nfet_g5v0d10v5 w=8 l=0.5
-XMP_S1a NR1_A PHI2B OUTP VDDA3P3 sky130_fd_pr__pfet_g5v0d10v5 w=8 l=0.5
-XMN_S1b NR1_B PHI2 VB_PLOAD VSSA sky130_fd_pr__nfet_g5v0d10v5 w=8 l=0.5
-XMP_S1b NR1_B PHI2B VB_PLOAD VDDA3P3 sky130_fd_pr__pfet_g5v0d10v5 w=8 l=0.5
-XMN_S2a NR2_A PHI2 OUTN VSSA sky130_fd_pr__nfet_g5v0d10v5 w=8 l=0.5
-XMP_S2a NR2_A PHI2B OUTN VDDA3P3 sky130_fd_pr__pfet_g5v0d10v5 w=8 l=0.5
-XMN_S2b NR2_B PHI2 VB_PLOAD VSSA sky130_fd_pr__nfet_g5v0d10v5 w=8 l=0.5
-XMP_S2b NR2_B PHI2B VB_PLOAD VDDA3P3 sky130_fd_pr__pfet_g5v0d10v5 w=8 l=0.5
-.ends gigasphere_cmfb_compact_sky130
+XMN_R1a NR1_A PHI1 VCMO VSSA sky130_fd_pr__nfet_01v8_lvt w=8 l=0.5
+XMP_R1a NR1_A PHI1B VCMO VDD18 sky130_fd_pr__pfet_01v8_lvt w=8 l=0.5
+XMN_R1b NR1_B PHI1 VB_REF VSSA sky130_fd_pr__nfet_01v8_lvt w=8 l=0.5
+XMP_R1b NR1_B PHI1B VB_REF VDD18 sky130_fd_pr__pfet_01v8_lvt w=8 l=0.5
+XMN_R2a NR2_A PHI1 VCMO VSSA sky130_fd_pr__nfet_01v8_lvt w=8 l=0.5
+XMP_R2a NR2_A PHI1B VCMO VDD18 sky130_fd_pr__pfet_01v8_lvt w=8 l=0.5
+XMN_R2b NR2_B PHI1 VB_REF VSSA sky130_fd_pr__nfet_01v8_lvt w=8 l=0.5
+XMP_R2b NR2_B PHI1B VB_REF VDD18 sky130_fd_pr__pfet_01v8_lvt w=8 l=0.5
+XMN_S1a NR1_A PHI2 OUTP VSSA sky130_fd_pr__nfet_01v8_lvt w=8 l=0.5
+XMP_S1a NR1_A PHI2B OUTP VDD18 sky130_fd_pr__pfet_01v8_lvt w=8 l=0.5
+XMN_S1b NR1_B PHI2 VB_PLOAD VSSA sky130_fd_pr__nfet_01v8_lvt w=8 l=0.5
+XMP_S1b NR1_B PHI2B VB_PLOAD VDD18 sky130_fd_pr__pfet_01v8_lvt w=8 l=0.5
+XMN_S2a NR2_A PHI2 OUTN VSSA sky130_fd_pr__nfet_01v8_lvt w=8 l=0.5
+XMP_S2a NR2_A PHI2B OUTN VDD18 sky130_fd_pr__pfet_01v8_lvt w=8 l=0.5
+XMN_S2b NR2_B PHI2 VB_PLOAD VSSA sky130_fd_pr__nfet_01v8_lvt w=8 l=0.5
+XMP_S2b NR2_B PHI2B VB_PLOAD VDD18 sky130_fd_pr__pfet_01v8_lvt w=8 l=0.5
+.ends gigasphere_moa_stage4to17_tierC_1v8_sky130_cmfb
 
-.subckt gigasphere_moa_stage4to6_tierC_sky130_mim VSUM_P CS_P CF_P VSUM_N CS_N CF_N VSSA
-XCF_P_0 VSUM_P CF_P sky130_fd_pr__cap_mim_m3_1 w=2.05 l=2.05
-XCF_P_1 VSUM_P CF_P sky130_fd_pr__cap_mim_m3_1 w=2.05 l=2.05
-XCF_P_2 VSUM_P CF_P sky130_fd_pr__cap_mim_m3_1 w=2.05 l=2.05
-XCF_P_3 VSUM_P CF_P sky130_fd_pr__cap_mim_m3_1 w=2.05 l=2.05
-XCF_P_4 VSUM_P CF_P sky130_fd_pr__cap_mim_m3_1 w=2.05 l=2.05
-XCF_P_5 VSUM_P CF_P sky130_fd_pr__cap_mim_m3_1 w=2.05 l=2.05
-XCS_P_0 VSUM_P CS_P sky130_fd_pr__cap_mim_m3_1 w=2.05 l=2.05
-XCS_P_1 VSUM_P CS_P sky130_fd_pr__cap_mim_m3_1 w=2.05 l=2.05
-XCS_P_2 VSUM_P CS_P sky130_fd_pr__cap_mim_m3_1 w=2.05 l=2.05
-XCS_P_3 VSUM_P CS_P sky130_fd_pr__cap_mim_m3_1 w=2.05 l=2.05
-XCS_P_4 VSUM_P CS_P sky130_fd_pr__cap_mim_m3_1 w=2.05 l=2.05
-XDUM_P_0 VSSA VSSA sky130_fd_pr__cap_mim_m3_1 w=2.05 l=2.05
-XDUM_P_1 VSSA VSSA sky130_fd_pr__cap_mim_m3_1 w=2.05 l=2.05
-XDUM_P_2 VSSA VSSA sky130_fd_pr__cap_mim_m3_1 w=2.05 l=2.05
-XDUM_P_3 VSSA VSSA sky130_fd_pr__cap_mim_m3_1 w=2.05 l=2.05
-XDUM_P_4 VSSA VSSA sky130_fd_pr__cap_mim_m3_1 w=2.05 l=2.05
-XDUM_P_5 VSSA VSSA sky130_fd_pr__cap_mim_m3_1 w=2.05 l=2.05
-XDUM_P_6 VSSA VSSA sky130_fd_pr__cap_mim_m3_1 w=2.05 l=2.05
-XDUM_P_7 VSSA VSSA sky130_fd_pr__cap_mim_m3_1 w=2.05 l=2.05
-XDUM_P_8 VSSA VSSA sky130_fd_pr__cap_mim_m3_1 w=2.05 l=2.05
-XDUM_P_9 VSSA VSSA sky130_fd_pr__cap_mim_m3_1 w=2.05 l=2.05
-XDUM_P_10 VSSA VSSA sky130_fd_pr__cap_mim_m3_1 w=2.05 l=2.05
-XDUM_P_11 VSSA VSSA sky130_fd_pr__cap_mim_m3_1 w=2.05 l=2.05
-XDUM_P_12 VSSA VSSA sky130_fd_pr__cap_mim_m3_1 w=2.05 l=2.05
-XDUM_P_13 VSSA VSSA sky130_fd_pr__cap_mim_m3_1 w=2.05 l=2.05
-XDUM_P_14 VSSA VSSA sky130_fd_pr__cap_mim_m3_1 w=2.05 l=2.05
-XDUM_P_15 VSSA VSSA sky130_fd_pr__cap_mim_m3_1 w=2.05 l=2.05
-XDUM_P_16 VSSA VSSA sky130_fd_pr__cap_mim_m3_1 w=2.05 l=2.05
-XDUM_P_17 VSSA VSSA sky130_fd_pr__cap_mim_m3_1 w=2.05 l=2.05
-XDUM_P_18 VSSA VSSA sky130_fd_pr__cap_mim_m3_1 w=2.05 l=2.05
-XCF_N_0 VSUM_N CF_N sky130_fd_pr__cap_mim_m3_1 w=2.05 l=2.05
-XCF_N_1 VSUM_N CF_N sky130_fd_pr__cap_mim_m3_1 w=2.05 l=2.05
-XCF_N_2 VSUM_N CF_N sky130_fd_pr__cap_mim_m3_1 w=2.05 l=2.05
-XCF_N_3 VSUM_N CF_N sky130_fd_pr__cap_mim_m3_1 w=2.05 l=2.05
-XCF_N_4 VSUM_N CF_N sky130_fd_pr__cap_mim_m3_1 w=2.05 l=2.05
-XCF_N_5 VSUM_N CF_N sky130_fd_pr__cap_mim_m3_1 w=2.05 l=2.05
-XCS_N_0 VSUM_N CS_N sky130_fd_pr__cap_mim_m3_1 w=2.05 l=2.05
-XCS_N_1 VSUM_N CS_N sky130_fd_pr__cap_mim_m3_1 w=2.05 l=2.05
-XCS_N_2 VSUM_N CS_N sky130_fd_pr__cap_mim_m3_1 w=2.05 l=2.05
-XCS_N_3 VSUM_N CS_N sky130_fd_pr__cap_mim_m3_1 w=2.05 l=2.05
-XCS_N_4 VSUM_N CS_N sky130_fd_pr__cap_mim_m3_1 w=2.05 l=2.05
-XDUM_N_0 VSSA VSSA sky130_fd_pr__cap_mim_m3_1 w=2.05 l=2.05
-XDUM_N_1 VSSA VSSA sky130_fd_pr__cap_mim_m3_1 w=2.05 l=2.05
-XDUM_N_2 VSSA VSSA sky130_fd_pr__cap_mim_m3_1 w=2.05 l=2.05
-XDUM_N_3 VSSA VSSA sky130_fd_pr__cap_mim_m3_1 w=2.05 l=2.05
-XDUM_N_4 VSSA VSSA sky130_fd_pr__cap_mim_m3_1 w=2.05 l=2.05
-XDUM_N_5 VSSA VSSA sky130_fd_pr__cap_mim_m3_1 w=2.05 l=2.05
-XDUM_N_6 VSSA VSSA sky130_fd_pr__cap_mim_m3_1 w=2.05 l=2.05
-XDUM_N_7 VSSA VSSA sky130_fd_pr__cap_mim_m3_1 w=2.05 l=2.05
-XDUM_N_8 VSSA VSSA sky130_fd_pr__cap_mim_m3_1 w=2.05 l=2.05
-XDUM_N_9 VSSA VSSA sky130_fd_pr__cap_mim_m3_1 w=2.05 l=2.05
-XDUM_N_10 VSSA VSSA sky130_fd_pr__cap_mim_m3_1 w=2.05 l=2.05
-XDUM_N_11 VSSA VSSA sky130_fd_pr__cap_mim_m3_1 w=2.05 l=2.05
-XDUM_N_12 VSSA VSSA sky130_fd_pr__cap_mim_m3_1 w=2.05 l=2.05
-XDUM_N_13 VSSA VSSA sky130_fd_pr__cap_mim_m3_1 w=2.05 l=2.05
-XDUM_N_14 VSSA VSSA sky130_fd_pr__cap_mim_m3_1 w=2.05 l=2.05
-XDUM_N_15 VSSA VSSA sky130_fd_pr__cap_mim_m3_1 w=2.05 l=2.05
-XDUM_N_16 VSSA VSSA sky130_fd_pr__cap_mim_m3_1 w=2.05 l=2.05
-XDUM_N_17 VSSA VSSA sky130_fd_pr__cap_mim_m3_1 w=2.05 l=2.05
-XDUM_N_18 VSSA VSSA sky130_fd_pr__cap_mim_m3_1 w=2.05 l=2.05
-.ends gigasphere_moa_stage4to6_tierC_sky130_mim
+.subckt gigasphere_moa_stage4to17_tierC_1v8_sky130_mim VSUM_P CS_P CF_P VSUM_N CS_N CF_N VSSA
+XCF_P_0 VSUM_P CF_P sky130_fd_pr__cap_mim_m3_1 w=3.2 l=3.2
+XCF_P_1 VSUM_P CF_P sky130_fd_pr__cap_mim_m3_1 w=3.2 l=3.2
+XCF_P_2 VSUM_P CF_P sky130_fd_pr__cap_mim_m3_1 w=3.2 l=3.2
+XCF_P_3 VSUM_P CF_P sky130_fd_pr__cap_mim_m3_1 w=3.2 l=3.2
+XCS_P_0 VSUM_P CS_P sky130_fd_pr__cap_mim_m3_1 w=3.2 l=3.2
+XCS_P_1 VSUM_P CS_P sky130_fd_pr__cap_mim_m3_1 w=3.2 l=3.2
+XCS_P_2 VSUM_P CS_P sky130_fd_pr__cap_mim_m3_1 w=3.2 l=3.2
+XCS_P_3 VSUM_P CS_P sky130_fd_pr__cap_mim_m3_1 w=3.2 l=3.2
+XDUM_P_0 VSSA VSSA sky130_fd_pr__cap_mim_m3_1 w=3.2 l=3.2
+XDUM_P_1 VSSA VSSA sky130_fd_pr__cap_mim_m3_1 w=3.2 l=3.2
+XDUM_P_2 VSSA VSSA sky130_fd_pr__cap_mim_m3_1 w=3.2 l=3.2
+XDUM_P_3 VSSA VSSA sky130_fd_pr__cap_mim_m3_1 w=3.2 l=3.2
+XDUM_P_4 VSSA VSSA sky130_fd_pr__cap_mim_m3_1 w=3.2 l=3.2
+XDUM_P_5 VSSA VSSA sky130_fd_pr__cap_mim_m3_1 w=3.2 l=3.2
+XDUM_P_6 VSSA VSSA sky130_fd_pr__cap_mim_m3_1 w=3.2 l=3.2
+XDUM_P_7 VSSA VSSA sky130_fd_pr__cap_mim_m3_1 w=3.2 l=3.2
+XDUM_P_8 VSSA VSSA sky130_fd_pr__cap_mim_m3_1 w=3.2 l=3.2
+XDUM_P_9 VSSA VSSA sky130_fd_pr__cap_mim_m3_1 w=3.2 l=3.2
+XDUM_P_10 VSSA VSSA sky130_fd_pr__cap_mim_m3_1 w=3.2 l=3.2
+XDUM_P_11 VSSA VSSA sky130_fd_pr__cap_mim_m3_1 w=3.2 l=3.2
+XDUM_P_12 VSSA VSSA sky130_fd_pr__cap_mim_m3_1 w=3.2 l=3.2
+XDUM_P_13 VSSA VSSA sky130_fd_pr__cap_mim_m3_1 w=3.2 l=3.2
+XDUM_P_14 VSSA VSSA sky130_fd_pr__cap_mim_m3_1 w=3.2 l=3.2
+XDUM_P_15 VSSA VSSA sky130_fd_pr__cap_mim_m3_1 w=3.2 l=3.2
+XCF_N_0 VSUM_N CF_N sky130_fd_pr__cap_mim_m3_1 w=3.2 l=3.2
+XCF_N_1 VSUM_N CF_N sky130_fd_pr__cap_mim_m3_1 w=3.2 l=3.2
+XCF_N_2 VSUM_N CF_N sky130_fd_pr__cap_mim_m3_1 w=3.2 l=3.2
+XCF_N_3 VSUM_N CF_N sky130_fd_pr__cap_mim_m3_1 w=3.2 l=3.2
+XCS_N_0 VSUM_N CS_N sky130_fd_pr__cap_mim_m3_1 w=3.2 l=3.2
+XCS_N_1 VSUM_N CS_N sky130_fd_pr__cap_mim_m3_1 w=3.2 l=3.2
+XCS_N_2 VSUM_N CS_N sky130_fd_pr__cap_mim_m3_1 w=3.2 l=3.2
+XCS_N_3 VSUM_N CS_N sky130_fd_pr__cap_mim_m3_1 w=3.2 l=3.2
+XDUM_N_0 VSSA VSSA sky130_fd_pr__cap_mim_m3_1 w=3.2 l=3.2
+XDUM_N_1 VSSA VSSA sky130_fd_pr__cap_mim_m3_1 w=3.2 l=3.2
+XDUM_N_2 VSSA VSSA sky130_fd_pr__cap_mim_m3_1 w=3.2 l=3.2
+XDUM_N_3 VSSA VSSA sky130_fd_pr__cap_mim_m3_1 w=3.2 l=3.2
+XDUM_N_4 VSSA VSSA sky130_fd_pr__cap_mim_m3_1 w=3.2 l=3.2
+XDUM_N_5 VSSA VSSA sky130_fd_pr__cap_mim_m3_1 w=3.2 l=3.2
+XDUM_N_6 VSSA VSSA sky130_fd_pr__cap_mim_m3_1 w=3.2 l=3.2
+XDUM_N_7 VSSA VSSA sky130_fd_pr__cap_mim_m3_1 w=3.2 l=3.2
+XDUM_N_8 VSSA VSSA sky130_fd_pr__cap_mim_m3_1 w=3.2 l=3.2
+XDUM_N_9 VSSA VSSA sky130_fd_pr__cap_mim_m3_1 w=3.2 l=3.2
+XDUM_N_10 VSSA VSSA sky130_fd_pr__cap_mim_m3_1 w=3.2 l=3.2
+XDUM_N_11 VSSA VSSA sky130_fd_pr__cap_mim_m3_1 w=3.2 l=3.2
+XDUM_N_12 VSSA VSSA sky130_fd_pr__cap_mim_m3_1 w=3.2 l=3.2
+XDUM_N_13 VSSA VSSA sky130_fd_pr__cap_mim_m3_1 w=3.2 l=3.2
+XDUM_N_14 VSSA VSSA sky130_fd_pr__cap_mim_m3_1 w=3.2 l=3.2
+XDUM_N_15 VSSA VSSA sky130_fd_pr__cap_mim_m3_1 w=3.2 l=3.2
+.ends gigasphere_moa_stage4to17_tierC_1v8_sky130_mim
 
-.subckt gigasphere_moa_stage4to6_tierC_sky130_sw VIN_P VIN_N CS_P CS_N CF_P CF_N VSUM_P VSUM_N OUTP OUTN VREFP VREFN VCM VCALP VCALN MCAL_P MCAL_N PHI1 PHI1B PHI1E PHI1EB PHI2 PHI2B EN_REFP ENB_REFP EN_REFN ENB_REFN EN_VCM ENB_VCM EN_CALP ENB_CALP EN_CALN ENB_CALN EN_MCAL ENB_MCAL VDDA3P3 VSSA
-XMN_IN_P VIN_P PHI1 CS_P VSSA sky130_fd_pr__nfet_g5v0d10v5 w=4 l=0.5
-XMP_IN_P VIN_P PHI1B CS_P VDDA3P3 sky130_fd_pr__pfet_g5v0d10v5 w=8 l=0.5
-XMN_INF_P VIN_P PHI1 CF_P VSSA sky130_fd_pr__nfet_g5v0d10v5 w=4 l=0.5
-XMP_INF_P VIN_P PHI1B CF_P VDDA3P3 sky130_fd_pr__pfet_g5v0d10v5 w=8 l=0.5
-XMN_REFP_P CS_P EN_REFP VREFP VSSA sky130_fd_pr__nfet_g5v0d10v5 w=4 l=0.5
-XMP_REFP_P CS_P ENB_REFP VREFP VDDA3P3 sky130_fd_pr__pfet_g5v0d10v5 w=8 l=0.5
-XMN_REFN_P CS_P EN_REFN VREFN VSSA sky130_fd_pr__nfet_g5v0d10v5 w=4 l=0.5
-XMP_REFN_P CS_P ENB_REFN VREFN VDDA3P3 sky130_fd_pr__pfet_g5v0d10v5 w=8 l=0.5
-XMN_VCM_P CS_P EN_VCM VCM VSSA sky130_fd_pr__nfet_g5v0d10v5 w=4 l=0.5
-XMP_VCM_P CS_P ENB_VCM VCM VDDA3P3 sky130_fd_pr__pfet_g5v0d10v5 w=8 l=0.5
-XMN_FB_P CF_P PHI2 OUTP VSSA sky130_fd_pr__nfet_g5v0d10v5 w=4 l=0.5
-XMP_FB_P CF_P PHI2B OUTP VDDA3P3 sky130_fd_pr__pfet_g5v0d10v5 w=8 l=0.5
-XMN_PHI1E_P VSUM_P PHI1E VCM VSSA sky130_fd_pr__nfet_g5v0d10v5 w=4 l=0.5
-XMP_PHI1E_P VSUM_P PHI1EB VCM VDDA3P3 sky130_fd_pr__pfet_g5v0d10v5 w=8 l=0.5
-XMN_CALP_P CS_P EN_CALP VCALP VSSA sky130_fd_pr__nfet_g5v0d10v5 w=4 l=0.5
-XMP_CALP_P CS_P ENB_CALP VCALP VDDA3P3 sky130_fd_pr__pfet_g5v0d10v5 w=8 l=0.5
-XMN_CALN_P CS_P EN_CALN VCALN VSSA sky130_fd_pr__nfet_g5v0d10v5 w=4 l=0.5
-XMP_CALN_P CS_P ENB_CALN VCALN VDDA3P3 sky130_fd_pr__pfet_g5v0d10v5 w=8 l=0.5
-XMN_MCAL_P CS_P EN_MCAL MCAL_P VSSA sky130_fd_pr__nfet_g5v0d10v5 w=4 l=0.5
-XMP_MCAL_P CS_P ENB_MCAL MCAL_P VDDA3P3 sky130_fd_pr__pfet_g5v0d10v5 w=8 l=0.5
-XMN_IN_N VIN_N PHI1 CS_N VSSA sky130_fd_pr__nfet_g5v0d10v5 w=4 l=0.5
-XMP_IN_N VIN_N PHI1B CS_N VDDA3P3 sky130_fd_pr__pfet_g5v0d10v5 w=8 l=0.5
-XMN_INF_N VIN_N PHI1 CF_N VSSA sky130_fd_pr__nfet_g5v0d10v5 w=4 l=0.5
-XMP_INF_N VIN_N PHI1B CF_N VDDA3P3 sky130_fd_pr__pfet_g5v0d10v5 w=8 l=0.5
-XMN_REFP_N CS_N EN_REFP VREFP VSSA sky130_fd_pr__nfet_g5v0d10v5 w=4 l=0.5
-XMP_REFP_N CS_N ENB_REFP VREFP VDDA3P3 sky130_fd_pr__pfet_g5v0d10v5 w=8 l=0.5
-XMN_REFN_N CS_N EN_REFN VREFN VSSA sky130_fd_pr__nfet_g5v0d10v5 w=4 l=0.5
-XMP_REFN_N CS_N ENB_REFN VREFN VDDA3P3 sky130_fd_pr__pfet_g5v0d10v5 w=8 l=0.5
-XMN_VCM_N CS_N EN_VCM VCM VSSA sky130_fd_pr__nfet_g5v0d10v5 w=4 l=0.5
-XMP_VCM_N CS_N ENB_VCM VCM VDDA3P3 sky130_fd_pr__pfet_g5v0d10v5 w=8 l=0.5
-XMN_FB_N CF_N PHI2 OUTN VSSA sky130_fd_pr__nfet_g5v0d10v5 w=4 l=0.5
-XMP_FB_N CF_N PHI2B OUTN VDDA3P3 sky130_fd_pr__pfet_g5v0d10v5 w=8 l=0.5
-XMN_PHI1E_N VSUM_N PHI1E VCM VSSA sky130_fd_pr__nfet_g5v0d10v5 w=4 l=0.5
-XMP_PHI1E_N VSUM_N PHI1EB VCM VDDA3P3 sky130_fd_pr__pfet_g5v0d10v5 w=8 l=0.5
-XMN_CALP_N CS_N EN_CALP VCALP VSSA sky130_fd_pr__nfet_g5v0d10v5 w=4 l=0.5
-XMP_CALP_N CS_N ENB_CALP VCALP VDDA3P3 sky130_fd_pr__pfet_g5v0d10v5 w=8 l=0.5
-XMN_CALN_N CS_N EN_CALN VCALN VSSA sky130_fd_pr__nfet_g5v0d10v5 w=4 l=0.5
-XMP_CALN_N CS_N ENB_CALN VCALN VDDA3P3 sky130_fd_pr__pfet_g5v0d10v5 w=8 l=0.5
-XMN_MCAL_N CS_N EN_MCAL MCAL_N VSSA sky130_fd_pr__nfet_g5v0d10v5 w=4 l=0.5
-XMP_MCAL_N CS_N ENB_MCAL MCAL_N VDDA3P3 sky130_fd_pr__pfet_g5v0d10v5 w=8 l=0.5
-.ends gigasphere_moa_stage4to6_tierC_sky130_sw
+.subckt gigasphere_moa_stage4to17_tierC_1v8_sky130_sw VIN_P VIN_N CS_P CS_N CF_P CF_N VSUM_P VSUM_N OUTP OUTN VREFP VREFN VCM PHI1 PHI1B PHI1E PHI1EB PHI2 PHI2B EN_REFP ENB_REFP EN_REFN ENB_REFN EN_VCM ENB_VCM VDD18 VSSA
+XMN_IN_P VIN_P PHI1 CS_P VSSA sky130_fd_pr__nfet_01v8_lvt w=4 l=0.5
+XMP_IN_P VIN_P PHI1B CS_P VDD18 sky130_fd_pr__pfet_01v8_lvt w=8 l=0.5
+XMN_INF_P VIN_P PHI1 CF_P VSSA sky130_fd_pr__nfet_01v8_lvt w=4 l=0.5
+XMP_INF_P VIN_P PHI1B CF_P VDD18 sky130_fd_pr__pfet_01v8_lvt w=8 l=0.5
+XMN_REFP_P CS_P EN_REFP VREFP VSSA sky130_fd_pr__nfet_01v8_lvt w=4 l=0.5
+XMP_REFP_P CS_P ENB_REFP VREFP VDD18 sky130_fd_pr__pfet_01v8_lvt w=8 l=0.5
+XMN_REFN_P CS_P EN_REFN VREFN VSSA sky130_fd_pr__nfet_01v8_lvt w=4 l=0.5
+XMP_REFN_P CS_P ENB_REFN VREFN VDD18 sky130_fd_pr__pfet_01v8_lvt w=8 l=0.5
+XMN_VCM_P CS_P EN_VCM VCM VSSA sky130_fd_pr__nfet_01v8_lvt w=4 l=0.5
+XMP_VCM_P CS_P ENB_VCM VCM VDD18 sky130_fd_pr__pfet_01v8_lvt w=8 l=0.5
+XMN_FB_P CF_P PHI2 OUTP VSSA sky130_fd_pr__nfet_01v8_lvt w=4 l=0.5
+XMP_FB_P CF_P PHI2B OUTP VDD18 sky130_fd_pr__pfet_01v8_lvt w=8 l=0.5
+XMN_PHI1E_P VSUM_P PHI1E VCM VSSA sky130_fd_pr__nfet_01v8_lvt w=4 l=0.5
+XMP_PHI1E_P VSUM_P PHI1EB VCM VDD18 sky130_fd_pr__pfet_01v8_lvt w=8 l=0.5
+XMN_IN_N VIN_N PHI1 CS_N VSSA sky130_fd_pr__nfet_01v8_lvt w=4 l=0.5
+XMP_IN_N VIN_N PHI1B CS_N VDD18 sky130_fd_pr__pfet_01v8_lvt w=8 l=0.5
+XMN_INF_N VIN_N PHI1 CF_N VSSA sky130_fd_pr__nfet_01v8_lvt w=4 l=0.5
+XMP_INF_N VIN_N PHI1B CF_N VDD18 sky130_fd_pr__pfet_01v8_lvt w=8 l=0.5
+XMN_REFP_N CS_N EN_REFP VREFP VSSA sky130_fd_pr__nfet_01v8_lvt w=4 l=0.5
+XMP_REFP_N CS_N ENB_REFP VREFP VDD18 sky130_fd_pr__pfet_01v8_lvt w=8 l=0.5
+XMN_REFN_N CS_N EN_REFN VREFN VSSA sky130_fd_pr__nfet_01v8_lvt w=4 l=0.5
+XMP_REFN_N CS_N ENB_REFN VREFN VDD18 sky130_fd_pr__pfet_01v8_lvt w=8 l=0.5
+XMN_VCM_N CS_N EN_VCM VCM VSSA sky130_fd_pr__nfet_01v8_lvt w=4 l=0.5
+XMP_VCM_N CS_N ENB_VCM VCM VDD18 sky130_fd_pr__pfet_01v8_lvt w=8 l=0.5
+XMN_FB_N CF_N PHI2 OUTN VSSA sky130_fd_pr__nfet_01v8_lvt w=4 l=0.5
+XMP_FB_N CF_N PHI2B OUTN VDD18 sky130_fd_pr__pfet_01v8_lvt w=8 l=0.5
+XMN_PHI1E_N VSUM_N PHI1E VCM VSSA sky130_fd_pr__nfet_01v8_lvt w=4 l=0.5
+XMP_PHI1E_N VSUM_N PHI1EB VCM VDD18 sky130_fd_pr__pfet_01v8_lvt w=8 l=0.5
+.ends gigasphere_moa_stage4to17_tierC_1v8_sky130_sw
 
 .subckt gigasphere_subadc_stacked_226_sky130 INP_LO INN_LO REF_LO OUTP_LO OUTN_LO INP_HI INN_HI REF_HI OUTP_HI OUTN_HI CLK VDD18 VSSA
 XCsig_LO_0 VCMP_LO INP_LO sky130_fd_pr__cap_mim_m3_1 w=2.26 l=2.26
@@ -1076,10 +1076,10 @@ XM_in1_LO  FN_LO VCMP_LO TAIL_LO VSSA sky130_fd_pr__nfet_01v8 w=8 l=0.5
 XM_in2_LO  FP_LO INN_LO  TAIL_LO VSSA sky130_fd_pr__nfet_01v8 w=8 l=0.5
 XM_rst1_LO FN_LO CLK VDD18 VDD18 sky130_fd_pr__pfet_01v8 w=8 l=0.5
 XM_rst2_LO FP_LO CLK VDD18 VDD18 sky130_fd_pr__pfet_01v8 w=8 l=0.5
-XM_p1_LO   OUTP_LO FN_LO   VDD18 VDD18 sky130_fd_pr__pfet_01v8 w=8 l=0.5
-XM_p2_LO   OUTN_LO FP_LO   VDD18 VDD18 sky130_fd_pr__pfet_01v8 w=8 l=0.5
-XM_lp1_LO  OUTP_LO OUTN_LO VDD18 VDD18 sky130_fd_pr__pfet_01v8 w=8 l=0.5
-XM_lp2_LO  OUTN_LO OUTP_LO VDD18 VDD18 sky130_fd_pr__pfet_01v8 w=8 l=0.5
+XM_p1_LO   OUTP_S_LO FN_LO   VDD18 VDD18 sky130_fd_pr__pfet_01v8 w=8 l=0.5
+XM_p2_LO   OUTN_S_LO FP_LO   VDD18 VDD18 sky130_fd_pr__pfet_01v8 w=8 l=0.5
+XM_lp1_LO  OUTP_LO OUTN_LO OUTP_S_LO VDD18 sky130_fd_pr__pfet_01v8 w=8 l=0.5
+XM_lp2_LO  OUTN_LO OUTP_LO OUTN_S_LO VDD18 sky130_fd_pr__pfet_01v8 w=8 l=0.5
 XM_ln1_LO  OUTP_LO OUTN_LO VSSA  VSSA  sky130_fd_pr__nfet_01v8 w=8 l=0.5
 XM_ln2_LO  OUTN_LO OUTP_LO VSSA  VSSA  sky130_fd_pr__nfet_01v8 w=8 l=0.5
 XM_rst3_LO OUTP_LO FN_LO   VSSA  VSSA  sky130_fd_pr__nfet_01v8 w=8 l=0.5
@@ -1109,395 +1109,71 @@ XM_in1_HI  FN_HI VCMP_HI TAIL_HI VSSA sky130_fd_pr__nfet_01v8 w=8 l=0.5
 XM_in2_HI  FP_HI INN_HI  TAIL_HI VSSA sky130_fd_pr__nfet_01v8 w=8 l=0.5
 XM_rst1_HI FN_HI CLK VDD18 VDD18 sky130_fd_pr__pfet_01v8 w=8 l=0.5
 XM_rst2_HI FP_HI CLK VDD18 VDD18 sky130_fd_pr__pfet_01v8 w=8 l=0.5
-XM_p1_HI   OUTP_HI FN_HI   VDD18 VDD18 sky130_fd_pr__pfet_01v8 w=8 l=0.5
-XM_p2_HI   OUTN_HI FP_HI   VDD18 VDD18 sky130_fd_pr__pfet_01v8 w=8 l=0.5
-XM_lp1_HI  OUTP_HI OUTN_HI VDD18 VDD18 sky130_fd_pr__pfet_01v8 w=8 l=0.5
-XM_lp2_HI  OUTN_HI OUTP_HI VDD18 VDD18 sky130_fd_pr__pfet_01v8 w=8 l=0.5
+XM_p1_HI   OUTP_S_HI FN_HI   VDD18 VDD18 sky130_fd_pr__pfet_01v8 w=8 l=0.5
+XM_p2_HI   OUTN_S_HI FP_HI   VDD18 VDD18 sky130_fd_pr__pfet_01v8 w=8 l=0.5
+XM_lp1_HI  OUTP_HI OUTN_HI OUTP_S_HI VDD18 sky130_fd_pr__pfet_01v8 w=8 l=0.5
+XM_lp2_HI  OUTN_HI OUTP_HI OUTN_S_HI VDD18 sky130_fd_pr__pfet_01v8 w=8 l=0.5
 XM_ln1_HI  OUTP_HI OUTN_HI VSSA  VSSA  sky130_fd_pr__nfet_01v8 w=8 l=0.5
 XM_ln2_HI  OUTN_HI OUTP_HI VSSA  VSSA  sky130_fd_pr__nfet_01v8 w=8 l=0.5
 XM_rst3_HI OUTP_HI FN_HI   VSSA  VSSA  sky130_fd_pr__nfet_01v8 w=8 l=0.5
 XM_rst4_HI OUTN_HI FP_HI   VSSA  VSSA  sky130_fd_pr__nfet_01v8 w=8 l=0.5
 .ends gigasphere_subadc_stacked_226_sky130
 
-.subckt gigasphere_moa_stage4to6_tierC_sky130_ctrl OUTP_LO OUTN_LO OUTP_HI OUTN_HI PHI2 FORCE_CM EN_REFP ENB_REFP EN_REFN ENB_REFN EN_VCM ENB_VCM CAL_EN CAL_SEL MCAL_EN EN_CALP ENB_CALP EN_CALN ENB_CALN EN_MCAL ENB_MCAL VDDA3P3 VSSA
-XMN_LSLO_P VSSA OUTP_LO DB_LO VSSA sky130_fd_pr__nfet_g5v0d10v5 w=4 l=0.5
-XMN_LSLO_N VSSA OUTN_LO D_LO VSSA sky130_fd_pr__nfet_g5v0d10v5 w=4 l=0.5
-XMN_LSHI_P VSSA OUTP_HI DB_HI VSSA sky130_fd_pr__nfet_g5v0d10v5 w=4 l=0.5
-XMN_LSHI_N VSSA OUTN_HI D_HI VSSA sky130_fd_pr__nfet_g5v0d10v5 w=4 l=0.5
-XMN_REFP_A VSSA PHI2 N_REFP_M VSSA sky130_fd_pr__nfet_g5v0d10v5 w=4 l=0.5
-XMN_REFP_B N_REFP_M D_HI ENB_REFP VSSA sky130_fd_pr__nfet_g5v0d10v5 w=4 l=0.5
-XMN_REFP_I VSSA ENB_REFP EN_REFP VSSA sky130_fd_pr__nfet_g5v0d10v5 w=4 l=0.5
-XMN_REFN_A VSSA PHI2 N_REFN_M VSSA sky130_fd_pr__nfet_g5v0d10v5 w=4 l=0.5
-XMN_REFN_B N_REFN_M DB_LO ENB_REFN VSSA sky130_fd_pr__nfet_g5v0d10v5 w=4 l=0.5
-XMN_REFN_I VSSA ENB_REFN EN_REFN VSSA sky130_fd_pr__nfet_g5v0d10v5 w=4 l=0.5
-XMN_MID_A VSSA D_HI MID VSSA sky130_fd_pr__nfet_g5v0d10v5 w=4 l=0.5
-XMN_MID_B VSSA DB_LO MID VSSA sky130_fd_pr__nfet_g5v0d10v5 w=4 l=0.5
-XMN_VCMOR_A VSSA MID VCM_REQB VSSA sky130_fd_pr__nfet_g5v0d10v5 w=4 l=0.5
-XMN_VCMOR_B VSSA FORCE_CM VCM_REQB VSSA sky130_fd_pr__nfet_g5v0d10v5 w=4 l=0.5
-XMN_VCMORI VSSA VCM_REQB VCM_REQ VSSA sky130_fd_pr__nfet_g5v0d10v5 w=4 l=0.5
-XMN_VCM_A VSSA PHI2 N_VCM_M VSSA sky130_fd_pr__nfet_g5v0d10v5 w=4 l=0.5
-XMN_VCM_B N_VCM_M VCM_REQ ENB_VCM VSSA sky130_fd_pr__nfet_g5v0d10v5 w=4 l=0.5
-XMN_VCM_I VSSA ENB_VCM EN_VCM VSSA sky130_fd_pr__nfet_g5v0d10v5 w=4 l=0.5
-XMN_CALSELB VSSA CAL_SEL CAL_SELB VSSA sky130_fd_pr__nfet_g5v0d10v5 w=4 l=0.5
-XMN_CALP_A VSSA PHI2 N_CALP_M1 VSSA sky130_fd_pr__nfet_g5v0d10v5 w=4 l=0.5
-XMN_CALP_B N_CALP_M1 CAL_EN N_CALP_M2 VSSA sky130_fd_pr__nfet_g5v0d10v5 w=4 l=0.5
-XMN_CALP_C N_CALP_M2 CAL_SEL ENB_CALP VSSA sky130_fd_pr__nfet_g5v0d10v5 w=4 l=0.5
-XMN_CALP_I VSSA ENB_CALP EN_CALP VSSA sky130_fd_pr__nfet_g5v0d10v5 w=4 l=0.5
-XMN_CALN_A VSSA PHI2 N_CALN_M1 VSSA sky130_fd_pr__nfet_g5v0d10v5 w=4 l=0.5
-XMN_CALN_B N_CALN_M1 CAL_EN N_CALN_M2 VSSA sky130_fd_pr__nfet_g5v0d10v5 w=4 l=0.5
-XMN_CALN_C N_CALN_M2 CAL_SELB ENB_CALN VSSA sky130_fd_pr__nfet_g5v0d10v5 w=4 l=0.5
-XMN_CALN_I VSSA ENB_CALN EN_CALN VSSA sky130_fd_pr__nfet_g5v0d10v5 w=4 l=0.5
-XMN_MCAL_A VSSA PHI2 N_MCAL_M VSSA sky130_fd_pr__nfet_g5v0d10v5 w=4 l=0.5
-XMN_MCAL_B N_MCAL_M MCAL_EN ENB_MCAL VSSA sky130_fd_pr__nfet_g5v0d10v5 w=4 l=0.5
-XMN_MCAL_I VSSA ENB_MCAL EN_MCAL VSSA sky130_fd_pr__nfet_g5v0d10v5 w=4 l=0.5
-XMP_LSLO_P VDDA3P3 D_LO DB_LO VDDA3P3 sky130_fd_pr__pfet_g5v0d10v5 w=4 l=0.5
-XMP_LSLO_N VDDA3P3 DB_LO D_LO VDDA3P3 sky130_fd_pr__pfet_g5v0d10v5 w=4 l=0.5
-XMP_LSHI_P VDDA3P3 D_HI DB_HI VDDA3P3 sky130_fd_pr__pfet_g5v0d10v5 w=4 l=0.5
-XMP_LSHI_N VDDA3P3 DB_HI D_HI VDDA3P3 sky130_fd_pr__pfet_g5v0d10v5 w=4 l=0.5
-XMP_REFP_A VDDA3P3 PHI2 ENB_REFP VDDA3P3 sky130_fd_pr__pfet_g5v0d10v5 w=4 l=0.5
-XMP_REFP_B VDDA3P3 D_HI ENB_REFP VDDA3P3 sky130_fd_pr__pfet_g5v0d10v5 w=4 l=0.5
-XMP_REFP_I VDDA3P3 ENB_REFP EN_REFP VDDA3P3 sky130_fd_pr__pfet_g5v0d10v5 w=4 l=0.5
-XMP_REFN_A VDDA3P3 PHI2 ENB_REFN VDDA3P3 sky130_fd_pr__pfet_g5v0d10v5 w=4 l=0.5
-XMP_REFN_B VDDA3P3 DB_LO ENB_REFN VDDA3P3 sky130_fd_pr__pfet_g5v0d10v5 w=4 l=0.5
-XMP_REFN_I VDDA3P3 ENB_REFN EN_REFN VDDA3P3 sky130_fd_pr__pfet_g5v0d10v5 w=4 l=0.5
-XMP_MID_A VDDA3P3 D_HI P_MID_M VDDA3P3 sky130_fd_pr__pfet_g5v0d10v5 w=4 l=0.5
-XMP_MID_B P_MID_M DB_LO MID VDDA3P3 sky130_fd_pr__pfet_g5v0d10v5 w=4 l=0.5
-XMP_VCMOR_A VDDA3P3 MID P_VCMOR_M VDDA3P3 sky130_fd_pr__pfet_g5v0d10v5 w=4 l=0.5
-XMP_VCMOR_B P_VCMOR_M FORCE_CM VCM_REQB VDDA3P3 sky130_fd_pr__pfet_g5v0d10v5 w=4 l=0.5
-XMP_VCMORI VDDA3P3 VCM_REQB VCM_REQ VDDA3P3 sky130_fd_pr__pfet_g5v0d10v5 w=4 l=0.5
-XMP_VCM_A VDDA3P3 PHI2 ENB_VCM VDDA3P3 sky130_fd_pr__pfet_g5v0d10v5 w=4 l=0.5
-XMP_VCM_B VDDA3P3 VCM_REQ ENB_VCM VDDA3P3 sky130_fd_pr__pfet_g5v0d10v5 w=4 l=0.5
-XMP_VCM_I VDDA3P3 ENB_VCM EN_VCM VDDA3P3 sky130_fd_pr__pfet_g5v0d10v5 w=4 l=0.5
-XMP_CALSELB VDDA3P3 CAL_SEL CAL_SELB VDDA3P3 sky130_fd_pr__pfet_g5v0d10v5 w=4 l=0.5
-XMP_CALP_A VDDA3P3 PHI2 ENB_CALP VDDA3P3 sky130_fd_pr__pfet_g5v0d10v5 w=4 l=0.5
-XMP_CALP_B VDDA3P3 CAL_EN ENB_CALP VDDA3P3 sky130_fd_pr__pfet_g5v0d10v5 w=4 l=0.5
-XMP_CALP_C VDDA3P3 CAL_SEL ENB_CALP VDDA3P3 sky130_fd_pr__pfet_g5v0d10v5 w=4 l=0.5
-XMP_CALP_I VDDA3P3 ENB_CALP EN_CALP VDDA3P3 sky130_fd_pr__pfet_g5v0d10v5 w=4 l=0.5
-XMP_CALN_A VDDA3P3 PHI2 ENB_CALN VDDA3P3 sky130_fd_pr__pfet_g5v0d10v5 w=4 l=0.5
-XMP_CALN_B VDDA3P3 CAL_EN ENB_CALN VDDA3P3 sky130_fd_pr__pfet_g5v0d10v5 w=4 l=0.5
-XMP_CALN_C VDDA3P3 CAL_SELB ENB_CALN VDDA3P3 sky130_fd_pr__pfet_g5v0d10v5 w=4 l=0.5
-XMP_CALN_I VDDA3P3 ENB_CALN EN_CALN VDDA3P3 sky130_fd_pr__pfet_g5v0d10v5 w=4 l=0.5
-XMP_MCAL_A VDDA3P3 PHI2 ENB_MCAL VDDA3P3 sky130_fd_pr__pfet_g5v0d10v5 w=4 l=0.5
-XMP_MCAL_B VDDA3P3 MCAL_EN ENB_MCAL VDDA3P3 sky130_fd_pr__pfet_g5v0d10v5 w=4 l=0.5
-XMP_MCAL_I VDDA3P3 ENB_MCAL EN_MCAL VDDA3P3 sky130_fd_pr__pfet_g5v0d10v5 w=4 l=0.5
-.ends gigasphere_moa_stage4to6_tierC_sky130_ctrl
+.subckt gigasphere_moa_stage4to17_tierC_1v8_sky130_ctrl OUTP_LO OUTN_LO OUTP_HI OUTN_HI PHI2 FORCE_CM EN_REFP ENB_REFP EN_REFN ENB_REFN EN_VCM ENB_VCM VDD18 VSSA
+XMN_LSLO_P1 VSSA OUTP_LO DB_LO VSSA sky130_fd_pr__nfet_01v8 w=4 l=0.5
+XMN_LSLO_P2 VSSA OUTP_LO DB_LO VSSA sky130_fd_pr__nfet_01v8 w=4 l=0.5
+XMN_LSLO_N1 VSSA OUTN_LO D_LO VSSA sky130_fd_pr__nfet_01v8 w=4 l=0.5
+XMN_LSLO_N2 VSSA OUTN_LO D_LO VSSA sky130_fd_pr__nfet_01v8 w=4 l=0.5
+XMN_LSLO_KP VSSA D_LO DB_LO VSSA sky130_fd_pr__nfet_01v8 w=4 l=0.5
+XMN_LSLO_KN VSSA DB_LO D_LO VSSA sky130_fd_pr__nfet_01v8 w=4 l=0.5
+XMN_LSHI_P1 VSSA OUTP_HI DB_HI VSSA sky130_fd_pr__nfet_01v8 w=4 l=0.5
+XMN_LSHI_P2 VSSA OUTP_HI DB_HI VSSA sky130_fd_pr__nfet_01v8 w=4 l=0.5
+XMN_LSHI_N1 VSSA OUTN_HI D_HI VSSA sky130_fd_pr__nfet_01v8 w=4 l=0.5
+XMN_LSHI_N2 VSSA OUTN_HI D_HI VSSA sky130_fd_pr__nfet_01v8 w=4 l=0.5
+XMN_LSHI_KP VSSA D_HI DB_HI VSSA sky130_fd_pr__nfet_01v8 w=4 l=0.5
+XMN_LSHI_KN VSSA DB_HI D_HI VSSA sky130_fd_pr__nfet_01v8 w=4 l=0.5
+XMN_REFP_A VSSA PHI2 N_REFP_M VSSA sky130_fd_pr__nfet_01v8 w=4 l=0.5
+XMN_REFP_B N_REFP_M D_HI ENB_REFP VSSA sky130_fd_pr__nfet_01v8 w=4 l=0.5
+XMN_REFP_I VSSA ENB_REFP EN_REFP VSSA sky130_fd_pr__nfet_01v8 w=4 l=0.5
+XMN_REFN_A VSSA PHI2 N_REFN_M VSSA sky130_fd_pr__nfet_01v8 w=4 l=0.5
+XMN_REFN_B N_REFN_M DB_LO ENB_REFN VSSA sky130_fd_pr__nfet_01v8 w=4 l=0.5
+XMN_REFN_I VSSA ENB_REFN EN_REFN VSSA sky130_fd_pr__nfet_01v8 w=4 l=0.5
+XMN_MID_A VSSA D_HI MID VSSA sky130_fd_pr__nfet_01v8 w=4 l=0.5
+XMN_MID_B VSSA DB_LO MID VSSA sky130_fd_pr__nfet_01v8 w=4 l=0.5
+XMN_VCMOR_A VSSA MID VCM_REQB VSSA sky130_fd_pr__nfet_01v8 w=4 l=0.5
+XMN_VCMOR_B VSSA FORCE_CM VCM_REQB VSSA sky130_fd_pr__nfet_01v8 w=4 l=0.5
+XMN_VCMORI VSSA VCM_REQB VCM_REQ VSSA sky130_fd_pr__nfet_01v8 w=4 l=0.5
+XMN_VCM_A VSSA PHI2 N_VCM_M VSSA sky130_fd_pr__nfet_01v8 w=4 l=0.5
+XMN_VCM_B N_VCM_M VCM_REQ ENB_VCM VSSA sky130_fd_pr__nfet_01v8 w=4 l=0.5
+XMN_VCM_I VSSA ENB_VCM EN_VCM VSSA sky130_fd_pr__nfet_01v8 w=4 l=0.5
+XMP_LSLO_P VDD18 D_LO DB_LO VDD18 sky130_fd_pr__pfet_01v8 w=4 l=0.5
+XMP_LSLO_N VDD18 DB_LO D_LO VDD18 sky130_fd_pr__pfet_01v8 w=4 l=0.5
+XMP_LSHI_P VDD18 D_HI DB_HI VDD18 sky130_fd_pr__pfet_01v8 w=4 l=0.5
+XMP_LSHI_N VDD18 DB_HI D_HI VDD18 sky130_fd_pr__pfet_01v8 w=4 l=0.5
+XMP_REFP_A VDD18 PHI2 ENB_REFP VDD18 sky130_fd_pr__pfet_01v8 w=4 l=0.5
+XMP_REFP_B VDD18 D_HI ENB_REFP VDD18 sky130_fd_pr__pfet_01v8 w=4 l=0.5
+XMP_REFP_I VDD18 ENB_REFP EN_REFP VDD18 sky130_fd_pr__pfet_01v8 w=4 l=0.5
+XMP_REFN_A VDD18 PHI2 ENB_REFN VDD18 sky130_fd_pr__pfet_01v8 w=4 l=0.5
+XMP_REFN_B VDD18 DB_LO ENB_REFN VDD18 sky130_fd_pr__pfet_01v8 w=4 l=0.5
+XMP_REFN_I VDD18 ENB_REFN EN_REFN VDD18 sky130_fd_pr__pfet_01v8 w=4 l=0.5
+XMP_MID_A VDD18 D_HI P_MID_M VDD18 sky130_fd_pr__pfet_01v8 w=4 l=0.5
+XMP_MID_B P_MID_M DB_LO MID VDD18 sky130_fd_pr__pfet_01v8 w=4 l=0.5
+XMP_VCMOR_A VDD18 MID P_VCMOR_M VDD18 sky130_fd_pr__pfet_01v8 w=4 l=0.5
+XMP_VCMOR_B P_VCMOR_M FORCE_CM VCM_REQB VDD18 sky130_fd_pr__pfet_01v8 w=4 l=0.5
+XMP_VCMORI VDD18 VCM_REQB VCM_REQ VDD18 sky130_fd_pr__pfet_01v8 w=4 l=0.5
+XMP_VCM_A VDD18 PHI2 ENB_VCM VDD18 sky130_fd_pr__pfet_01v8 w=4 l=0.5
+XMP_VCM_B VDD18 VCM_REQ ENB_VCM VDD18 sky130_fd_pr__pfet_01v8 w=4 l=0.5
+XMP_VCM_I VDD18 ENB_VCM EN_VCM VDD18 sky130_fd_pr__pfet_01v8 w=4 l=0.5
+.ends gigasphere_moa_stage4to17_tierC_1v8_sky130_ctrl
 
-.subckt gigasphere_moa_stage4to6_tierC_sky130 VIN_P VIN_N OUTP OUTN VB_TAIL VB_NCAS VB_PCAS VB_PLOAD VB_REF VCMO VREFP VREFN VCM PHI1 PHI1B PHI1E PHI1EB PHI2 PHI2B CLK FORCE_CM REF_LO REF_HI OUTP_LO OUTN_LO OUTP_HI OUTN_HI VDDA3P3 VDD18 VSSA VCALP VCALN MCAL_P MCAL_N CAL_EN CAL_SEL MCAL_EN
-XOTA  VDDA3P3 VSSA VSUM_N VSUM_P OUTP OUTN VB_TAIL VB_NCAS VB_PCAS VB_PLOAD gigasphere_moa_stage4to6_tierC_sky130_ota
-XCMFB OUTP OUTN VB_PLOAD VCMO VB_REF PHI1 PHI1B PHI2 PHI2B VDDA3P3 VSSA gigasphere_cmfb_compact_sky130
-XMIM  VSUM_P CS_P CF_P VSUM_N CS_N CF_N VSSA gigasphere_moa_stage4to6_tierC_sky130_mim
-XSW   VIN_P VIN_N CS_P CS_N CF_P CF_N VSUM_P VSUM_N OUTP OUTN VREFP VREFN VCM VCALP VCALN MCAL_P MCAL_N PHI1 PHI1B PHI1E PHI1EB PHI2 PHI2B EN_REFP ENB_REFP EN_REFN ENB_REFN EN_VCM ENB_VCM EN_CALP ENB_CALP EN_CALN ENB_CALN EN_MCAL ENB_MCAL VDDA3P3 VSSA gigasphere_moa_stage4to6_tierC_sky130_sw
-XSUB  VIN_P VIN_N REF_LO OUTP_LO OUTN_LO VIN_P VIN_N REF_HI OUTP_HI OUTN_HI CLK VDD18 VSSA gigasphere_subadc_stacked_226_sky130
-XCTRL OUTP_LO OUTN_LO OUTP_HI OUTN_HI PHI2 FORCE_CM EN_REFP ENB_REFP EN_REFN ENB_REFN EN_VCM ENB_VCM CAL_EN CAL_SEL MCAL_EN EN_CALP ENB_CALP EN_CALN ENB_CALN EN_MCAL ENB_MCAL VDDA3P3 VSSA gigasphere_moa_stage4to6_tierC_sky130_ctrl
-.ends gigasphere_moa_stage4to6_tierC_sky130
-
-.subckt gigasphere_moa_stage7to8_tierD_sky130_ota VDDA3P3 VSSA INP INN OUTP OUTN VB_TAIL VB_NCAS VB_PCAS VB_PLOAD
-M9 VTAIL VB_TAIL VSSA VSSA sky130_fd_pr__nfet_g5v0d10v5 L=0.7750 W=32.0000
-M1 NCASP INP VTAIL VSSA sky130_fd_pr__nfet_g5v0d10v5 L=1.1400 W=32.0000
-M2 NCASN INN VTAIL VSSA sky130_fd_pr__nfet_g5v0d10v5 L=1.1400 W=32.0000
-M3 OUTN VB_NCAS NCASP VSSA sky130_fd_pr__nfet_g5v0d10v5 L=1.1850 W=32.0000
-M4 OUTP VB_NCAS NCASN VSSA sky130_fd_pr__nfet_g5v0d10v5 L=1.1850 W=32.0000
-M5 OUTN VB_PCAS PCASP VDDA3P3 sky130_fd_pr__pfet_g5v0d10v5 L=1.0150 W=80.0000
-M6 OUTP VB_PCAS PCASN VDDA3P3 sky130_fd_pr__pfet_g5v0d10v5 L=1.0150 W=80.0000
-M7 PCASP VB_PLOAD VDDA3P3 VDDA3P3 sky130_fd_pr__pfet_g5v0d10v5 L=1.3700 W=32.0000
-M8 PCASN VB_PLOAD VDDA3P3 VDDA3P3 sky130_fd_pr__pfet_g5v0d10v5 L=1.3700 W=32.0000
-.ends gigasphere_moa_stage7to8_tierD_sky130_ota
-
-.subckt gigasphere_moa_stage7to8_tierD_sky130_mim VSUM_P CS_P CF_P VSUM_N CS_N CF_N VSSA
-XCF_P_0 VSUM_P CF_P sky130_fd_pr__cap_mim_m3_1 w=2.05 l=2.05
-XCF_P_1 VSUM_P CF_P sky130_fd_pr__cap_mim_m3_1 w=2.05 l=2.05
-XCF_P_2 VSUM_P CF_P sky130_fd_pr__cap_mim_m3_1 w=2.05 l=2.05
-XCF_P_3 VSUM_P CF_P sky130_fd_pr__cap_mim_m3_1 w=2.05 l=2.05
-XCF_P_4 VSUM_P CF_P sky130_fd_pr__cap_mim_m3_1 w=2.05 l=2.05
-XCF_P_5 VSUM_P CF_P sky130_fd_pr__cap_mim_m3_1 w=2.05 l=2.05
-XCS_P_0 VSUM_P CS_P sky130_fd_pr__cap_mim_m3_1 w=2.05 l=2.05
-XCS_P_1 VSUM_P CS_P sky130_fd_pr__cap_mim_m3_1 w=2.05 l=2.05
-XCS_P_2 VSUM_P CS_P sky130_fd_pr__cap_mim_m3_1 w=2.05 l=2.05
-XCS_P_3 VSUM_P CS_P sky130_fd_pr__cap_mim_m3_1 w=2.05 l=2.05
-XCS_P_4 VSUM_P CS_P sky130_fd_pr__cap_mim_m3_1 w=2.05 l=2.05
-XDUM_P_0 VSSA VSSA sky130_fd_pr__cap_mim_m3_1 w=2.05 l=2.05
-XDUM_P_1 VSSA VSSA sky130_fd_pr__cap_mim_m3_1 w=2.05 l=2.05
-XDUM_P_2 VSSA VSSA sky130_fd_pr__cap_mim_m3_1 w=2.05 l=2.05
-XDUM_P_3 VSSA VSSA sky130_fd_pr__cap_mim_m3_1 w=2.05 l=2.05
-XDUM_P_4 VSSA VSSA sky130_fd_pr__cap_mim_m3_1 w=2.05 l=2.05
-XDUM_P_5 VSSA VSSA sky130_fd_pr__cap_mim_m3_1 w=2.05 l=2.05
-XDUM_P_6 VSSA VSSA sky130_fd_pr__cap_mim_m3_1 w=2.05 l=2.05
-XDUM_P_7 VSSA VSSA sky130_fd_pr__cap_mim_m3_1 w=2.05 l=2.05
-XDUM_P_8 VSSA VSSA sky130_fd_pr__cap_mim_m3_1 w=2.05 l=2.05
-XDUM_P_9 VSSA VSSA sky130_fd_pr__cap_mim_m3_1 w=2.05 l=2.05
-XDUM_P_10 VSSA VSSA sky130_fd_pr__cap_mim_m3_1 w=2.05 l=2.05
-XDUM_P_11 VSSA VSSA sky130_fd_pr__cap_mim_m3_1 w=2.05 l=2.05
-XDUM_P_12 VSSA VSSA sky130_fd_pr__cap_mim_m3_1 w=2.05 l=2.05
-XDUM_P_13 VSSA VSSA sky130_fd_pr__cap_mim_m3_1 w=2.05 l=2.05
-XDUM_P_14 VSSA VSSA sky130_fd_pr__cap_mim_m3_1 w=2.05 l=2.05
-XDUM_P_15 VSSA VSSA sky130_fd_pr__cap_mim_m3_1 w=2.05 l=2.05
-XDUM_P_16 VSSA VSSA sky130_fd_pr__cap_mim_m3_1 w=2.05 l=2.05
-XDUM_P_17 VSSA VSSA sky130_fd_pr__cap_mim_m3_1 w=2.05 l=2.05
-XDUM_P_18 VSSA VSSA sky130_fd_pr__cap_mim_m3_1 w=2.05 l=2.05
-XCF_N_0 VSUM_N CF_N sky130_fd_pr__cap_mim_m3_1 w=2.05 l=2.05
-XCF_N_1 VSUM_N CF_N sky130_fd_pr__cap_mim_m3_1 w=2.05 l=2.05
-XCF_N_2 VSUM_N CF_N sky130_fd_pr__cap_mim_m3_1 w=2.05 l=2.05
-XCF_N_3 VSUM_N CF_N sky130_fd_pr__cap_mim_m3_1 w=2.05 l=2.05
-XCF_N_4 VSUM_N CF_N sky130_fd_pr__cap_mim_m3_1 w=2.05 l=2.05
-XCF_N_5 VSUM_N CF_N sky130_fd_pr__cap_mim_m3_1 w=2.05 l=2.05
-XCS_N_0 VSUM_N CS_N sky130_fd_pr__cap_mim_m3_1 w=2.05 l=2.05
-XCS_N_1 VSUM_N CS_N sky130_fd_pr__cap_mim_m3_1 w=2.05 l=2.05
-XCS_N_2 VSUM_N CS_N sky130_fd_pr__cap_mim_m3_1 w=2.05 l=2.05
-XCS_N_3 VSUM_N CS_N sky130_fd_pr__cap_mim_m3_1 w=2.05 l=2.05
-XCS_N_4 VSUM_N CS_N sky130_fd_pr__cap_mim_m3_1 w=2.05 l=2.05
-XDUM_N_0 VSSA VSSA sky130_fd_pr__cap_mim_m3_1 w=2.05 l=2.05
-XDUM_N_1 VSSA VSSA sky130_fd_pr__cap_mim_m3_1 w=2.05 l=2.05
-XDUM_N_2 VSSA VSSA sky130_fd_pr__cap_mim_m3_1 w=2.05 l=2.05
-XDUM_N_3 VSSA VSSA sky130_fd_pr__cap_mim_m3_1 w=2.05 l=2.05
-XDUM_N_4 VSSA VSSA sky130_fd_pr__cap_mim_m3_1 w=2.05 l=2.05
-XDUM_N_5 VSSA VSSA sky130_fd_pr__cap_mim_m3_1 w=2.05 l=2.05
-XDUM_N_6 VSSA VSSA sky130_fd_pr__cap_mim_m3_1 w=2.05 l=2.05
-XDUM_N_7 VSSA VSSA sky130_fd_pr__cap_mim_m3_1 w=2.05 l=2.05
-XDUM_N_8 VSSA VSSA sky130_fd_pr__cap_mim_m3_1 w=2.05 l=2.05
-XDUM_N_9 VSSA VSSA sky130_fd_pr__cap_mim_m3_1 w=2.05 l=2.05
-XDUM_N_10 VSSA VSSA sky130_fd_pr__cap_mim_m3_1 w=2.05 l=2.05
-XDUM_N_11 VSSA VSSA sky130_fd_pr__cap_mim_m3_1 w=2.05 l=2.05
-XDUM_N_12 VSSA VSSA sky130_fd_pr__cap_mim_m3_1 w=2.05 l=2.05
-XDUM_N_13 VSSA VSSA sky130_fd_pr__cap_mim_m3_1 w=2.05 l=2.05
-XDUM_N_14 VSSA VSSA sky130_fd_pr__cap_mim_m3_1 w=2.05 l=2.05
-XDUM_N_15 VSSA VSSA sky130_fd_pr__cap_mim_m3_1 w=2.05 l=2.05
-XDUM_N_16 VSSA VSSA sky130_fd_pr__cap_mim_m3_1 w=2.05 l=2.05
-XDUM_N_17 VSSA VSSA sky130_fd_pr__cap_mim_m3_1 w=2.05 l=2.05
-XDUM_N_18 VSSA VSSA sky130_fd_pr__cap_mim_m3_1 w=2.05 l=2.05
-.ends gigasphere_moa_stage7to8_tierD_sky130_mim
-
-.subckt gigasphere_moa_stage7to8_tierD_sky130_sw VIN_P VIN_N CS_P CS_N CF_P CF_N VSUM_P VSUM_N OUTP OUTN VREFP VREFN VCM VCALP VCALN MCAL_P MCAL_N PHI1 PHI1B PHI1E PHI1EB PHI2 PHI2B EN_REFP ENB_REFP EN_REFN ENB_REFN EN_VCM ENB_VCM EN_CALP ENB_CALP EN_CALN ENB_CALN EN_MCAL ENB_MCAL VDDA3P3 VSSA
-XMN_IN_P VIN_P PHI1 CS_P VSSA sky130_fd_pr__nfet_g5v0d10v5 w=4 l=0.5
-XMP_IN_P VIN_P PHI1B CS_P VDDA3P3 sky130_fd_pr__pfet_g5v0d10v5 w=8 l=0.5
-XMN_INF_P VIN_P PHI1 CF_P VSSA sky130_fd_pr__nfet_g5v0d10v5 w=4 l=0.5
-XMP_INF_P VIN_P PHI1B CF_P VDDA3P3 sky130_fd_pr__pfet_g5v0d10v5 w=8 l=0.5
-XMN_REFP_P CS_P EN_REFP VREFP VSSA sky130_fd_pr__nfet_g5v0d10v5 w=4 l=0.5
-XMP_REFP_P CS_P ENB_REFP VREFP VDDA3P3 sky130_fd_pr__pfet_g5v0d10v5 w=8 l=0.5
-XMN_REFN_P CS_P EN_REFN VREFN VSSA sky130_fd_pr__nfet_g5v0d10v5 w=4 l=0.5
-XMP_REFN_P CS_P ENB_REFN VREFN VDDA3P3 sky130_fd_pr__pfet_g5v0d10v5 w=8 l=0.5
-XMN_VCM_P CS_P EN_VCM VCM VSSA sky130_fd_pr__nfet_g5v0d10v5 w=4 l=0.5
-XMP_VCM_P CS_P ENB_VCM VCM VDDA3P3 sky130_fd_pr__pfet_g5v0d10v5 w=8 l=0.5
-XMN_FB_P CF_P PHI2 OUTP VSSA sky130_fd_pr__nfet_g5v0d10v5 w=4 l=0.5
-XMP_FB_P CF_P PHI2B OUTP VDDA3P3 sky130_fd_pr__pfet_g5v0d10v5 w=8 l=0.5
-XMN_PHI1E_P VSUM_P PHI1E VCM VSSA sky130_fd_pr__nfet_g5v0d10v5 w=4 l=0.5
-XMP_PHI1E_P VSUM_P PHI1EB VCM VDDA3P3 sky130_fd_pr__pfet_g5v0d10v5 w=8 l=0.5
-XMN_CALP_P CS_P EN_CALP VCALP VSSA sky130_fd_pr__nfet_g5v0d10v5 w=4 l=0.5
-XMP_CALP_P CS_P ENB_CALP VCALP VDDA3P3 sky130_fd_pr__pfet_g5v0d10v5 w=8 l=0.5
-XMN_CALN_P CS_P EN_CALN VCALN VSSA sky130_fd_pr__nfet_g5v0d10v5 w=4 l=0.5
-XMP_CALN_P CS_P ENB_CALN VCALN VDDA3P3 sky130_fd_pr__pfet_g5v0d10v5 w=8 l=0.5
-XMN_MCAL_P CS_P EN_MCAL MCAL_P VSSA sky130_fd_pr__nfet_g5v0d10v5 w=4 l=0.5
-XMP_MCAL_P CS_P ENB_MCAL MCAL_P VDDA3P3 sky130_fd_pr__pfet_g5v0d10v5 w=8 l=0.5
-XMN_IN_N VIN_N PHI1 CS_N VSSA sky130_fd_pr__nfet_g5v0d10v5 w=4 l=0.5
-XMP_IN_N VIN_N PHI1B CS_N VDDA3P3 sky130_fd_pr__pfet_g5v0d10v5 w=8 l=0.5
-XMN_INF_N VIN_N PHI1 CF_N VSSA sky130_fd_pr__nfet_g5v0d10v5 w=4 l=0.5
-XMP_INF_N VIN_N PHI1B CF_N VDDA3P3 sky130_fd_pr__pfet_g5v0d10v5 w=8 l=0.5
-XMN_REFP_N CS_N EN_REFP VREFP VSSA sky130_fd_pr__nfet_g5v0d10v5 w=4 l=0.5
-XMP_REFP_N CS_N ENB_REFP VREFP VDDA3P3 sky130_fd_pr__pfet_g5v0d10v5 w=8 l=0.5
-XMN_REFN_N CS_N EN_REFN VREFN VSSA sky130_fd_pr__nfet_g5v0d10v5 w=4 l=0.5
-XMP_REFN_N CS_N ENB_REFN VREFN VDDA3P3 sky130_fd_pr__pfet_g5v0d10v5 w=8 l=0.5
-XMN_VCM_N CS_N EN_VCM VCM VSSA sky130_fd_pr__nfet_g5v0d10v5 w=4 l=0.5
-XMP_VCM_N CS_N ENB_VCM VCM VDDA3P3 sky130_fd_pr__pfet_g5v0d10v5 w=8 l=0.5
-XMN_FB_N CF_N PHI2 OUTN VSSA sky130_fd_pr__nfet_g5v0d10v5 w=4 l=0.5
-XMP_FB_N CF_N PHI2B OUTN VDDA3P3 sky130_fd_pr__pfet_g5v0d10v5 w=8 l=0.5
-XMN_PHI1E_N VSUM_N PHI1E VCM VSSA sky130_fd_pr__nfet_g5v0d10v5 w=4 l=0.5
-XMP_PHI1E_N VSUM_N PHI1EB VCM VDDA3P3 sky130_fd_pr__pfet_g5v0d10v5 w=8 l=0.5
-XMN_CALP_N CS_N EN_CALP VCALP VSSA sky130_fd_pr__nfet_g5v0d10v5 w=4 l=0.5
-XMP_CALP_N CS_N ENB_CALP VCALP VDDA3P3 sky130_fd_pr__pfet_g5v0d10v5 w=8 l=0.5
-XMN_CALN_N CS_N EN_CALN VCALN VSSA sky130_fd_pr__nfet_g5v0d10v5 w=4 l=0.5
-XMP_CALN_N CS_N ENB_CALN VCALN VDDA3P3 sky130_fd_pr__pfet_g5v0d10v5 w=8 l=0.5
-XMN_MCAL_N CS_N EN_MCAL MCAL_N VSSA sky130_fd_pr__nfet_g5v0d10v5 w=4 l=0.5
-XMP_MCAL_N CS_N ENB_MCAL MCAL_N VDDA3P3 sky130_fd_pr__pfet_g5v0d10v5 w=8 l=0.5
-.ends gigasphere_moa_stage7to8_tierD_sky130_sw
-
-.subckt gigasphere_moa_stage7to8_tierD_sky130_ctrl OUTP_LO OUTN_LO OUTP_HI OUTN_HI PHI2 FORCE_CM EN_REFP ENB_REFP EN_REFN ENB_REFN EN_VCM ENB_VCM CAL_EN CAL_SEL MCAL_EN EN_CALP ENB_CALP EN_CALN ENB_CALN EN_MCAL ENB_MCAL VDDA3P3 VSSA
-XMN_LSLO_P VSSA OUTP_LO DB_LO VSSA sky130_fd_pr__nfet_g5v0d10v5 w=4 l=0.5
-XMN_LSLO_N VSSA OUTN_LO D_LO VSSA sky130_fd_pr__nfet_g5v0d10v5 w=4 l=0.5
-XMN_LSHI_P VSSA OUTP_HI DB_HI VSSA sky130_fd_pr__nfet_g5v0d10v5 w=4 l=0.5
-XMN_LSHI_N VSSA OUTN_HI D_HI VSSA sky130_fd_pr__nfet_g5v0d10v5 w=4 l=0.5
-XMN_REFP_A VSSA PHI2 N_REFP_M VSSA sky130_fd_pr__nfet_g5v0d10v5 w=4 l=0.5
-XMN_REFP_B N_REFP_M D_HI ENB_REFP VSSA sky130_fd_pr__nfet_g5v0d10v5 w=4 l=0.5
-XMN_REFP_I VSSA ENB_REFP EN_REFP VSSA sky130_fd_pr__nfet_g5v0d10v5 w=4 l=0.5
-XMN_REFN_A VSSA PHI2 N_REFN_M VSSA sky130_fd_pr__nfet_g5v0d10v5 w=4 l=0.5
-XMN_REFN_B N_REFN_M DB_LO ENB_REFN VSSA sky130_fd_pr__nfet_g5v0d10v5 w=4 l=0.5
-XMN_REFN_I VSSA ENB_REFN EN_REFN VSSA sky130_fd_pr__nfet_g5v0d10v5 w=4 l=0.5
-XMN_MID_A VSSA D_HI MID VSSA sky130_fd_pr__nfet_g5v0d10v5 w=4 l=0.5
-XMN_MID_B VSSA DB_LO MID VSSA sky130_fd_pr__nfet_g5v0d10v5 w=4 l=0.5
-XMN_VCMOR_A VSSA MID VCM_REQB VSSA sky130_fd_pr__nfet_g5v0d10v5 w=4 l=0.5
-XMN_VCMOR_B VSSA FORCE_CM VCM_REQB VSSA sky130_fd_pr__nfet_g5v0d10v5 w=4 l=0.5
-XMN_VCMORI VSSA VCM_REQB VCM_REQ VSSA sky130_fd_pr__nfet_g5v0d10v5 w=4 l=0.5
-XMN_VCM_A VSSA PHI2 N_VCM_M VSSA sky130_fd_pr__nfet_g5v0d10v5 w=4 l=0.5
-XMN_VCM_B N_VCM_M VCM_REQ ENB_VCM VSSA sky130_fd_pr__nfet_g5v0d10v5 w=4 l=0.5
-XMN_VCM_I VSSA ENB_VCM EN_VCM VSSA sky130_fd_pr__nfet_g5v0d10v5 w=4 l=0.5
-XMN_CALSELB VSSA CAL_SEL CAL_SELB VSSA sky130_fd_pr__nfet_g5v0d10v5 w=4 l=0.5
-XMN_CALP_A VSSA PHI2 N_CALP_M1 VSSA sky130_fd_pr__nfet_g5v0d10v5 w=4 l=0.5
-XMN_CALP_B N_CALP_M1 CAL_EN N_CALP_M2 VSSA sky130_fd_pr__nfet_g5v0d10v5 w=4 l=0.5
-XMN_CALP_C N_CALP_M2 CAL_SEL ENB_CALP VSSA sky130_fd_pr__nfet_g5v0d10v5 w=4 l=0.5
-XMN_CALP_I VSSA ENB_CALP EN_CALP VSSA sky130_fd_pr__nfet_g5v0d10v5 w=4 l=0.5
-XMN_CALN_A VSSA PHI2 N_CALN_M1 VSSA sky130_fd_pr__nfet_g5v0d10v5 w=4 l=0.5
-XMN_CALN_B N_CALN_M1 CAL_EN N_CALN_M2 VSSA sky130_fd_pr__nfet_g5v0d10v5 w=4 l=0.5
-XMN_CALN_C N_CALN_M2 CAL_SELB ENB_CALN VSSA sky130_fd_pr__nfet_g5v0d10v5 w=4 l=0.5
-XMN_CALN_I VSSA ENB_CALN EN_CALN VSSA sky130_fd_pr__nfet_g5v0d10v5 w=4 l=0.5
-XMN_MCAL_A VSSA PHI2 N_MCAL_M VSSA sky130_fd_pr__nfet_g5v0d10v5 w=4 l=0.5
-XMN_MCAL_B N_MCAL_M MCAL_EN ENB_MCAL VSSA sky130_fd_pr__nfet_g5v0d10v5 w=4 l=0.5
-XMN_MCAL_I VSSA ENB_MCAL EN_MCAL VSSA sky130_fd_pr__nfet_g5v0d10v5 w=4 l=0.5
-XMP_LSLO_P VDDA3P3 D_LO DB_LO VDDA3P3 sky130_fd_pr__pfet_g5v0d10v5 w=4 l=0.5
-XMP_LSLO_N VDDA3P3 DB_LO D_LO VDDA3P3 sky130_fd_pr__pfet_g5v0d10v5 w=4 l=0.5
-XMP_LSHI_P VDDA3P3 D_HI DB_HI VDDA3P3 sky130_fd_pr__pfet_g5v0d10v5 w=4 l=0.5
-XMP_LSHI_N VDDA3P3 DB_HI D_HI VDDA3P3 sky130_fd_pr__pfet_g5v0d10v5 w=4 l=0.5
-XMP_REFP_A VDDA3P3 PHI2 ENB_REFP VDDA3P3 sky130_fd_pr__pfet_g5v0d10v5 w=4 l=0.5
-XMP_REFP_B VDDA3P3 D_HI ENB_REFP VDDA3P3 sky130_fd_pr__pfet_g5v0d10v5 w=4 l=0.5
-XMP_REFP_I VDDA3P3 ENB_REFP EN_REFP VDDA3P3 sky130_fd_pr__pfet_g5v0d10v5 w=4 l=0.5
-XMP_REFN_A VDDA3P3 PHI2 ENB_REFN VDDA3P3 sky130_fd_pr__pfet_g5v0d10v5 w=4 l=0.5
-XMP_REFN_B VDDA3P3 DB_LO ENB_REFN VDDA3P3 sky130_fd_pr__pfet_g5v0d10v5 w=4 l=0.5
-XMP_REFN_I VDDA3P3 ENB_REFN EN_REFN VDDA3P3 sky130_fd_pr__pfet_g5v0d10v5 w=4 l=0.5
-XMP_MID_A VDDA3P3 D_HI P_MID_M VDDA3P3 sky130_fd_pr__pfet_g5v0d10v5 w=4 l=0.5
-XMP_MID_B P_MID_M DB_LO MID VDDA3P3 sky130_fd_pr__pfet_g5v0d10v5 w=4 l=0.5
-XMP_VCMOR_A VDDA3P3 MID P_VCMOR_M VDDA3P3 sky130_fd_pr__pfet_g5v0d10v5 w=4 l=0.5
-XMP_VCMOR_B P_VCMOR_M FORCE_CM VCM_REQB VDDA3P3 sky130_fd_pr__pfet_g5v0d10v5 w=4 l=0.5
-XMP_VCMORI VDDA3P3 VCM_REQB VCM_REQ VDDA3P3 sky130_fd_pr__pfet_g5v0d10v5 w=4 l=0.5
-XMP_VCM_A VDDA3P3 PHI2 ENB_VCM VDDA3P3 sky130_fd_pr__pfet_g5v0d10v5 w=4 l=0.5
-XMP_VCM_B VDDA3P3 VCM_REQ ENB_VCM VDDA3P3 sky130_fd_pr__pfet_g5v0d10v5 w=4 l=0.5
-XMP_VCM_I VDDA3P3 ENB_VCM EN_VCM VDDA3P3 sky130_fd_pr__pfet_g5v0d10v5 w=4 l=0.5
-XMP_CALSELB VDDA3P3 CAL_SEL CAL_SELB VDDA3P3 sky130_fd_pr__pfet_g5v0d10v5 w=4 l=0.5
-XMP_CALP_A VDDA3P3 PHI2 ENB_CALP VDDA3P3 sky130_fd_pr__pfet_g5v0d10v5 w=4 l=0.5
-XMP_CALP_B VDDA3P3 CAL_EN ENB_CALP VDDA3P3 sky130_fd_pr__pfet_g5v0d10v5 w=4 l=0.5
-XMP_CALP_C VDDA3P3 CAL_SEL ENB_CALP VDDA3P3 sky130_fd_pr__pfet_g5v0d10v5 w=4 l=0.5
-XMP_CALP_I VDDA3P3 ENB_CALP EN_CALP VDDA3P3 sky130_fd_pr__pfet_g5v0d10v5 w=4 l=0.5
-XMP_CALN_A VDDA3P3 PHI2 ENB_CALN VDDA3P3 sky130_fd_pr__pfet_g5v0d10v5 w=4 l=0.5
-XMP_CALN_B VDDA3P3 CAL_EN ENB_CALN VDDA3P3 sky130_fd_pr__pfet_g5v0d10v5 w=4 l=0.5
-XMP_CALN_C VDDA3P3 CAL_SELB ENB_CALN VDDA3P3 sky130_fd_pr__pfet_g5v0d10v5 w=4 l=0.5
-XMP_CALN_I VDDA3P3 ENB_CALN EN_CALN VDDA3P3 sky130_fd_pr__pfet_g5v0d10v5 w=4 l=0.5
-XMP_MCAL_A VDDA3P3 PHI2 ENB_MCAL VDDA3P3 sky130_fd_pr__pfet_g5v0d10v5 w=4 l=0.5
-XMP_MCAL_B VDDA3P3 MCAL_EN ENB_MCAL VDDA3P3 sky130_fd_pr__pfet_g5v0d10v5 w=4 l=0.5
-XMP_MCAL_I VDDA3P3 ENB_MCAL EN_MCAL VDDA3P3 sky130_fd_pr__pfet_g5v0d10v5 w=4 l=0.5
-.ends gigasphere_moa_stage7to8_tierD_sky130_ctrl
-
-.subckt gigasphere_moa_stage7to8_tierD_sky130 VIN_P VIN_N OUTP OUTN VB_TAIL VB_NCAS VB_PCAS VB_PLOAD VB_REF VCMO VREFP VREFN VCM PHI1 PHI1B PHI1E PHI1EB PHI2 PHI2B CLK FORCE_CM REF_LO REF_HI OUTP_LO OUTN_LO OUTP_HI OUTN_HI VDDA3P3 VDD18 VSSA VCALP VCALN MCAL_P MCAL_N CAL_EN CAL_SEL MCAL_EN
-XOTA  VDDA3P3 VSSA VSUM_N VSUM_P OUTP OUTN VB_TAIL VB_NCAS VB_PCAS VB_PLOAD gigasphere_moa_stage7to8_tierD_sky130_ota
-XCMFB OUTP OUTN VB_PLOAD VCMO VB_REF PHI1 PHI1B PHI2 PHI2B VDDA3P3 VSSA gigasphere_cmfb_compact_sky130
-XMIM  VSUM_P CS_P CF_P VSUM_N CS_N CF_N VSSA gigasphere_moa_stage7to8_tierD_sky130_mim
-XSW   VIN_P VIN_N CS_P CS_N CF_P CF_N VSUM_P VSUM_N OUTP OUTN VREFP VREFN VCM VCALP VCALN MCAL_P MCAL_N PHI1 PHI1B PHI1E PHI1EB PHI2 PHI2B EN_REFP ENB_REFP EN_REFN ENB_REFN EN_VCM ENB_VCM EN_CALP ENB_CALP EN_CALN ENB_CALN EN_MCAL ENB_MCAL VDDA3P3 VSSA gigasphere_moa_stage7to8_tierD_sky130_sw
-XSUB  VIN_P VIN_N REF_LO OUTP_LO OUTN_LO VIN_P VIN_N REF_HI OUTP_HI OUTN_HI CLK VDD18 VSSA gigasphere_subadc_stacked_226_sky130
-XCTRL OUTP_LO OUTN_LO OUTP_HI OUTN_HI PHI2 FORCE_CM EN_REFP ENB_REFP EN_REFN ENB_REFN EN_VCM ENB_VCM CAL_EN CAL_SEL MCAL_EN EN_CALP ENB_CALP EN_CALN ENB_CALN EN_MCAL ENB_MCAL VDDA3P3 VSSA gigasphere_moa_stage7to8_tierD_sky130_ctrl
-.ends gigasphere_moa_stage7to8_tierD_sky130
-
-.subckt gigasphere_moa_stage9to17_tierD_sky130_ota VDDA3P3 VSSA INP INN OUTP OUTN VB_TAIL VB_NCAS VB_PCAS VB_PLOAD
-M9 VTAIL VB_TAIL VSSA VSSA sky130_fd_pr__nfet_g5v0d10v5 L=0.7750 W=32.0000
-M1 NCASP INP VTAIL VSSA sky130_fd_pr__nfet_g5v0d10v5 L=1.1400 W=32.0000
-M2 NCASN INN VTAIL VSSA sky130_fd_pr__nfet_g5v0d10v5 L=1.1400 W=32.0000
-M3 OUTN VB_NCAS NCASP VSSA sky130_fd_pr__nfet_g5v0d10v5 L=1.1850 W=32.0000
-M4 OUTP VB_NCAS NCASN VSSA sky130_fd_pr__nfet_g5v0d10v5 L=1.1850 W=32.0000
-M5 OUTN VB_PCAS PCASP VDDA3P3 sky130_fd_pr__pfet_g5v0d10v5 L=1.0150 W=80.0000
-M6 OUTP VB_PCAS PCASN VDDA3P3 sky130_fd_pr__pfet_g5v0d10v5 L=1.0150 W=80.0000
-M7 PCASP VB_PLOAD VDDA3P3 VDDA3P3 sky130_fd_pr__pfet_g5v0d10v5 L=1.3700 W=32.0000
-M8 PCASN VB_PLOAD VDDA3P3 VDDA3P3 sky130_fd_pr__pfet_g5v0d10v5 L=1.3700 W=32.0000
-.ends gigasphere_moa_stage9to17_tierD_sky130_ota
-
-.subckt gigasphere_moa_stage9to17_tierD_sky130_mim VSUM_P CS_P CF_P VSUM_N CS_N CF_N VSSA
-XCF_P_0 VSUM_P CF_P sky130_fd_pr__cap_mim_m3_1 w=3.55 l=3.55
-XCS_P_0 VSUM_P CS_P sky130_fd_pr__cap_mim_m3_1 w=3.55 l=3.55
-XDUM_P_0 VSSA VSSA sky130_fd_pr__cap_mim_m3_1 w=3.55 l=3.55
-XDUM_P_1 VSSA VSSA sky130_fd_pr__cap_mim_m3_1 w=3.55 l=3.55
-XDUM_P_2 VSSA VSSA sky130_fd_pr__cap_mim_m3_1 w=3.55 l=3.55
-XDUM_P_3 VSSA VSSA sky130_fd_pr__cap_mim_m3_1 w=3.55 l=3.55
-XDUM_P_4 VSSA VSSA sky130_fd_pr__cap_mim_m3_1 w=3.55 l=3.55
-XDUM_P_5 VSSA VSSA sky130_fd_pr__cap_mim_m3_1 w=3.55 l=3.55
-XDUM_P_6 VSSA VSSA sky130_fd_pr__cap_mim_m3_1 w=3.55 l=3.55
-XDUM_P_7 VSSA VSSA sky130_fd_pr__cap_mim_m3_1 w=3.55 l=3.55
-XDUM_P_8 VSSA VSSA sky130_fd_pr__cap_mim_m3_1 w=3.55 l=3.55
-XDUM_P_9 VSSA VSSA sky130_fd_pr__cap_mim_m3_1 w=3.55 l=3.55
-XCF_N_0 VSUM_N CF_N sky130_fd_pr__cap_mim_m3_1 w=3.55 l=3.55
-XCS_N_0 VSUM_N CS_N sky130_fd_pr__cap_mim_m3_1 w=3.55 l=3.55
-XDUM_N_0 VSSA VSSA sky130_fd_pr__cap_mim_m3_1 w=3.55 l=3.55
-XDUM_N_1 VSSA VSSA sky130_fd_pr__cap_mim_m3_1 w=3.55 l=3.55
-XDUM_N_2 VSSA VSSA sky130_fd_pr__cap_mim_m3_1 w=3.55 l=3.55
-XDUM_N_3 VSSA VSSA sky130_fd_pr__cap_mim_m3_1 w=3.55 l=3.55
-XDUM_N_4 VSSA VSSA sky130_fd_pr__cap_mim_m3_1 w=3.55 l=3.55
-XDUM_N_5 VSSA VSSA sky130_fd_pr__cap_mim_m3_1 w=3.55 l=3.55
-XDUM_N_6 VSSA VSSA sky130_fd_pr__cap_mim_m3_1 w=3.55 l=3.55
-XDUM_N_7 VSSA VSSA sky130_fd_pr__cap_mim_m3_1 w=3.55 l=3.55
-XDUM_N_8 VSSA VSSA sky130_fd_pr__cap_mim_m3_1 w=3.55 l=3.55
-XDUM_N_9 VSSA VSSA sky130_fd_pr__cap_mim_m3_1 w=3.55 l=3.55
-.ends gigasphere_moa_stage9to17_tierD_sky130_mim
-
-.subckt gigasphere_moa_stage9to17_tierD_sky130_sw VIN_P VIN_N CS_P CS_N CF_P CF_N VSUM_P VSUM_N OUTP OUTN VREFP VREFN VCM PHI1 PHI1B PHI1E PHI1EB PHI2 PHI2B EN_REFP ENB_REFP EN_REFN ENB_REFN EN_VCM ENB_VCM VDDA3P3 VSSA
-XMN_IN_P VIN_P PHI1 CS_P VSSA sky130_fd_pr__nfet_g5v0d10v5 w=4 l=0.5
-XMP_IN_P VIN_P PHI1B CS_P VDDA3P3 sky130_fd_pr__pfet_g5v0d10v5 w=8 l=0.5
-XMN_INF_P VIN_P PHI1 CF_P VSSA sky130_fd_pr__nfet_g5v0d10v5 w=4 l=0.5
-XMP_INF_P VIN_P PHI1B CF_P VDDA3P3 sky130_fd_pr__pfet_g5v0d10v5 w=8 l=0.5
-XMN_REFP_P CS_P EN_REFP VREFP VSSA sky130_fd_pr__nfet_g5v0d10v5 w=4 l=0.5
-XMP_REFP_P CS_P ENB_REFP VREFP VDDA3P3 sky130_fd_pr__pfet_g5v0d10v5 w=8 l=0.5
-XMN_REFN_P CS_P EN_REFN VREFN VSSA sky130_fd_pr__nfet_g5v0d10v5 w=4 l=0.5
-XMP_REFN_P CS_P ENB_REFN VREFN VDDA3P3 sky130_fd_pr__pfet_g5v0d10v5 w=8 l=0.5
-XMN_VCM_P CS_P EN_VCM VCM VSSA sky130_fd_pr__nfet_g5v0d10v5 w=4 l=0.5
-XMP_VCM_P CS_P ENB_VCM VCM VDDA3P3 sky130_fd_pr__pfet_g5v0d10v5 w=8 l=0.5
-XMN_FB_P CF_P PHI2 OUTP VSSA sky130_fd_pr__nfet_g5v0d10v5 w=4 l=0.5
-XMP_FB_P CF_P PHI2B OUTP VDDA3P3 sky130_fd_pr__pfet_g5v0d10v5 w=8 l=0.5
-XMN_PHI1E_P VSUM_P PHI1E VCM VSSA sky130_fd_pr__nfet_g5v0d10v5 w=4 l=0.5
-XMP_PHI1E_P VSUM_P PHI1EB VCM VDDA3P3 sky130_fd_pr__pfet_g5v0d10v5 w=8 l=0.5
-XMN_IN_N VIN_N PHI1 CS_N VSSA sky130_fd_pr__nfet_g5v0d10v5 w=4 l=0.5
-XMP_IN_N VIN_N PHI1B CS_N VDDA3P3 sky130_fd_pr__pfet_g5v0d10v5 w=8 l=0.5
-XMN_INF_N VIN_N PHI1 CF_N VSSA sky130_fd_pr__nfet_g5v0d10v5 w=4 l=0.5
-XMP_INF_N VIN_N PHI1B CF_N VDDA3P3 sky130_fd_pr__pfet_g5v0d10v5 w=8 l=0.5
-XMN_REFP_N CS_N EN_REFP VREFP VSSA sky130_fd_pr__nfet_g5v0d10v5 w=4 l=0.5
-XMP_REFP_N CS_N ENB_REFP VREFP VDDA3P3 sky130_fd_pr__pfet_g5v0d10v5 w=8 l=0.5
-XMN_REFN_N CS_N EN_REFN VREFN VSSA sky130_fd_pr__nfet_g5v0d10v5 w=4 l=0.5
-XMP_REFN_N CS_N ENB_REFN VREFN VDDA3P3 sky130_fd_pr__pfet_g5v0d10v5 w=8 l=0.5
-XMN_VCM_N CS_N EN_VCM VCM VSSA sky130_fd_pr__nfet_g5v0d10v5 w=4 l=0.5
-XMP_VCM_N CS_N ENB_VCM VCM VDDA3P3 sky130_fd_pr__pfet_g5v0d10v5 w=8 l=0.5
-XMN_FB_N CF_N PHI2 OUTN VSSA sky130_fd_pr__nfet_g5v0d10v5 w=4 l=0.5
-XMP_FB_N CF_N PHI2B OUTN VDDA3P3 sky130_fd_pr__pfet_g5v0d10v5 w=8 l=0.5
-XMN_PHI1E_N VSUM_N PHI1E VCM VSSA sky130_fd_pr__nfet_g5v0d10v5 w=4 l=0.5
-XMP_PHI1E_N VSUM_N PHI1EB VCM VDDA3P3 sky130_fd_pr__pfet_g5v0d10v5 w=8 l=0.5
-.ends gigasphere_moa_stage9to17_tierD_sky130_sw
-
-.subckt gigasphere_moa_stage9to17_tierD_sky130_ctrl OUTP_LO OUTN_LO OUTP_HI OUTN_HI PHI2 FORCE_CM EN_REFP ENB_REFP EN_REFN ENB_REFN EN_VCM ENB_VCM VDDA3P3 VSSA
-XMN_LSLO_P VSSA OUTP_LO DB_LO VSSA sky130_fd_pr__nfet_g5v0d10v5 w=4 l=0.5
-XMN_LSLO_N VSSA OUTN_LO D_LO VSSA sky130_fd_pr__nfet_g5v0d10v5 w=4 l=0.5
-XMN_LSHI_P VSSA OUTP_HI DB_HI VSSA sky130_fd_pr__nfet_g5v0d10v5 w=4 l=0.5
-XMN_LSHI_N VSSA OUTN_HI D_HI VSSA sky130_fd_pr__nfet_g5v0d10v5 w=4 l=0.5
-XMN_REFP_A VSSA PHI2 N_REFP_M VSSA sky130_fd_pr__nfet_g5v0d10v5 w=4 l=0.5
-XMN_REFP_B N_REFP_M D_HI ENB_REFP VSSA sky130_fd_pr__nfet_g5v0d10v5 w=4 l=0.5
-XMN_REFP_I VSSA ENB_REFP EN_REFP VSSA sky130_fd_pr__nfet_g5v0d10v5 w=4 l=0.5
-XMN_REFN_A VSSA PHI2 N_REFN_M VSSA sky130_fd_pr__nfet_g5v0d10v5 w=4 l=0.5
-XMN_REFN_B N_REFN_M DB_LO ENB_REFN VSSA sky130_fd_pr__nfet_g5v0d10v5 w=4 l=0.5
-XMN_REFN_I VSSA ENB_REFN EN_REFN VSSA sky130_fd_pr__nfet_g5v0d10v5 w=4 l=0.5
-XMN_MID_A VSSA D_HI MID VSSA sky130_fd_pr__nfet_g5v0d10v5 w=4 l=0.5
-XMN_MID_B VSSA DB_LO MID VSSA sky130_fd_pr__nfet_g5v0d10v5 w=4 l=0.5
-XMN_VCMOR_A VSSA MID VCM_REQB VSSA sky130_fd_pr__nfet_g5v0d10v5 w=4 l=0.5
-XMN_VCMOR_B VSSA FORCE_CM VCM_REQB VSSA sky130_fd_pr__nfet_g5v0d10v5 w=4 l=0.5
-XMN_VCMORI VSSA VCM_REQB VCM_REQ VSSA sky130_fd_pr__nfet_g5v0d10v5 w=4 l=0.5
-XMN_VCM_A VSSA PHI2 N_VCM_M VSSA sky130_fd_pr__nfet_g5v0d10v5 w=4 l=0.5
-XMN_VCM_B N_VCM_M VCM_REQ ENB_VCM VSSA sky130_fd_pr__nfet_g5v0d10v5 w=4 l=0.5
-XMN_VCM_I VSSA ENB_VCM EN_VCM VSSA sky130_fd_pr__nfet_g5v0d10v5 w=4 l=0.5
-XMP_LSLO_P VDDA3P3 D_LO DB_LO VDDA3P3 sky130_fd_pr__pfet_g5v0d10v5 w=4 l=0.5
-XMP_LSLO_N VDDA3P3 DB_LO D_LO VDDA3P3 sky130_fd_pr__pfet_g5v0d10v5 w=4 l=0.5
-XMP_LSHI_P VDDA3P3 D_HI DB_HI VDDA3P3 sky130_fd_pr__pfet_g5v0d10v5 w=4 l=0.5
-XMP_LSHI_N VDDA3P3 DB_HI D_HI VDDA3P3 sky130_fd_pr__pfet_g5v0d10v5 w=4 l=0.5
-XMP_REFP_A VDDA3P3 PHI2 ENB_REFP VDDA3P3 sky130_fd_pr__pfet_g5v0d10v5 w=4 l=0.5
-XMP_REFP_B VDDA3P3 D_HI ENB_REFP VDDA3P3 sky130_fd_pr__pfet_g5v0d10v5 w=4 l=0.5
-XMP_REFP_I VDDA3P3 ENB_REFP EN_REFP VDDA3P3 sky130_fd_pr__pfet_g5v0d10v5 w=4 l=0.5
-XMP_REFN_A VDDA3P3 PHI2 ENB_REFN VDDA3P3 sky130_fd_pr__pfet_g5v0d10v5 w=4 l=0.5
-XMP_REFN_B VDDA3P3 DB_LO ENB_REFN VDDA3P3 sky130_fd_pr__pfet_g5v0d10v5 w=4 l=0.5
-XMP_REFN_I VDDA3P3 ENB_REFN EN_REFN VDDA3P3 sky130_fd_pr__pfet_g5v0d10v5 w=4 l=0.5
-XMP_MID_A VDDA3P3 D_HI P_MID_M VDDA3P3 sky130_fd_pr__pfet_g5v0d10v5 w=4 l=0.5
-XMP_MID_B P_MID_M DB_LO MID VDDA3P3 sky130_fd_pr__pfet_g5v0d10v5 w=4 l=0.5
-XMP_VCMOR_A VDDA3P3 MID P_VCMOR_M VDDA3P3 sky130_fd_pr__pfet_g5v0d10v5 w=4 l=0.5
-XMP_VCMOR_B P_VCMOR_M FORCE_CM VCM_REQB VDDA3P3 sky130_fd_pr__pfet_g5v0d10v5 w=4 l=0.5
-XMP_VCMORI VDDA3P3 VCM_REQB VCM_REQ VDDA3P3 sky130_fd_pr__pfet_g5v0d10v5 w=4 l=0.5
-XMP_VCM_A VDDA3P3 PHI2 ENB_VCM VDDA3P3 sky130_fd_pr__pfet_g5v0d10v5 w=4 l=0.5
-XMP_VCM_B VDDA3P3 VCM_REQ ENB_VCM VDDA3P3 sky130_fd_pr__pfet_g5v0d10v5 w=4 l=0.5
-XMP_VCM_I VDDA3P3 ENB_VCM EN_VCM VDDA3P3 sky130_fd_pr__pfet_g5v0d10v5 w=4 l=0.5
-.ends gigasphere_moa_stage9to17_tierD_sky130_ctrl
-
-.subckt gigasphere_moa_stage9to17_tierD_sky130 VIN_P VIN_N OUTP OUTN VB_TAIL VB_NCAS VB_PCAS VB_PLOAD VB_REF VCMO VREFP VREFN VCM PHI1 PHI1B PHI1E PHI1EB PHI2 PHI2B CLK FORCE_CM REF_LO REF_HI OUTP_LO OUTN_LO OUTP_HI OUTN_HI VDDA3P3 VDD18 VSSA
-XOTA  VDDA3P3 VSSA VSUM_N VSUM_P OUTP OUTN VB_TAIL VB_NCAS VB_PCAS VB_PLOAD gigasphere_moa_stage9to17_tierD_sky130_ota
-XCMFB OUTP OUTN VB_PLOAD VCMO VB_REF PHI1 PHI1B PHI2 PHI2B VDDA3P3 VSSA gigasphere_cmfb_compact_sky130
-XMIM  VSUM_P CS_P CF_P VSUM_N CS_N CF_N VSSA gigasphere_moa_stage9to17_tierD_sky130_mim
-XSW   VIN_P VIN_N CS_P CS_N CF_P CF_N VSUM_P VSUM_N OUTP OUTN VREFP VREFN VCM PHI1 PHI1B PHI1E PHI1EB PHI2 PHI2B EN_REFP ENB_REFP EN_REFN ENB_REFN EN_VCM ENB_VCM VDDA3P3 VSSA gigasphere_moa_stage9to17_tierD_sky130_sw
-XSUB  VIN_P VIN_N REF_LO OUTP_LO OUTN_LO VIN_P VIN_N REF_HI OUTP_HI OUTN_HI CLK VDD18 VSSA gigasphere_subadc_stacked_226_sky130
-XCTRL OUTP_LO OUTN_LO OUTP_HI OUTN_HI PHI2 FORCE_CM EN_REFP ENB_REFP EN_REFN ENB_REFN EN_VCM ENB_VCM VDDA3P3 VSSA gigasphere_moa_stage9to17_tierD_sky130_ctrl
-.ends gigasphere_moa_stage9to17_tierD_sky130
+.subckt gigasphere_moa_stage4to17_tierC_1v8_sky130 VIN_P VIN_N OUTP OUTN VB_TAIL VB_NCAS VB_PCAS VB_PLOAD VB_REF VCMO VREFP VREFN VCM REF_LO REF_HI PHI1 PHI1B PHI1E PHI1EB PHI2 PHI2B CLK OUTP_LO OUTN_LO OUTP_HI OUTN_HI FORCE_CM VDD18 VSSA
+XOTA VDD18 VSSA VSUM_N VSUM_P OUTP OUTN VB_TAIL VB_NCAS VB_PCAS VB_PLOAD gigasphere_moa_stage4to17_tierC_1v8_sky130_ota
+XCMFB OUTP OUTN VB_PLOAD VCMO VB_REF PHI1 PHI1B PHI2 PHI2B VDD18 VSSA gigasphere_moa_stage4to17_tierC_1v8_sky130_cmfb
+XMIM VSUM_P CS_P CF_P VSUM_N CS_N CF_N VSSA gigasphere_moa_stage4to17_tierC_1v8_sky130_mim
+XSW VIN_P VIN_N CS_P CS_N CF_P CF_N VSUM_P VSUM_N OUTP OUTN VREFP VREFN VCM PHI1 PHI1B PHI1E PHI1EB PHI2 PHI2B EN_REFP ENB_REFP EN_REFN ENB_REFN EN_VCM ENB_VCM VDD18 VSSA gigasphere_moa_stage4to17_tierC_1v8_sky130_sw
+XSUB VIN_P VIN_N REF_LO OUTP_LO OUTN_LO VIN_P VIN_N REF_HI OUTP_HI OUTN_HI CLK VDD18 VSSA gigasphere_subadc_stacked_226_sky130
+XCTRL OUTP_LO OUTN_LO OUTP_HI OUTN_HI PHI2 FORCE_CM EN_REFP ENB_REFP EN_REFN ENB_REFN EN_VCM ENB_VCM VDD18 VSSA gigasphere_moa_stage4to17_tierC_1v8_sky130_ctrl
+.ends gigasphere_moa_stage4to17_tierC_1v8_sky130
 
 .subckt gigasphere_optA_stage18_flash_sky130 VIN_P VIN_N REF_M REF_Z REF_P OUTP_M OUTN_M OUTP_Z OUTN_Z OUTP_P OUTN_P CLK VDD18 VSSA
 XCsig_M_0 VCMP_M VIN_P sky130_fd_pr__cap_mim_m3_1 w=2.26 l=2.26
@@ -1525,10 +1201,10 @@ XM_in1_M  FN_M VCMP_M TAIL_M VSSA sky130_fd_pr__nfet_01v8 w=8 l=0.5
 XM_in2_M  FP_M VIN_N      TAIL_M VSSA sky130_fd_pr__nfet_01v8 w=8 l=0.5
 XM_rst1_M FN_M CLK VDD18 VDD18 sky130_fd_pr__pfet_01v8 w=8 l=0.5
 XM_rst2_M FP_M CLK VDD18 VDD18 sky130_fd_pr__pfet_01v8 w=8 l=0.5
-XM_p1_M   OUTP_M FN_M   VDD18 VDD18 sky130_fd_pr__pfet_01v8 w=8 l=0.5
-XM_p2_M   OUTN_M FP_M   VDD18 VDD18 sky130_fd_pr__pfet_01v8 w=8 l=0.5
-XM_lp1_M  OUTP_M OUTN_M VDD18 VDD18 sky130_fd_pr__pfet_01v8 w=8 l=0.5
-XM_lp2_M  OUTN_M OUTP_M VDD18 VDD18 sky130_fd_pr__pfet_01v8 w=8 l=0.5
+XM_p1_M   OUTP_S_M FN_M   VDD18 VDD18 sky130_fd_pr__pfet_01v8 w=8 l=0.5
+XM_p2_M   OUTN_S_M FP_M   VDD18 VDD18 sky130_fd_pr__pfet_01v8 w=8 l=0.5
+XM_lp1_M  OUTP_M OUTN_M OUTP_S_M VDD18 sky130_fd_pr__pfet_01v8 w=8 l=0.5
+XM_lp2_M  OUTN_M OUTP_M OUTN_S_M VDD18 sky130_fd_pr__pfet_01v8 w=8 l=0.5
 XM_ln1_M  OUTP_M OUTN_M VSSA  VSSA  sky130_fd_pr__nfet_01v8 w=8 l=0.5
 XM_ln2_M  OUTN_M OUTP_M VSSA  VSSA  sky130_fd_pr__nfet_01v8 w=8 l=0.5
 XM_rst3_M OUTP_M FN_M   VSSA  VSSA  sky130_fd_pr__nfet_01v8 w=8 l=0.5
@@ -1558,10 +1234,10 @@ XM_in1_Z  FN_Z VCMP_Z TAIL_Z VSSA sky130_fd_pr__nfet_01v8 w=8 l=0.5
 XM_in2_Z  FP_Z VIN_N      TAIL_Z VSSA sky130_fd_pr__nfet_01v8 w=8 l=0.5
 XM_rst1_Z FN_Z CLK VDD18 VDD18 sky130_fd_pr__pfet_01v8 w=8 l=0.5
 XM_rst2_Z FP_Z CLK VDD18 VDD18 sky130_fd_pr__pfet_01v8 w=8 l=0.5
-XM_p1_Z   OUTP_Z FN_Z   VDD18 VDD18 sky130_fd_pr__pfet_01v8 w=8 l=0.5
-XM_p2_Z   OUTN_Z FP_Z   VDD18 VDD18 sky130_fd_pr__pfet_01v8 w=8 l=0.5
-XM_lp1_Z  OUTP_Z OUTN_Z VDD18 VDD18 sky130_fd_pr__pfet_01v8 w=8 l=0.5
-XM_lp2_Z  OUTN_Z OUTP_Z VDD18 VDD18 sky130_fd_pr__pfet_01v8 w=8 l=0.5
+XM_p1_Z   OUTP_S_Z FN_Z   VDD18 VDD18 sky130_fd_pr__pfet_01v8 w=8 l=0.5
+XM_p2_Z   OUTN_S_Z FP_Z   VDD18 VDD18 sky130_fd_pr__pfet_01v8 w=8 l=0.5
+XM_lp1_Z  OUTP_Z OUTN_Z OUTP_S_Z VDD18 sky130_fd_pr__pfet_01v8 w=8 l=0.5
+XM_lp2_Z  OUTN_Z OUTP_Z OUTN_S_Z VDD18 sky130_fd_pr__pfet_01v8 w=8 l=0.5
 XM_ln1_Z  OUTP_Z OUTN_Z VSSA  VSSA  sky130_fd_pr__nfet_01v8 w=8 l=0.5
 XM_ln2_Z  OUTN_Z OUTP_Z VSSA  VSSA  sky130_fd_pr__nfet_01v8 w=8 l=0.5
 XM_rst3_Z OUTP_Z FN_Z   VSSA  VSSA  sky130_fd_pr__nfet_01v8 w=8 l=0.5
@@ -1591,10 +1267,10 @@ XM_in1_P  FN_P VCMP_P TAIL_P VSSA sky130_fd_pr__nfet_01v8 w=8 l=0.5
 XM_in2_P  FP_P VIN_N      TAIL_P VSSA sky130_fd_pr__nfet_01v8 w=8 l=0.5
 XM_rst1_P FN_P CLK VDD18 VDD18 sky130_fd_pr__pfet_01v8 w=8 l=0.5
 XM_rst2_P FP_P CLK VDD18 VDD18 sky130_fd_pr__pfet_01v8 w=8 l=0.5
-XM_p1_P   OUTP_P FN_P   VDD18 VDD18 sky130_fd_pr__pfet_01v8 w=8 l=0.5
-XM_p2_P   OUTN_P FP_P   VDD18 VDD18 sky130_fd_pr__pfet_01v8 w=8 l=0.5
-XM_lp1_P  OUTP_P OUTN_P VDD18 VDD18 sky130_fd_pr__pfet_01v8 w=8 l=0.5
-XM_lp2_P  OUTN_P OUTP_P VDD18 VDD18 sky130_fd_pr__pfet_01v8 w=8 l=0.5
+XM_p1_P   OUTP_S_P FN_P   VDD18 VDD18 sky130_fd_pr__pfet_01v8 w=8 l=0.5
+XM_p2_P   OUTN_S_P FP_P   VDD18 VDD18 sky130_fd_pr__pfet_01v8 w=8 l=0.5
+XM_lp1_P  OUTP_P OUTN_P OUTP_S_P VDD18 sky130_fd_pr__pfet_01v8 w=8 l=0.5
+XM_lp2_P  OUTN_P OUTP_P OUTN_S_P VDD18 sky130_fd_pr__pfet_01v8 w=8 l=0.5
 XM_ln1_P  OUTP_P OUTN_P VSSA  VSSA  sky130_fd_pr__nfet_01v8 w=8 l=0.5
 XM_ln2_P  OUTN_P OUTP_P VSSA  VSSA  sky130_fd_pr__nfet_01v8 w=8 l=0.5
 XM_rst3_P OUTP_P FN_P   VSSA  VSSA  sky130_fd_pr__nfet_01v8 w=8 l=0.5
@@ -1644,24 +1320,24 @@ XC_REFP_19 VREFP VSSA sky130_fd_pr__cap_mim_m3_1 w=22.36 l=22.36
 XC_REFN_19 VREFN VSSA sky130_fd_pr__cap_mim_m3_1 w=22.36 l=22.36
 .ends gigasphere_fe_vref_decap_40pf_sky130
 
-.subckt gigasphere_pipeline_18stage_moa_sky130 VIN_P VIN_N VB_TAIL VB_NCAS VB_PCAS VB_REF VCMO VREFP VREFN VCM VCALP VCALN MCAL_P MCAL_N REF_LO REF_HI REF_M REF_Z REF_P PHI1 PHI1B PHI1E PHI1EB PHI2 PHI2B PHI2E PHI2EB CLK_ODD CLK_EVEN VDDA3P3 VDD18 VSSA S1_OUTP_LO S1_OUTN_LO S1_OUTP_HI S1_OUTN_HI S1_FORCE_CM S1_CAL_EN S1_CAL_SEL S1_MCAL_EN S2_OUTP_LO S2_OUTN_LO S2_OUTP_HI S2_OUTN_HI S2_FORCE_CM S2_CAL_EN S2_CAL_SEL S2_MCAL_EN S3_OUTP_LO S3_OUTN_LO S3_OUTP_HI S3_OUTN_HI S3_FORCE_CM S3_CAL_EN S3_CAL_SEL S3_MCAL_EN S4_OUTP_LO S4_OUTN_LO S4_OUTP_HI S4_OUTN_HI S4_FORCE_CM S4_CAL_EN S4_CAL_SEL S4_MCAL_EN S5_OUTP_LO S5_OUTN_LO S5_OUTP_HI S5_OUTN_HI S5_FORCE_CM S5_CAL_EN S5_CAL_SEL S5_MCAL_EN S6_OUTP_LO S6_OUTN_LO S6_OUTP_HI S6_OUTN_HI S6_FORCE_CM S6_CAL_EN S6_CAL_SEL S6_MCAL_EN S7_OUTP_LO S7_OUTN_LO S7_OUTP_HI S7_OUTN_HI S7_FORCE_CM S7_CAL_EN S7_CAL_SEL S7_MCAL_EN S8_OUTP_LO S8_OUTN_LO S8_OUTP_HI S8_OUTN_HI S8_FORCE_CM S8_CAL_EN S8_CAL_SEL S8_MCAL_EN S9_OUTP_LO S9_OUTN_LO S9_OUTP_HI S9_OUTN_HI S9_FORCE_CM S10_OUTP_LO S10_OUTN_LO S10_OUTP_HI S10_OUTN_HI S10_FORCE_CM S11_OUTP_LO S11_OUTN_LO S11_OUTP_HI S11_OUTN_HI S11_FORCE_CM S12_OUTP_LO S12_OUTN_LO S12_OUTP_HI S12_OUTN_HI S12_FORCE_CM S13_OUTP_LO S13_OUTN_LO S13_OUTP_HI S13_OUTN_HI S13_FORCE_CM S14_OUTP_LO S14_OUTN_LO S14_OUTP_HI S14_OUTN_HI S14_FORCE_CM S15_OUTP_LO S15_OUTN_LO S15_OUTP_HI S15_OUTN_HI S15_FORCE_CM S16_OUTP_LO S16_OUTN_LO S16_OUTP_HI S16_OUTN_HI S16_FORCE_CM S17_OUTP_LO S17_OUTN_LO S17_OUTP_HI S17_OUTN_HI S17_FORCE_CM S18_OUTP_M S18_OUTN_M S18_OUTP_Z S18_OUTN_Z S18_OUTP_P S18_OUTN_P
+.subckt gigasphere_pipeline_18stage_moa_sky130 VIN_P VIN_N VB_TAIL VB_NCAS VB_PCAS VB_REF VCMO VCMO_S3 VREFP VREFN VCM REF_LO REF_HI VCALP VCALN MCAL_P MCAL_N VB_TAIL_18 VB_NCAS_18 VB_PCAS_18 VB_REF_18 VCMO_18 VREFP_18 VREFN_18 VCM_18 REF_LO_18 REF_HI_18 REF_P REF_Z REF_M PHI1 PHI1B PHI1E PHI1EB PHI2 PHI2B PHI2E PHI2EB PHI1_18 PHI1B_18 PHI1E_18 PHI1EB_18 PHI2_18 PHI2B_18 PHI2E_18 PHI2EB_18 CLK_ODD CLK_EVEN VDDA3P3 VDD18 VSSA S1_OUTP_LO S1_OUTN_LO S1_OUTP_HI S1_OUTN_HI S1_FORCE_CM S1_CAL_EN S1_CAL_SEL S1_MCAL_EN S2_OUTP_LO S2_OUTN_LO S2_OUTP_HI S2_OUTN_HI S2_FORCE_CM S2_CAL_EN S2_CAL_SEL S2_MCAL_EN S3_OUTP_LO S3_OUTN_LO S3_OUTP_HI S3_OUTN_HI S3_FORCE_CM S3_CAL_EN S3_CAL_SEL S3_MCAL_EN S4_OUTP_LO S4_OUTN_LO S4_OUTP_HI S4_OUTN_HI S4_FORCE_CM S5_OUTP_LO S5_OUTN_LO S5_OUTP_HI S5_OUTN_HI S5_FORCE_CM S6_OUTP_LO S6_OUTN_LO S6_OUTP_HI S6_OUTN_HI S6_FORCE_CM S7_OUTP_LO S7_OUTN_LO S7_OUTP_HI S7_OUTN_HI S7_FORCE_CM S8_OUTP_LO S8_OUTN_LO S8_OUTP_HI S8_OUTN_HI S8_FORCE_CM S9_OUTP_LO S9_OUTN_LO S9_OUTP_HI S9_OUTN_HI S9_FORCE_CM S10_OUTP_LO S10_OUTN_LO S10_OUTP_HI S10_OUTN_HI S10_FORCE_CM S11_OUTP_LO S11_OUTN_LO S11_OUTP_HI S11_OUTN_HI S11_FORCE_CM S12_OUTP_LO S12_OUTN_LO S12_OUTP_HI S12_OUTN_HI S12_FORCE_CM S13_OUTP_LO S13_OUTN_LO S13_OUTP_HI S13_OUTN_HI S13_FORCE_CM S14_OUTP_LO S14_OUTN_LO S14_OUTP_HI S14_OUTN_HI S14_FORCE_CM S15_OUTP_LO S15_OUTN_LO S15_OUTP_HI S15_OUTN_HI S15_FORCE_CM S16_OUTP_LO S16_OUTN_LO S16_OUTP_HI S16_OUTN_HI S16_FORCE_CM S17_OUTP_LO S17_OUTN_LO S17_OUTP_HI S17_OUTN_HI S17_FORCE_CM S18_OUTP_M S18_OUTN_M S18_OUTP_Z S18_OUTN_Z S18_OUTP_P S18_OUTN_P
 X_DECAP_FE VREFP VREFN VSSA gigasphere_fe_vref_decap_40pf_sky130
 X_S1 VIN_P VIN_N S1_OUTP S1_OUTN VB_TAIL VB_NCAS VB_PCAS S1_VB_PLOAD VB_REF VCMO VREFP VREFN VCM PHI1 PHI1B PHI1E PHI1EB PHI2 PHI2B CLK_ODD S1_FORCE_CM REF_LO REF_HI S1_OUTP_LO S1_OUTN_LO S1_OUTP_HI S1_OUTN_HI VDDA3P3 VDD18 VSSA VCALP VCALN MCAL_P MCAL_N S1_CAL_EN S1_CAL_SEL S1_MCAL_EN gigasphere_moa_stage1_tierA_sky130
 X_S2 S1_OUTP S1_OUTN S2_OUTP S2_OUTN VB_TAIL VB_NCAS VB_PCAS S2_VB_PLOAD VB_REF VCMO VREFP VREFN VCM PHI2 PHI2B PHI2E PHI2EB PHI1 PHI1B CLK_EVEN S2_FORCE_CM REF_LO REF_HI S2_OUTP_LO S2_OUTN_LO S2_OUTP_HI S2_OUTN_HI VDDA3P3 VDD18 VSSA VCALP VCALN MCAL_P MCAL_N S2_CAL_EN S2_CAL_SEL S2_MCAL_EN gigasphere_moa_stage2_tierB_sky130
-X_S3 S2_OUTP S2_OUTN S3_OUTP S3_OUTN VB_TAIL VB_NCAS VB_PCAS S3_VB_PLOAD VB_REF VCMO VREFP VREFN VCM PHI1 PHI1B PHI1E PHI1EB PHI2 PHI2B CLK_ODD S3_FORCE_CM REF_LO REF_HI S3_OUTP_LO S3_OUTN_LO S3_OUTP_HI S3_OUTN_HI VDDA3P3 VDD18 VSSA VCALP VCALN MCAL_P MCAL_N S3_CAL_EN S3_CAL_SEL S3_MCAL_EN gigasphere_moa_stage3_tierB_sky130
-X_S4 S3_OUTP S3_OUTN S4_OUTP S4_OUTN VB_TAIL VB_NCAS VB_PCAS S4_VB_PLOAD VB_REF VCMO VREFP VREFN VCM PHI2 PHI2B PHI2E PHI2EB PHI1 PHI1B CLK_EVEN S4_FORCE_CM REF_LO REF_HI S4_OUTP_LO S4_OUTN_LO S4_OUTP_HI S4_OUTN_HI VDDA3P3 VDD18 VSSA VCALP VCALN MCAL_P MCAL_N S4_CAL_EN S4_CAL_SEL S4_MCAL_EN gigasphere_moa_stage4to6_tierC_sky130
-X_S5 S4_OUTP S4_OUTN S5_OUTP S5_OUTN VB_TAIL VB_NCAS VB_PCAS S5_VB_PLOAD VB_REF VCMO VREFP VREFN VCM PHI1 PHI1B PHI1E PHI1EB PHI2 PHI2B CLK_ODD S5_FORCE_CM REF_LO REF_HI S5_OUTP_LO S5_OUTN_LO S5_OUTP_HI S5_OUTN_HI VDDA3P3 VDD18 VSSA VCALP VCALN MCAL_P MCAL_N S5_CAL_EN S5_CAL_SEL S5_MCAL_EN gigasphere_moa_stage4to6_tierC_sky130
-X_S6 S5_OUTP S5_OUTN S6_OUTP S6_OUTN VB_TAIL VB_NCAS VB_PCAS S6_VB_PLOAD VB_REF VCMO VREFP VREFN VCM PHI2 PHI2B PHI2E PHI2EB PHI1 PHI1B CLK_EVEN S6_FORCE_CM REF_LO REF_HI S6_OUTP_LO S6_OUTN_LO S6_OUTP_HI S6_OUTN_HI VDDA3P3 VDD18 VSSA VCALP VCALN MCAL_P MCAL_N S6_CAL_EN S6_CAL_SEL S6_MCAL_EN gigasphere_moa_stage4to6_tierC_sky130
-X_S7 S6_OUTP S6_OUTN S7_OUTP S7_OUTN VB_TAIL VB_NCAS VB_PCAS S7_VB_PLOAD VB_REF VCMO VREFP VREFN VCM PHI1 PHI1B PHI1E PHI1EB PHI2 PHI2B CLK_ODD S7_FORCE_CM REF_LO REF_HI S7_OUTP_LO S7_OUTN_LO S7_OUTP_HI S7_OUTN_HI VDDA3P3 VDD18 VSSA VCALP VCALN MCAL_P MCAL_N S7_CAL_EN S7_CAL_SEL S7_MCAL_EN gigasphere_moa_stage7to8_tierD_sky130
-X_S8 S7_OUTP S7_OUTN S8_OUTP S8_OUTN VB_TAIL VB_NCAS VB_PCAS S8_VB_PLOAD VB_REF VCMO VREFP VREFN VCM PHI2 PHI2B PHI2E PHI2EB PHI1 PHI1B CLK_EVEN S8_FORCE_CM REF_LO REF_HI S8_OUTP_LO S8_OUTN_LO S8_OUTP_HI S8_OUTN_HI VDDA3P3 VDD18 VSSA VCALP VCALN MCAL_P MCAL_N S8_CAL_EN S8_CAL_SEL S8_MCAL_EN gigasphere_moa_stage7to8_tierD_sky130
-X_S9 S8_OUTP S8_OUTN S9_OUTP S9_OUTN VB_TAIL VB_NCAS VB_PCAS S9_VB_PLOAD VB_REF VCMO VREFP VREFN VCM PHI1 PHI1B PHI1E PHI1EB PHI2 PHI2B CLK_ODD S9_FORCE_CM REF_LO REF_HI S9_OUTP_LO S9_OUTN_LO S9_OUTP_HI S9_OUTN_HI VDDA3P3 VDD18 VSSA gigasphere_moa_stage9to17_tierD_sky130
-X_S10 S9_OUTP S9_OUTN S10_OUTP S10_OUTN VB_TAIL VB_NCAS VB_PCAS S10_VB_PLOAD VB_REF VCMO VREFP VREFN VCM PHI2 PHI2B PHI2E PHI2EB PHI1 PHI1B CLK_EVEN S10_FORCE_CM REF_LO REF_HI S10_OUTP_LO S10_OUTN_LO S10_OUTP_HI S10_OUTN_HI VDDA3P3 VDD18 VSSA gigasphere_moa_stage9to17_tierD_sky130
-X_S11 S10_OUTP S10_OUTN S11_OUTP S11_OUTN VB_TAIL VB_NCAS VB_PCAS S11_VB_PLOAD VB_REF VCMO VREFP VREFN VCM PHI1 PHI1B PHI1E PHI1EB PHI2 PHI2B CLK_ODD S11_FORCE_CM REF_LO REF_HI S11_OUTP_LO S11_OUTN_LO S11_OUTP_HI S11_OUTN_HI VDDA3P3 VDD18 VSSA gigasphere_moa_stage9to17_tierD_sky130
-X_S12 S11_OUTP S11_OUTN S12_OUTP S12_OUTN VB_TAIL VB_NCAS VB_PCAS S12_VB_PLOAD VB_REF VCMO VREFP VREFN VCM PHI2 PHI2B PHI2E PHI2EB PHI1 PHI1B CLK_EVEN S12_FORCE_CM REF_LO REF_HI S12_OUTP_LO S12_OUTN_LO S12_OUTP_HI S12_OUTN_HI VDDA3P3 VDD18 VSSA gigasphere_moa_stage9to17_tierD_sky130
-X_S13 S12_OUTP S12_OUTN S13_OUTP S13_OUTN VB_TAIL VB_NCAS VB_PCAS S13_VB_PLOAD VB_REF VCMO VREFP VREFN VCM PHI1 PHI1B PHI1E PHI1EB PHI2 PHI2B CLK_ODD S13_FORCE_CM REF_LO REF_HI S13_OUTP_LO S13_OUTN_LO S13_OUTP_HI S13_OUTN_HI VDDA3P3 VDD18 VSSA gigasphere_moa_stage9to17_tierD_sky130
-X_S14 S13_OUTP S13_OUTN S14_OUTP S14_OUTN VB_TAIL VB_NCAS VB_PCAS S14_VB_PLOAD VB_REF VCMO VREFP VREFN VCM PHI2 PHI2B PHI2E PHI2EB PHI1 PHI1B CLK_EVEN S14_FORCE_CM REF_LO REF_HI S14_OUTP_LO S14_OUTN_LO S14_OUTP_HI S14_OUTN_HI VDDA3P3 VDD18 VSSA gigasphere_moa_stage9to17_tierD_sky130
-X_S15 S14_OUTP S14_OUTN S15_OUTP S15_OUTN VB_TAIL VB_NCAS VB_PCAS S15_VB_PLOAD VB_REF VCMO VREFP VREFN VCM PHI1 PHI1B PHI1E PHI1EB PHI2 PHI2B CLK_ODD S15_FORCE_CM REF_LO REF_HI S15_OUTP_LO S15_OUTN_LO S15_OUTP_HI S15_OUTN_HI VDDA3P3 VDD18 VSSA gigasphere_moa_stage9to17_tierD_sky130
-X_S16 S15_OUTP S15_OUTN S16_OUTP S16_OUTN VB_TAIL VB_NCAS VB_PCAS S16_VB_PLOAD VB_REF VCMO VREFP VREFN VCM PHI2 PHI2B PHI2E PHI2EB PHI1 PHI1B CLK_EVEN S16_FORCE_CM REF_LO REF_HI S16_OUTP_LO S16_OUTN_LO S16_OUTP_HI S16_OUTN_HI VDDA3P3 VDD18 VSSA gigasphere_moa_stage9to17_tierD_sky130
-X_S17 S16_OUTP S16_OUTN S17_OUTP S17_OUTN VB_TAIL VB_NCAS VB_PCAS S17_VB_PLOAD VB_REF VCMO VREFP VREFN VCM PHI1 PHI1B PHI1E PHI1EB PHI2 PHI2B CLK_ODD S17_FORCE_CM REF_LO REF_HI S17_OUTP_LO S17_OUTN_LO S17_OUTP_HI S17_OUTN_HI VDDA3P3 VDD18 VSSA gigasphere_moa_stage9to17_tierD_sky130
+X_S3 S2_OUTP S2_OUTN S3_OUTP S3_OUTN VB_TAIL VB_NCAS VB_PCAS S3_VB_PLOAD VB_REF VCMO_S3 VREFP VREFN VCM PHI1 PHI1B PHI1E PHI1EB PHI2 PHI2B CLK_ODD S3_FORCE_CM REF_LO REF_HI S3_OUTP_LO S3_OUTN_LO S3_OUTP_HI S3_OUTN_HI VDDA3P3 VDD18 VSSA VCALP VCALN MCAL_P MCAL_N S3_CAL_EN S3_CAL_SEL S3_MCAL_EN gigasphere_moa_stage3_tierB_1x_handoff_sky130
+X_S4 S3_OUTP S3_OUTN S4_OUTP S4_OUTN VB_TAIL_18 VB_NCAS_18 VB_PCAS_18 S4_VB_PLOAD VB_REF_18 VCMO_18 VREFP_18 VREFN_18 VCM_18 REF_LO_18 REF_HI_18 PHI2_18 PHI2B_18 PHI2E_18 PHI2EB_18 PHI1_18 PHI1B_18 CLK_EVEN S4_OUTP_LO S4_OUTN_LO S4_OUTP_HI S4_OUTN_HI S4_FORCE_CM VDD18 VSSA gigasphere_moa_stage4to17_tierC_1v8_sky130
+X_S5 S4_OUTP S4_OUTN S5_OUTP S5_OUTN VB_TAIL_18 VB_NCAS_18 VB_PCAS_18 S5_VB_PLOAD VB_REF_18 VCMO_18 VREFP_18 VREFN_18 VCM_18 REF_LO_18 REF_HI_18 PHI1_18 PHI1B_18 PHI1E_18 PHI1EB_18 PHI2_18 PHI2B_18 CLK_ODD S5_OUTP_LO S5_OUTN_LO S5_OUTP_HI S5_OUTN_HI S5_FORCE_CM VDD18 VSSA gigasphere_moa_stage4to17_tierC_1v8_sky130
+X_S6 S5_OUTP S5_OUTN S6_OUTP S6_OUTN VB_TAIL_18 VB_NCAS_18 VB_PCAS_18 S6_VB_PLOAD VB_REF_18 VCMO_18 VREFP_18 VREFN_18 VCM_18 REF_LO_18 REF_HI_18 PHI2_18 PHI2B_18 PHI2E_18 PHI2EB_18 PHI1_18 PHI1B_18 CLK_EVEN S6_OUTP_LO S6_OUTN_LO S6_OUTP_HI S6_OUTN_HI S6_FORCE_CM VDD18 VSSA gigasphere_moa_stage4to17_tierC_1v8_sky130
+X_S7 S6_OUTP S6_OUTN S7_OUTP S7_OUTN VB_TAIL_18 VB_NCAS_18 VB_PCAS_18 S7_VB_PLOAD VB_REF_18 VCMO_18 VREFP_18 VREFN_18 VCM_18 REF_LO_18 REF_HI_18 PHI1_18 PHI1B_18 PHI1E_18 PHI1EB_18 PHI2_18 PHI2B_18 CLK_ODD S7_OUTP_LO S7_OUTN_LO S7_OUTP_HI S7_OUTN_HI S7_FORCE_CM VDD18 VSSA gigasphere_moa_stage4to17_tierC_1v8_sky130
+X_S8 S7_OUTP S7_OUTN S8_OUTP S8_OUTN VB_TAIL_18 VB_NCAS_18 VB_PCAS_18 S8_VB_PLOAD VB_REF_18 VCMO_18 VREFP_18 VREFN_18 VCM_18 REF_LO_18 REF_HI_18 PHI2_18 PHI2B_18 PHI2E_18 PHI2EB_18 PHI1_18 PHI1B_18 CLK_EVEN S8_OUTP_LO S8_OUTN_LO S8_OUTP_HI S8_OUTN_HI S8_FORCE_CM VDD18 VSSA gigasphere_moa_stage4to17_tierC_1v8_sky130
+X_S9 S8_OUTP S8_OUTN S9_OUTP S9_OUTN VB_TAIL_18 VB_NCAS_18 VB_PCAS_18 S9_VB_PLOAD VB_REF_18 VCMO_18 VREFP_18 VREFN_18 VCM_18 REF_LO_18 REF_HI_18 PHI1_18 PHI1B_18 PHI1E_18 PHI1EB_18 PHI2_18 PHI2B_18 CLK_ODD S9_OUTP_LO S9_OUTN_LO S9_OUTP_HI S9_OUTN_HI S9_FORCE_CM VDD18 VSSA gigasphere_moa_stage4to17_tierC_1v8_sky130
+X_S10 S9_OUTP S9_OUTN S10_OUTP S10_OUTN VB_TAIL_18 VB_NCAS_18 VB_PCAS_18 S10_VB_PLOAD VB_REF_18 VCMO_18 VREFP_18 VREFN_18 VCM_18 REF_LO_18 REF_HI_18 PHI2_18 PHI2B_18 PHI2E_18 PHI2EB_18 PHI1_18 PHI1B_18 CLK_EVEN S10_OUTP_LO S10_OUTN_LO S10_OUTP_HI S10_OUTN_HI S10_FORCE_CM VDD18 VSSA gigasphere_moa_stage4to17_tierC_1v8_sky130
+X_S11 S10_OUTP S10_OUTN S11_OUTP S11_OUTN VB_TAIL_18 VB_NCAS_18 VB_PCAS_18 S11_VB_PLOAD VB_REF_18 VCMO_18 VREFP_18 VREFN_18 VCM_18 REF_LO_18 REF_HI_18 PHI1_18 PHI1B_18 PHI1E_18 PHI1EB_18 PHI2_18 PHI2B_18 CLK_ODD S11_OUTP_LO S11_OUTN_LO S11_OUTP_HI S11_OUTN_HI S11_FORCE_CM VDD18 VSSA gigasphere_moa_stage4to17_tierC_1v8_sky130
+X_S12 S11_OUTP S11_OUTN S12_OUTP S12_OUTN VB_TAIL_18 VB_NCAS_18 VB_PCAS_18 S12_VB_PLOAD VB_REF_18 VCMO_18 VREFP_18 VREFN_18 VCM_18 REF_LO_18 REF_HI_18 PHI2_18 PHI2B_18 PHI2E_18 PHI2EB_18 PHI1_18 PHI1B_18 CLK_EVEN S12_OUTP_LO S12_OUTN_LO S12_OUTP_HI S12_OUTN_HI S12_FORCE_CM VDD18 VSSA gigasphere_moa_stage4to17_tierC_1v8_sky130
+X_S13 S12_OUTP S12_OUTN S13_OUTP S13_OUTN VB_TAIL_18 VB_NCAS_18 VB_PCAS_18 S13_VB_PLOAD VB_REF_18 VCMO_18 VREFP_18 VREFN_18 VCM_18 REF_LO_18 REF_HI_18 PHI1_18 PHI1B_18 PHI1E_18 PHI1EB_18 PHI2_18 PHI2B_18 CLK_ODD S13_OUTP_LO S13_OUTN_LO S13_OUTP_HI S13_OUTN_HI S13_FORCE_CM VDD18 VSSA gigasphere_moa_stage4to17_tierC_1v8_sky130
+X_S14 S13_OUTP S13_OUTN S14_OUTP S14_OUTN VB_TAIL_18 VB_NCAS_18 VB_PCAS_18 S14_VB_PLOAD VB_REF_18 VCMO_18 VREFP_18 VREFN_18 VCM_18 REF_LO_18 REF_HI_18 PHI2_18 PHI2B_18 PHI2E_18 PHI2EB_18 PHI1_18 PHI1B_18 CLK_EVEN S14_OUTP_LO S14_OUTN_LO S14_OUTP_HI S14_OUTN_HI S14_FORCE_CM VDD18 VSSA gigasphere_moa_stage4to17_tierC_1v8_sky130
+X_S15 S14_OUTP S14_OUTN S15_OUTP S15_OUTN VB_TAIL_18 VB_NCAS_18 VB_PCAS_18 S15_VB_PLOAD VB_REF_18 VCMO_18 VREFP_18 VREFN_18 VCM_18 REF_LO_18 REF_HI_18 PHI1_18 PHI1B_18 PHI1E_18 PHI1EB_18 PHI2_18 PHI2B_18 CLK_ODD S15_OUTP_LO S15_OUTN_LO S15_OUTP_HI S15_OUTN_HI S15_FORCE_CM VDD18 VSSA gigasphere_moa_stage4to17_tierC_1v8_sky130
+X_S16 S15_OUTP S15_OUTN S16_OUTP S16_OUTN VB_TAIL_18 VB_NCAS_18 VB_PCAS_18 S16_VB_PLOAD VB_REF_18 VCMO_18 VREFP_18 VREFN_18 VCM_18 REF_LO_18 REF_HI_18 PHI2_18 PHI2B_18 PHI2E_18 PHI2EB_18 PHI1_18 PHI1B_18 CLK_EVEN S16_OUTP_LO S16_OUTN_LO S16_OUTP_HI S16_OUTN_HI S16_FORCE_CM VDD18 VSSA gigasphere_moa_stage4to17_tierC_1v8_sky130
+X_S17 S16_OUTP S16_OUTN S17_OUTP S17_OUTN VB_TAIL_18 VB_NCAS_18 VB_PCAS_18 S17_VB_PLOAD VB_REF_18 VCMO_18 VREFP_18 VREFN_18 VCM_18 REF_LO_18 REF_HI_18 PHI1_18 PHI1B_18 PHI1E_18 PHI1EB_18 PHI2_18 PHI2B_18 CLK_ODD S17_OUTP_LO S17_OUTN_LO S17_OUTP_HI S17_OUTN_HI S17_FORCE_CM VDD18 VSSA gigasphere_moa_stage4to17_tierC_1v8_sky130
 X_S18 S17_OUTP S17_OUTN REF_M REF_Z REF_P S18_OUTP_M S18_OUTN_M S18_OUTP_Z S18_OUTN_Z S18_OUTP_P S18_OUTN_P CLK_EVEN VDD18 VSSA gigasphere_optA_stage18_flash_sky130
 .ends gigasphere_pipeline_18stage_moa_sky130
