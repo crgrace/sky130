@@ -108,7 +108,11 @@ def build_ota_1v8_strip(
     nw_e = R["nwell_enc"]
     add_rect(top, w_m5["xmin"] - 2.2 - nw_e - 0.5, y_pmos - 1.3 - nw_e - 0.5,
              w_m6["xmax"] + 2.2 + nw_e + 0.5, y_pmos_top + 1.3 + nw_e + 0.5, L["nwell"])
-    # NO HVI -> 100% 1.8 V thin-oxide (nfet_01v8 / pfet_01v8)!
+    # LVTN (125, 44) over NMOS & PMOS OTA strips -> low-Vt (nfet/pfet_01v8_lvt) for -200C cryo headroom!
+    LVTN_LAYER = (125, 44)
+    add_rect(top, w_m3["xmin"] - 0.30, y_nmos - 0.30, w_m4["xmax"] + 0.30, y_nmos_top + 0.30, LVTN_LAYER)
+    add_rect(top, w_m5["xmin"] - 0.30, y_pmos - 0.30, w_m6["xmax"] + 0.30, y_pmos_top + 0.30, LVTN_LAYER)
+    # NO HVI -> 100% 1.8 V thin-oxide LVT!
 
     rail_w = 3.00
     y_bot0 = snap(y_nmos - 2.6)
@@ -167,15 +171,15 @@ def build_ota_1v8_strip(
 
     m1_w_tot = snap(2.0 * m1_i["w_total_um"])
     sp_txt = f""".subckt {cell_name} VDD18 VSSA INP INN OUTP OUTN VB_TAIL VB_NCAS VB_PCAS VB_PLOAD
-M9 VTAIL VB_TAIL VSSA VSSA sky130_fd_pr__nfet_01v8 L={m9_i['l_um']:.4f} W={m9_i['w_total_um']:.4f}
-M1 NCASP INP VTAIL VSSA sky130_fd_pr__nfet_01v8 L={m1_i['l_um']:.4f} W={m1_w_tot:.4f}
-M2 NCASN INN VTAIL VSSA sky130_fd_pr__nfet_01v8 L={m1_i['l_um']:.4f} W={m1_w_tot:.4f}
-M3 OUTN VB_NCAS NCASP VSSA sky130_fd_pr__nfet_01v8 L={m3_i['l_um']:.4f} W={m3_i['w_total_um']:.4f}
-M4 OUTP VB_NCAS NCASN VSSA sky130_fd_pr__nfet_01v8 L={m3_i['l_um']:.4f} W={m3_i['w_total_um']:.4f}
-M5 OUTN VB_PCAS PCASP VDD18 sky130_fd_pr__pfet_01v8 L={m5_i['l_um']:.4f} W={m5_i['w_total_um']:.4f}
-M6 OUTP VB_PCAS PCASN VDD18 sky130_fd_pr__pfet_01v8 L={m5_i['l_um']:.4f} W={m5_i['w_total_um']:.4f}
-M7 PCASP VB_PLOAD VDD18 VDD18 sky130_fd_pr__pfet_01v8 L={m7_i['l_um']:.4f} W={m7_i['w_total_um']:.4f}
-M8 PCASN VB_PLOAD VDD18 VDD18 sky130_fd_pr__pfet_01v8 L={m7_i['l_um']:.4f} W={m7_i['w_total_um']:.4f}
+M9 VTAIL VB_TAIL VSSA VSSA sky130_fd_pr__nfet_01v8_lvt L={m9_i['l_um']:.4f} W={m9_i['w_total_um']:.4f}
+M1 NCASP INP VTAIL VSSA sky130_fd_pr__nfet_01v8_lvt L={m1_i['l_um']:.4f} W={m1_w_tot:.4f}
+M2 NCASN INN VTAIL VSSA sky130_fd_pr__nfet_01v8_lvt L={m1_i['l_um']:.4f} W={m1_w_tot:.4f}
+M3 OUTN VB_NCAS NCASP VSSA sky130_fd_pr__nfet_01v8_lvt L={m3_i['l_um']:.4f} W={m3_i['w_total_um']:.4f}
+M4 OUTP VB_NCAS NCASN VSSA sky130_fd_pr__nfet_01v8_lvt L={m3_i['l_um']:.4f} W={m3_i['w_total_um']:.4f}
+M5 OUTN VB_PCAS PCASP VDD18 sky130_fd_pr__pfet_01v8_lvt L={m5_i['l_um']:.4f} W={m5_i['w_total_um']:.4f}
+M6 OUTP VB_PCAS PCASN VDD18 sky130_fd_pr__pfet_01v8_lvt L={m5_i['l_um']:.4f} W={m5_i['w_total_um']:.4f}
+M7 PCASP VB_PLOAD VDD18 VDD18 sky130_fd_pr__pfet_01v8_lvt L={m7_i['l_um']:.4f} W={m7_i['w_total_um']:.4f}
+M8 PCASN VB_PLOAD VDD18 VDD18 sky130_fd_pr__pfet_01v8_lvt L={m7_i['l_um']:.4f} W={m7_i['w_total_um']:.4f}
 .ends {cell_name}
 """
     return top, sp_txt
@@ -420,6 +424,11 @@ def build_stage_tierC_1v8() -> tuple[Path, Path]:
         px, py = pins_top["SUBADC"][dnet]
         add_m4_v(snap(px + sub_x_offset.get(dnet, 0.0)), y_dig_bot, py, 0.40)
 
+    # Add LVTN (125, 44) over SW and CMFB too -> eliminates -200C mid-rail 1.8V TGATE dead zone!
+    LVTN_LAYER = (125, 44)
+    add_rect(top, snap(r_sw.dxmin - 0.30), snap(r_sw.dymin - 0.30), snap(r_sw.dxmax + 0.30), snap(r_sw.dymax + 0.30), LVTN_LAYER)
+    add_rect(top, snap(r_cmfb.dxmin - 0.30), snap(r_cmfb.dymin - 0.30), snap(r_cmfb.dxmax + 0.30), snap(r_cmfb.dymax + 0.30), LVTN_LAYER)
+
     gds_out.parent.mkdir(parents=True, exist_ok=True)
     top.write_gds(gds_out)
 
@@ -447,11 +456,12 @@ def build_stage_tierC_1v8() -> tuple[Path, Path]:
                         sh.insert(kdb.Text("VDD18", t.trans))
     ly.write(str(gds_out))
 
-    # Convert CMFB / SW / CTRL golden SPICE from g5v0d10v5/VDDA3P3 -> 01v8/VDD18
-    def _to_1v8(txt: str) -> str:
+    # Convert CMFB / SW -> 01v8_lvt (cryo TGATE dead-zone free!) and CTRL -> standard 01v8
+    def _to_1v8(txt: str, lvt: bool = False) -> str:
+        suf = "_lvt" if lvt else ""
         return (
-            txt.replace("sky130_fd_pr__nfet_g5v0d10v5", "sky130_fd_pr__nfet_01v8")
-               .replace("sky130_fd_pr__pfet_g5v0d10v5", "sky130_fd_pr__pfet_01v8")
+            txt.replace("sky130_fd_pr__nfet_g5v0d10v5", f"sky130_fd_pr__nfet_01v8{suf}")
+               .replace("sky130_fd_pr__pfet_g5v0d10v5", f"sky130_fd_pr__pfet_01v8{suf}")
                .replace("VDDA3P3", "VDD18")
         )
 
@@ -464,13 +474,13 @@ def build_stage_tierC_1v8() -> tuple[Path, Path]:
         "VDD18", "VSSA",
     ]
     sp_txt = "\n".join([
-        f"* Golden LVS Schematic — {name} (Exp #2: 1.8V Thin-Oxide Tier-D MoA Stage)",
+        f"* Golden LVS Schematic — {name} (Exp #2: 1.8V Cryo-Proof LVT Tier-C MoA Stage)",
         ota_sp.strip(), "",
-        _to_1v8(cmfb_sp).strip(), "",
+        _to_1v8(cmfb_sp, lvt=True).strip(), "",
         mim_sp.strip(), "",
-        _to_1v8(sw_sp).strip(), "",
+        _to_1v8(sw_sp, lvt=True).strip(), "",
         sub_sp.strip(), "",
-        _to_1v8(ctrl_sp).strip(), "",
+        _to_1v8(ctrl_sp, lvt=False).strip(), "",
         f".subckt {name} " + " ".join(top_ports),
         f"XOTA VDD18 VSSA VSUM_N VSUM_P OUTP OUTN VB_TAIL VB_NCAS VB_PCAS VB_PLOAD {name}_ota",
         f"XCMFB OUTP OUTN VB_PLOAD VCMO VB_REF PHI1 PHI1B PHI2 PHI2B VDD18 VSSA {name}_cmfb",

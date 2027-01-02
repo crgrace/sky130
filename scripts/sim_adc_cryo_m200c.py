@@ -83,9 +83,9 @@ def solve_1v8_bias_temp(i_tail_ua: float, temp_c: float) -> dict:
 VDD18 vdd 0 DC 1.8
 VSS vss 0 DC 0
 In vdd vbt DC {i_t/4.0:.6e}
-XMn vbt vbt vss vss sky130_fd_pr__nfet_01v8 W=4.0 L=0.30 nf=2
+XMn vbt vbt vss vss sky130_fd_pr__nfet_01v8_lvt W=4.0 L=0.50 nf=2
 Ip vbp vss DC {0.5*i_t/4.0:.6e}
-XMp vbp vbp vdd vdd sky130_fd_pr__pfet_01v8 W=8.0 L=0.30 nf=2
+XMp vbp vbp vdd vdd sky130_fd_pr__pfet_01v8_lvt W=8.0 L=0.50 nf=2
 .control
 op
 print v(vbt) > {out_f}
@@ -215,7 +215,7 @@ def main() -> None:
         ("S1_TierA_3v3",   SCRATCH / "gigasphere_moa_stage1_tierA_sky130_pex_ccc.spice",            200e-15, b33, False, 0.20),
         ("S2_TierB_3v3",   SCRATCH / "gigasphere_moa_stage2_tierB_sky130_pex_ccc.spice",            120e-15, b33, False, 0.20),
         ("S3_1xHandoff",   SCRATCH / "gigasphere_moa_stage3_tierB_1x_handoff_sky130_pex_ccc.spice",  85e-15, b33, False, 0.20),
-        ("S4to17_TierC18", SCRATCH / "gigasphere_moa_stage9to17_tierD_1v8_sky130_pex_ccc.spice",     85e-15, b18, True,  0.15),
+        ("S4to17_TierC18", SCRATCH / "gigasphere_moa_stage4to17_tierC_1v8_sky130_pex_ccc.spice",    85e-15, b18, True,  0.15),
     ]
     tasks = []
     for _, sp, cl, b, is18, dv in stages:
