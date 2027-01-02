@@ -24,6 +24,9 @@ XMN_AMN AMON_N AMON_EN VON VSSA sky130_fd_pr__nfet_g5v0d10v5 w=8 l=0.5
 XMN_FC0 FC1_B0 FC_SEL0 VCM_MID VSSA sky130_fd_pr__nfet_g5v0d10v5 w=8 l=0.5
 XMN_FC1 FC1_B1 FC_SEL1 VCM_MID VSSA sky130_fd_pr__nfet_g5v0d10v5 w=16 l=0.5
 XMN_FC2 FC1_B2 FC_SEL2 VCM_MID VSSA sky130_fd_pr__nfet_g5v0d10v5 w=32 l=0.5
+XMN_F20 FC2_B0 FC_SEL0 N_B2AN VSSA sky130_fd_pr__nfet_g5v0d10v5 w=8 l=0.5
+XMN_F21 FC2_B1 FC_SEL1 N_B2AN VSSA sky130_fd_pr__nfet_g5v0d10v5 w=16 l=0.5
+XMN_F22 FC2_B2 FC_SEL2 N_B2AN VSSA sky130_fd_pr__nfet_g5v0d10v5 w=32 l=0.5
 XMP_B1_1 N1_1 N1_1 VDDA3P3 VDDA3P3 sky130_fd_pr__pfet_g5v0d10v5 w=40 l=0.8
 XMP_B1_2 N1_2 N1_1 VDDA3P3 VDDA3P3 sky130_fd_pr__pfet_g5v0d10v5 w=40 l=0.8
 XMP_B1_CL N1_2 PDNB VDDA3P3 VDDA3P3 sky130_fd_pr__pfet_g5v0d10v5 w=8 l=0.5
@@ -39,31 +42,37 @@ XMP_CM_2 VCMFB NCM_D VDDA3P3 VDDA3P3 sky130_fd_pr__pfet_g5v0d10v5 w=16 l=0.6
 XMP_CM_CL VCMFB PDNB VDDA3P3 VDDA3P3 sky130_fd_pr__pfet_g5v0d10v5 w=8 l=0.5
 XMP_AMP AMON_P AMON_ENB VOP VDDA3P3 sky130_fd_pr__pfet_g5v0d10v5 w=8 l=0.5
 XMP_AMN AMON_N AMON_ENB VON VDDA3P3 sky130_fd_pr__pfet_g5v0d10v5 w=8 l=0.5
-XR1_1 VIN N_B1A VSSA sky130_fd_pr__res_xhigh_po_1p41 l=6.3
-XR2_1 N_B1A B1_INN VSSA sky130_fd_pr__res_xhigh_po_1p41 l=1.25
-XR3_1 N_B1A VB1 VSSA sky130_fd_pr__res_xhigh_po_1p41 l=9.45
-XR1_2P VB1 N_B2AP VSSA sky130_fd_pr__res_xhigh_po_1p41 l=4.55
-XR2_2P N_B2AP B2_MP VSSA sky130_fd_pr__res_xhigh_po_1p41 l=1.05
-XR3_2P N_B2AP VOP VSSA sky130_fd_pr__res_xhigh_po_1p41 l=10.95
-XR1_2N VCM_MID N_B2AN VSSA sky130_fd_pr__res_xhigh_po_1p41 l=4.55
-XR2_2N N_B2AN B2_MN VSSA sky130_fd_pr__res_xhigh_po_1p41 l=1.05
-XR3_2N N_B2AN VON VSSA sky130_fd_pr__res_xhigh_po_1p41 l=10.95
+XR1_1 VIN N_B1A VSSA sky130_fd_pr__res_xhigh_po_1p41 l=4.9
+XR2_1 N_B1A B1_INN VSSA sky130_fd_pr__res_xhigh_po_1p41 l=0.95
+XR3_1 N_B1A VB1 VSSA sky130_fd_pr__res_xhigh_po_1p41 l=7.35
+XR1_2P VB1 N_B2AP VSSA sky130_fd_pr__res_xhigh_po_1p41 l=3.55
+XR2_2P N_B2AP B2_MP VSSA sky130_fd_pr__res_xhigh_po_1p41 l=0.8
+XR3_2P N_B2AP VOP VSSA sky130_fd_pr__res_xhigh_po_1p41 l=8.55
+XR1_2N VCM_MID N_B2AN VSSA sky130_fd_pr__res_xhigh_po_1p41 l=3.55
+XR2_2N N_B2AN B2_MN VSSA sky130_fd_pr__res_xhigh_po_1p41 l=0.8
+XR3_2N N_B2AN VON VSSA sky130_fd_pr__res_xhigh_po_1p41 l=8.55
 XRCM1 VOP VCM_S VSSA sky130_fd_pr__res_xhigh_po_1p41 l=28.2
 XRCM2 VON VCM_S VSSA sky130_fd_pr__res_xhigh_po_1p41 l=28.2
 XRZ1 N1_2 N1_RZ VSSA sky130_fd_pr__res_xhigh_po_1p41 l=0.5
 XRZP N2_1 N2_RZP VSSA sky130_fd_pr__res_xhigh_po_1p41 l=0.5
 XRZN N2_2 N2_RZN VSSA sky130_fd_pr__res_xhigh_po_1p41 l=0.5
-XC1_1_BASE VCM_MID N_B1A sky130_fd_pr__cap_mim_m3_1 w=27.2 l=27.2
+XC1_1_BASE VCM_MID N_B1A sky130_fd_pr__cap_mim_m3_1 w=22.8 l=22.8
 XC1_1_B0 FC1_B0 N_B1A sky130_fd_pr__cap_mim_m3_1 w=10.2 l=10.2
 XC1_1_B1 FC1_B1 N_B1A sky130_fd_pr__cap_mim_m3_1 w=14.5 l=14.5
 XC1_1_B2 FC1_B2 N_B1A sky130_fd_pr__cap_mim_m3_1 w=20.5 l=20.5
-XC2_1 VB1 B1_INN sky130_fd_pr__cap_mim_m3_1 w=17.3 l=17.3
-XC1_2D N_B2AN N_B2AP sky130_fd_pr__cap_mim_m3_1 w=29.9 l=29.9
-XC2_2P VOP B2_MP sky130_fd_pr__cap_mim_m3_1 w=12.25 l=12.25
-XC2_2N VON B2_MN sky130_fd_pr__cap_mim_m3_1 w=12.25 l=12.25
+XC2_1 VB1 B1_INN sky130_fd_pr__cap_mim_m3_1 w=16 l=16
+XC1_2D_BASE N_B2AN N_B2AP sky130_fd_pr__cap_mim_m3_1 w=24.5 l=24.5
+XC1_2D_B0 FC2_B0 N_B2AP sky130_fd_pr__cap_mim_m3_1 w=9.2 l=9.2
+XC1_2D_B1 FC2_B1 N_B2AP sky130_fd_pr__cap_mim_m3_1 w=13 l=13
+XC1_2D_B2 FC2_B2 N_B2AP sky130_fd_pr__cap_mim_m3_1 w=18.4 l=18.4
+XC2_2P VOP B2_MP sky130_fd_pr__cap_mim_m3_1 w=11.4 l=11.4
+XC2_2N VON B2_MN sky130_fd_pr__cap_mim_m3_1 w=11.4 l=11.4
 XCC1 VB1 N1_RZ sky130_fd_pr__cap_mim_m3_1 w=15.8 l=15.8
 XCCP VOP N2_RZP sky130_fd_pr__cap_mim_m3_1 w=16.6 l=16.6
 XCCN VON N2_RZN sky130_fd_pr__cap_mim_m3_1 w=16.6 l=16.6
 XCCM1 VCM_S VOP sky130_fd_pr__cap_mim_m3_1 w=11.2 l=11.2
 XCCM2 VCM_S VON sky130_fd_pr__cap_mim_m3_1 w=11.2 l=11.2
+XCKB_DIFF VON VOP sky130_fd_pr__cap_mim_m3_1 w=38.7 l=38.7
+XCKB_CMP VSSA VOP sky130_fd_pr__cap_mim_m3_1 w=31.6 l=31.6
+XCKB_CMN VSSA VON sky130_fd_pr__cap_mim_m3_1 w=31.6 l=31.6
 .ends gigasphere_aaf_bessel4_s2d_sky130

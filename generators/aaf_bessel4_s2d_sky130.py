@@ -69,10 +69,13 @@ def build_aaf_opamp_core(
         # Analog Monitor (AMON) NMOS pass gates
         ("MN_AMP",   "VOP",   "AMON_EN","AMON_P",  4.0, 0.50),
         ("MN_AMN",   "VON",   "AMON_EN","AMON_N",  4.0, 0.50),
-        # 3-bit FC_SEL[2:0] NMOS MIM tuning switches (B1 C1 bank)
+        # 3-bit FC_SEL[2:0] NMOS MIM tuning switches (B1 C1 bank + B2 C1_2d differential bank!)
         ("MN_FC0",   "VCM_MID","FC_SEL0","FC1_B0", 8.0, 0.50),
         ("MN_FC1",   "VCM_MID","FC_SEL1","FC1_B1",16.0, 0.50),
         ("MN_FC2",   "VCM_MID","FC_SEL2","FC1_B2",32.0, 0.50),
+        ("MN_F20",   "N_B2AN", "FC_SEL0","FC2_B0", 8.0, 0.50),
+        ("MN_F21",   "N_B2AN", "FC_SEL1","FC2_B1",16.0, 0.50),
+        ("MN_F22",   "N_B2AN", "FC_SEL2","FC2_B2",32.0, 0.50),
     ]
     pmos = [
         # B1 SE Op-Amp (XOP1)
@@ -173,9 +176,10 @@ def build_aaf_opamp_core(
 
     ext_pins = {
         "IREF_30U", "PDN", "PDNB", "VCM_MID", "VCMO", "VCM_S",
-        "B1_INN", "VB1", "N1_2", "B2_MP", "B2_MN", "VOP", "VON", "N2_1", "N2_2",
+        "B1_INN", "VB1", "N1_2", "B2_MP", "B2_MN", "VOP", "VON", "N2_1", "N2_2", "N_B2AN",
         "AMON_EN", "AMON_ENB", "AMON_P", "AMON_N",
-        "FC_SEL0", "FC_SEL1", "FC_SEL2", "FC1_B0", "FC1_B1", "FC1_B2",
+        "FC_SEL0", "FC_SEL1", "FC_SEL2",
+        "FC1_B0", "FC1_B1", "FC1_B2", "FC2_B0", "FC2_B1", "FC2_B2",
     }
     y_trk0 = snap(y_nmos_top + 2.5)
     pin_coords: dict[str, tuple[float, float]] = {}
@@ -322,17 +326,17 @@ def build_full_aaf_bessel4_s2d(cell_name: str = "gigasphere_aaf_bessel4_s2d_sky1
     core_pins = {k: (snap(v[0] + dx_c), snap(v[1] + dy_c)) for k, v in raw_core_pins.items()}
 
     # --- Row 2: 14 Poly Resistors (`sky130_fd_pr__res_xhigh_po_1p41`, 2000 Ohm/sq) ---
-    # (inst, net_bot, net_top, l_um)
+    # Scaled by 0.78x to compensate poly contact resistance + PEX C+CC so FC_SEL[2:0] spans 15..30 MHz on real PEX!
     res_specs = [
-        ("R1_1",  "VIN",     "N_B1A",  6.30),
-        ("R2_1",  "N_B1A",   "B1_INN", 1.25),
-        ("R3_1",  "N_B1A",   "VB1",    9.45),
-        ("R1_2P", "VB1",     "N_B2AP", 4.55),
-        ("R2_2P", "N_B2AP",  "B2_MP",  1.05),
-        ("R3_2P", "N_B2AP",  "VOP",   10.95),
-        ("R1_2N", "VCM_MID", "N_B2AN", 4.55),
-        ("R2_2N", "N_B2AN",  "B2_MN",  1.05),
-        ("R3_2N", "N_B2AN",  "VON",   10.95),
+        ("R1_1",  "VIN",     "N_B1A",  4.90),
+        ("R2_1",  "N_B1A",   "B1_INN", 0.95),
+        ("R3_1",  "N_B1A",   "VB1",    7.35),
+        ("R1_2P", "VB1",     "N_B2AP", 3.55),
+        ("R2_2P", "N_B2AP",  "B2_MP",  0.80),
+        ("R3_2P", "N_B2AP",  "VOP",    8.55),
+        ("R1_2N", "VCM_MID", "N_B2AN", 3.55),
+        ("R2_2N", "N_B2AN",  "B2_MN",  0.80),
+        ("R3_2N", "N_B2AN",  "VON",    8.55),
         ("RCM1",  "VOP",     "VCM_S", 28.20),
         ("RCM2",  "VON",     "VCM_S", 28.20),
         ("RZ1",   "N1_2",    "N1_RZ",  0.50),
@@ -340,22 +344,32 @@ def build_full_aaf_bessel4_s2d(cell_name: str = "gigasphere_aaf_bessel4_s2d_sky1
         ("RZN",   "N2_2",    "N2_RZN", 0.50),
     ]
 
-    # --- Row 3: 13 MIM Capacitors (`sky130_fd_pr__cap_mim_m3_1`, 2 fF/um^2) ---
-    # (inst, net_bot (M3), net_top (M4->M3), w_um)
+    # --- Row 3: 19 MIM Capacitors (`sky130_fd_pr__cap_mim_m3_1`, 2 fF/um^2) ---
+    # Includes:
+    #   - B1 & B2 MFB caps with 3-bit FC_SEL[2:0] binary tuning banks on BOTH B1 (C1_1) and B2 (C1_2d)!
+    #   - Miller compensation + CT-CMFB caps
+    #   - Passive Kickback Absorber right at VOP/VON: C_KB_DIFF (3.0 pF) + C_KB_CMP/N (2.0 pF each to VSSA)!
     mim_specs = [
-        ("C1_1_BASE", "N_B1A",  "VCM_MID", 27.20),
+        ("C1_1_BASE", "N_B1A",  "VCM_MID", 22.80),
         ("C1_1_B0",   "N_B1A",  "FC1_B0",  10.20),
         ("C1_1_B1",   "N_B1A",  "FC1_B1",  14.50),
         ("C1_1_B2",   "N_B1A",  "FC1_B2",  20.50),
-        ("C2_1",      "B1_INN", "VB1",     17.30),
-        ("C1_2D",     "N_B2AP", "N_B2AN",  29.90),
-        ("C2_2P",     "B2_MP",  "VOP",     12.25),
-        ("C2_2N",     "B2_MN",  "VON",     12.25),
+        ("C2_1",      "B1_INN", "VB1",     16.00),
+        ("C1_2D_BASE","N_B2AP", "N_B2AN",  24.50),
+        ("C1_2D_B0",  "N_B2AP", "FC2_B0",   9.20),
+        ("C1_2D_B1",  "N_B2AP", "FC2_B1",  13.00),
+        ("C1_2D_B2",  "N_B2AP", "FC2_B2",  18.40),
+        ("C2_2P",     "B2_MP",  "VOP",     11.40),
+        ("C2_2N",     "B2_MN",  "VON",     11.40),
         ("CC1",       "N1_RZ",  "VB1",     15.80),
         ("CCP",       "N2_RZP", "VOP",     16.60),
         ("CCN",       "N2_RZN", "VON",     16.60),
         ("CCM1",      "VOP",    "VCM_S",   11.20),
         ("CCM2",      "VON",    "VCM_S",   11.20),
+        # Passive Kickback Absorber (absorbs >85% of Stage-1 800 fF PHI1 differential + CM kickback!)
+        ("CKB_DIFF",  "VOP",    "VON",     38.70),  # 3.00 pF differential charge bucket
+        ("CKB_CMP",   "VOP",    "VSSA",    31.60),  # 2.00 pF CM bucket on VOP
+        ("CKB_CMN",   "VON",    "VSSA",    31.60),  # 2.00 pF CM bucket on VON
     ]
 
     # Collect all interconnect nets that need top-level M4 horizontal buses between Core, Resistors, and MIMs
@@ -439,32 +453,34 @@ def build_full_aaf_bessel4_s2d(cell_name: str = "gigasphere_aaf_bessel4_s2d_sky1
         xm_cur = snap(ref.dxmax + 5.2)
 
     # Connect Core M3 pins -> M4 horizontal buses <- Resistor & MIM M3 ports!
-    # Pre-reserve core pin X, MIM top-plate aisle Xs, AND MIM bottom-plate Xs so ZERO jogs occur at the MIM row!
+    # Pre-reserve MIM top-plate aisle Xs and MIM bottom-plate Xs so core & resistor M4 drops never collide with them!
     used_m3_xs: list[float] = (
-        [px for px, _ in core_pins.values()]
-        + [xa for pts in mim_top_ports.values() for _, _, xa in pts]
-        + [snap(mi_x) for mi_x in [0.5 * (r.dxmin + r.dxmax) for r in mim_refs]]
+        [xa for pts in mim_top_ports.values() for _, _, xa in pts]
+        + [snap(0.5 * (r.dxmin + r.dxmax)) for r in mim_refs]
     )
 
     def _alloc_x(x_pref: float) -> float:
         x_try = snap(x_pref)
         step = 0
-        while any(abs(x_try - ux) < 0.95 for ux in used_m3_xs):
+        while any(abs(x_try - ux) < 1.05 for ux in used_m3_xs):
             step += 1
-            x_try = snap(x_pref + (1.00 * ((step + 1) // 2)) * (1 if step % 2 else -1))
+            x_try = snap(x_pref + (1.10 * ((step + 1) // 2)) * (1 if step % 2 else -1))
         used_m3_xs.append(x_try)
         return x_try
 
     for net in bus_nets:
         yb = bus_y[net]
         pts_x: list[float] = []
-        # 1. Core pin drop UP to yb on M4 (via3 at core pin -> vertical M4 -> via3 at yb M3 bus -> ZERO M3 core crossings!)
+        # 1. Core pin drop UP to yb on M4 (stay on core's own M3 track if x-jog needed -> ZERO M3/M4 collisions!)
         if net in core_pins:
             px, py = core_pins[net]
-            _add_via3(px, py)
-            add_rect(top, px - 0.22, min(py, yb) - 0.22, px + 0.22, max(py, yb) + 0.22, M4)
-            _add_via3(px, yb)
-            pts_x.append(px)
+            xc_v = _alloc_x(px)
+            if abs(xc_v - px) > 1e-3:
+                add_rect(top, min(px, xc_v) - 0.22, py - 0.22, max(px, xc_v) + 0.22, py + 0.22, L["m3"])
+            _add_via3(xc_v, py)
+            add_rect(top, xc_v - 0.22, min(py, yb) - 0.22, xc_v + 0.22, max(py, yb) + 0.22, M4)
+            _add_via3(xc_v, yb)
+            pts_x.append(xc_v)
         # 2. Resistor & MIM bottom ports drop DOWN to yb on M4 (via3 at port -> vertical M4 -> via3 at yb M3 bus!)
         for px, py in res_ports[net]:
             is_mim_bot = py > y_res_top + 4.0

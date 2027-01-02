@@ -112,7 +112,7 @@ quit
                 "p_mW": round(idd * 3.3e3, 3),
                 "i_uA": round(idd * 1e6, 3),
             }
-            print(f"  {tag:<26} | Gain={abs(h[0]):.3f}x | f_-3dB={fc:5.2f} MHz | AMON={abs(ha[0]):.3f}x | V_cmo={vcmo:.4f}V | P={idd*3.3e3:.3f}mW")
+            print(f"  {tag:<26} | Gain={abs(h[0]):.3f}x | f_-3dB={fc:5.2f} MHz | AMON={abs(ha[0]):.3f}x | V_cmo={vcmo:.4f}V | I_DD={idd*1e9:10.3f} nA ({idd*3.3e3:.3f}mW)")
     return res
 
 
