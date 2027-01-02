@@ -54,15 +54,15 @@ def build_aaf_opamp_core(
         ("MN_B1_T",  "VSSA",  "VBN1",  "N1_T",    16.0, 0.60),
         ("MN_B1_1",  "N1_T",  "B1_INN","N1_1",    48.0, 0.80),
         ("MN_B1_2",  "N1_T",  "VCM_MID","N1_2",   48.0, 0.80),
-        ("MN_B1_O",  "VSSA",  "VBN1",  "VB1",     40.0, 0.60),
-        # B2 FD S2D Op-Amp (XOP2) + CT-CMFB
+        ("MN_B1_O",  "VSSA",  "VBN1",  "VB1",     80.0, 0.60),
+        # B2 FD S2D Op-Amp (XOP2) + CT-CMFB (upgraded 960 uA/side output stage -> >250 V/us zero-slew 3.2Vppd step!)
         ("MN_B2_EN", "VBN",   "PDNB",  "VBN2",     4.0, 0.50),
         ("MN_B2_CL", "VSSA",  "PDN",   "VBN2",     4.0, 0.50),
-        ("MN_B2_T",  "VSSA",  "VBN2",  "N2_T",    28.0, 0.60),
+        ("MN_B2_T",  "VSSA",  "VBN2",  "N2_T",    32.0, 0.60),
         ("MN_B2_1",  "N2_T",  "B2_MN", "N2_1",    80.0, 0.80),
         ("MN_B2_2",  "N2_T",  "B2_MP", "N2_2",    80.0, 0.80),
-        ("MN_B2_OP", "VSSA",  "VBN2",  "VOP",     32.0, 0.60),
-        ("MN_B2_ON", "VSSA",  "VBN2",  "VON",     32.0, 0.60),
+        ("MN_B2_OP", "VSSA",  "VBN2",  "VOP",    128.0, 0.60),
+        ("MN_B2_ON", "VSSA",  "VBN2",  "VON",    128.0, 0.60),
         ("MN_CM_T",  "VSSA",  "VBN2",  "NCM_T",    8.0, 0.60),
         ("MN_CM_1",  "NCM_T", "VCMO",  "NCM_D",   12.0, 0.60),
         ("MN_CM_2",  "NCM_T", "VCM_S", "VCMFB",   12.0, 0.60),
@@ -82,14 +82,14 @@ def build_aaf_opamp_core(
         ("MP_B1_1",  "VDDA3P3","N1_1", "N1_1",    40.0, 0.80),
         ("MP_B1_2",  "VDDA3P3","N1_1", "N1_2",    40.0, 0.80),
         ("MP_B1_CL", "VDDA3P3","PDNB", "N1_2",     4.0, 0.50),
-        ("MP_B1_O",  "VDDA3P3","N1_2", "VB1",     96.0, 0.50),
+        ("MP_B1_O",  "VDDA3P3","N1_2", "VB1",    160.0, 0.50),
         # B2 FD S2D Op-Amp (XOP2) + CT-CMFB
         ("MP_B2_1",  "VDDA3P3","VCMFB","N2_1",    64.0, 0.80),
         ("MP_B2_2",  "VDDA3P3","VCMFB","N2_2",    64.0, 0.80),
         ("MP_B2_C1", "VDDA3P3","PDNB", "N2_1",     4.0, 0.50),
         ("MP_B2_C2", "VDDA3P3","PDNB", "N2_2",     4.0, 0.50),
-        ("MP_B2_OP", "VDDA3P3","N2_1", "VOP",     96.0, 0.50),
-        ("MP_B2_ON", "VDDA3P3","N2_2", "VON",     96.0, 0.50),
+        ("MP_B2_OP", "VDDA3P3","N2_1", "VOP",    192.0, 0.50),
+        ("MP_B2_ON", "VDDA3P3","N2_2", "VON",    192.0, 0.50),
         ("MP_CM_1",  "VDDA3P3","NCM_D","NCM_D",   12.0, 0.60),
         ("MP_CM_2",  "VDDA3P3","NCM_D","VCMFB",   12.0, 0.60),
         ("MP_CM_CL", "VDDA3P3","PDNB", "VCMFB",    4.0, 0.50),
@@ -326,9 +326,9 @@ def build_full_aaf_bessel4_s2d(cell_name: str = "gigasphere_aaf_bessel4_s2d_sky1
     core_pins = {k: (snap(v[0] + dx_c), snap(v[1] + dy_c)) for k, v in raw_core_pins.items()}
 
     # --- Row 2: 14 Poly Resistors (`sky130_fd_pr__res_xhigh_po_1p41`, 2000 Ohm/sq) ---
-    # Scaled by 0.78x to compensate poly contact resistance + PEX C+CC so FC_SEL[2:0] spans 15..30 MHz on real PEX!
+    # R1_1 co-optimized with CSA (C_f = 100 fF -> 1.08 V swing) so G_AAF,PEX = 3.00 V/V -> 3.24 Vpp-diff (90% ADC FS)!
     res_specs = [
-        ("R1_1",  "VIN",     "N_B1A",  4.90),
+        ("R1_1",  "VIN",     "N_B1A",  5.65),
         ("R2_1",  "N_B1A",   "B1_INN", 0.95),
         ("R3_1",  "N_B1A",   "VB1",    7.35),
         ("R1_2P", "VB1",     "N_B2AP", 3.55),
@@ -361,15 +361,15 @@ def build_full_aaf_bessel4_s2d(cell_name: str = "gigasphere_aaf_bessel4_s2d_sky1
         ("C1_2D_B2",  "N_B2AP", "FC2_B2",  18.40),
         ("C2_2P",     "B2_MP",  "VOP",     11.40),
         ("C2_2N",     "B2_MN",  "VON",     11.40),
-        ("CC1",       "N1_RZ",  "VB1",     15.80),
-        ("CCP",       "N2_RZP", "VOP",     16.60),
-        ("CCN",       "N2_RZN", "VON",     16.60),
+        ("CC1",       "N1_RZ",  "VB1",     11.50),
+        ("CCP",       "N2_RZP", "VOP",     11.50),
+        ("CCN",       "N2_RZN", "VON",     11.50),
         ("CCM1",      "VOP",    "VCM_S",   11.20),
         ("CCM2",      "VON",    "VCM_S",   11.20),
-        # Passive Kickback Absorber (absorbs >85% of Stage-1 800 fF PHI1 differential + CM kickback!)
-        ("CKB_DIFF",  "VOP",    "VON",     38.70),  # 3.00 pF differential charge bucket
-        ("CKB_CMP",   "VOP",    "VSSA",    31.60),  # 2.00 pF CM bucket on VOP
-        ("CKB_CMN",   "VON",    "VSSA",    31.60),  # 2.00 pF CM bucket on VON
+        # Co-optimized Passive Kickback Absorber (1.0 pF diff + 2x 0.6 pF CM: absorbs kickback while preserving >260 V/us slew!)
+        ("CKB_DIFF",  "VOP",    "VON",     22.40),  # 1.00 pF differential charge bucket
+        ("CKB_CMP",   "VOP",    "VSSA",    17.30),  # 0.60 pF CM bucket on VOP
+        ("CKB_CMN",   "VON",    "VSSA",    17.30),  # 0.60 pF CM bucket on VON
     ]
 
     # Collect all interconnect nets that need top-level M4 horizontal buses between Core, Resistors, and MIMs

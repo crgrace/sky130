@@ -2,18 +2,18 @@
 
 Programmatic SKY130 circuit & layout generators for parallel **SKY130 ↔ TSMC 180nm** analog IC development, featuring the **GigaSphere 18-stage `K = 3` Dual-Domain (`3.3 V` + `1.8 V LVT`) Pipelined ADC**.
 
-## Current Milestone Summary (`K = 3` 18-Stage MoA Channel)
+## Current Milestone Summary (Complete HPGe Front-End + `K = 3` 18-Stage MoA ADC Channel)
 
+- **HPGe 2-Stage CSA + Replica Dummy CSA (`generators/csa_sky130.py`):**
+  - `gigasphere_csa_sky130` (`268.54 × 137.49 µm`, `0` DRC, **LVS PASS**, C+CC & R+C+CC PEX): 2-stage NMOS-input ABBA common-centroid folded-cascode + rail-to-rail PMOS CS CSA (`C_F = 100 fF`, `99.0 dB` DC gain, `1.88 ns` rise time, **`529 / 469 e⁻ rms` ENC = `3.53 keV` FWHM @ `1.332 MeV` $^{60}\text{Co}$** at `−200 °C` / `73 K`, `0.70 nA` in `PDN_CH = 1`).
+  - `gigasphere_csa_dummy_ref_sky130` (`208.32 × 175.09 µm`, `0` DRC, **LVS PASS**, C+CC PEX): shared 1-per-8ch replica CSA + programmable `±I_SHIFT` bipolar baseline offset (`+6 dB` unipolar ADC range recovery) + `RC` filter + unity-gain buffer (`0.86 mW/ch`, `+0.4 e⁻` quadrature noise impact).
+- **Co-Optimized 4th-Order Bessel-Thomson S2D AAF (`generators/aaf_bessel4_s2d_sky130.py`):**
+  - `gigasphere_aaf_bessel4_s2d_sky130` (`402.30 × 214.09 µm`, `0` DRC, **LVS PASS**, C+CC PEX): `G_0 = 3.007 V/V`, `> 260 V/µs` output stage + `1.0 pF` diff / `2× 0.6 pF` CM kickback absorber, 3-bit `FC_SEL[2:0]`, `AMON_EN` tap, `0.58 nA` in `PDN_CH = 1`.
 - **Full 18-Stage Channel (`generators/pipeline_18stage_moa_sky130.py`):** **`4147.89 × 639.42 µm` (`2.652 mm²`)**, **0 KLayout `sky130A_mr.drc`** violations, **strict hierarchical Magic + Netgen LVS PASS**.
-- **Cryo-Proof (`−200°C` / `73 K`):** `1.8 V` back-end (`S4–S17` Tier-C + `vref18_buf` + `ch_pdn_bias_mux` 1.8 V bank) uses `LVTN (125, 44)` + full CMOS TGATEs (`7.52 mW` core / `8.06 mW` w/ ref buf, `12.00 b` Phase-B ENOB, `83.0 dB` SFDR at `−200°C` on real Magic C+CC PEX).
-- **SPI Dynamic Biasing & Per-Channel Powerdown:**
-  - `gigasphere_dyn_bias_ctrl_sky130` (`417.19 × 72.64 µm`, `0` DRC, LVS PASS): 4-tap starved-inverter one-shot (`1.84 / 2.92 / 4.28 / 5.22 ns`) + SPI mode decoder (`SLEEP_EN`, `BOOST_EN`, `BOOST_PW[1:0]`, `REF18_BUF_EN`, `PDN_CH`).
-  - `gigasphere_tierA_telescopic_ota_dyn_sky130` (`198.32 × 107.04 µm`, `0` DRC, LVS PASS): symmetrically-gated 3-leg (`20/45/35%`) `M9 + M7/M8` dynamic OTA (`−66.3%` OTA power in Mode `11`, `2.74 nA` in `PDN_CH = 1`).
-  - `gigasphere_ch_pdn_bias_mux_sky130` (`146.28 × 38.44 µm`, `0` DRC, LVS PASS): per-channel `3.3 V` + `1.8 V LVT` bias-tap TGATE disconnect & rail-clamp mux; full 18-stage channel `PDN_CH = 1` leakage = **`0.230 µW`** (`42,586×` cut vs `9.8 mW` active).
-  - `gigasphere_vref18_buf_sky130` (`163.07 × 67.49 µm`, `0` DRC, LVS PASS): internal defeat-able `1.8 V` reference buffer (`< 1 mV` DC error from `+27°C` to `−200°C`, `0.003 nA` Hi-Z defeat).
 
 ## Documentation
 
+- [HPGe CSA Trade-Offs, Layout & Full-Chain Co-Simulation Report](docs/CSA_AND_FULL_CHAIN_REPORT.md)
 - [Power Architecture, SPI Dynamic-Bias Control & Per-Channel Powerdown Spec](docs/GIGASPHERE_POWER_AND_SPI_SPEC.md)
 - [Analog Layout Playbook](docs/ANALOG_LAYOUT_PLAYBOOK.md)
 - [QFN-88 Padring & Multi-Channel Package Plan](docs/QFN88_PADRING_SPEC.md)

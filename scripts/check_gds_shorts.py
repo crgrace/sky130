@@ -37,6 +37,7 @@ def check_m3_m4_shorts(gds_path: Path, alias_groups: list[set[str]] | None = Non
     l_m3 = ly.find_layer(70, 20)
     l_v3 = ly.find_layer(70, 44)
     l_m4 = ly.find_layer(71, 20)
+    l_capm = ly.find_layer(89, 44)
     l_m3l = ly.find_layer(70, 5)
     l_m4l = ly.find_layer(71, 5)
 
@@ -44,7 +45,11 @@ def check_m3_m4_shorts(gds_path: Path, alias_groups: list[set[str]] | None = Non
         return []
 
     r_m3 = list(kdb.Region(top.begin_shapes_rec(l_m3)).merged().each()) if l_m3 is not None else []
-    r_v3 = list(kdb.Region(top.begin_shapes_rec(l_v3)).merged().each()) if l_v3 is not None else []
+    reg_v3 = kdb.Region(top.begin_shapes_rec(l_v3)).merged() if l_v3 is not None else kdb.Region()
+    if l_capm is not None:
+        # In SKY130 `cap_mim_m3_1`, `via3` over `capm (89, 44)` contacts `capm` to `M4`, NOT `M3`!
+        reg_v3 = reg_v3 - kdb.Region(top.begin_shapes_rec(l_capm)).merged()
+    r_v3 = list(reg_v3.each())
     r_m4 = list(kdb.Region(top.begin_shapes_rec(l_m4)).merged().each()) if l_m4 is not None else []
 
     parent = list(range(len(r_m3) + len(r_m4)))

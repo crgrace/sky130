@@ -172,14 +172,21 @@ Driven directly by `gigasphere_dyn_bias_ctrl_sky130_pex_ccc.spice` at `65 MS/s` 
 
 ---
 
-## 7. 4th-Order Bessel-Thomson Anti-Aliasing Filter + S2D Driver (`gigasphere_aaf_bessel4_s2d_sky130`)
+## 7. Co-Optimized 4th-Order Bessel-Thomson Anti-Aliasing Filter + S2D Driver (`gigasphere_aaf_bessel4_s2d_sky130`)
 
-- **Topology:** Complete wired two-stage Multiple-Feedback (MFB) 4th-order Bessel-Thomson filter with **Single-Ended-to-Differential (S2D) conversion in Stage 2** (`B1` SE inverting MFB $f_{0,1} = 28.60\text{ MHz}, Q_1 = 0.5219, H_{0,1} = -1.50$; `B2` FD S2D MFB $f_{0,2} = 32.07\text{ MHz}, Q_2 = 0.8055, H_{0,2} = -2.40 \implies +3.60\text{ V/V}$ total).
+- **Topology:** Complete wired two-stage Multiple-Feedback (MFB) 4th-order Bessel-Thomson filter with **Single-Ended-to-Differential (S2D) conversion in Stage 2**, co-optimized with `gigasphere_csa_sky130` (`R1_1 = 5.65 µm` $\implies G_0 = \mathbf{3.007\text{ V/V}}$ on Magic C+CC PEX; upgraded `960 µA/side` Stage-2 driver + `1.0 pF` diff / `2× 0.6 pF` CM kickback bucket $\implies \mathbf{> 260\text{ V}/\mu\text{s}}$ large-signal slew rate).
 - **Complete Physical Layout & Verification ([aaf_bessel4_s2d_sky130.py](file:///Users/tito/Projects/sky130/generators/aaf_bessel4_s2d_sky130.py)):**
-  - **Full Macro (`gigasphere_aaf_bessel4_s2d_sky130`):** **`461.70 × 206.09 µm` (`0.0952 mm²`)** — contains the active op-amp/switch core (`288.10 × 84.14 µm`) + **all 14 `sky130_fd_pr__res_xhigh_po_1p41` (`2 kΩ/□`) poly resistors** (PTAP-guarded) + **all 19 `sky130_fd_pr__cap_mim_m3_1` MIM capacitors** (including dual-stage 3-bit `FC_SEL[2:0]` banks and a **`3 pF` differential + `2× 2 pF` CM passive kickback absorber** at `VOP/VON`) wired on orthogonal M3/M4. Fits `3.9×` inside the `801 µm` ADC channel Y-pitch.
-  - **DRC / LVS / PEX:** **0 KLayout `sky130A_mr.drc`**, **strict Magic + Netgen LVS PASS (`Circuits match uniquely!`)**, **Magic C+CC PEX (`54 KB`, 0 warnings)**.
-  - **Power & PDN:** **`2.088 mW`** active (`632.6 µA @ 3.3 V`, full C+CC PEX); **`0.477 nA` (`0.0016 µW`)** in `PDN_CH = 1` (**`1,326,000×` reduction**).
-  - **DC Gain, `FC_SEL`, & Output CM:** `3.434×` full PEX (`3.590×` @ `−200°C` cryo, `0.000 dB` peaking); `V_cmo = VDDA/2 = 1.6517 V` (symmetric rail-to-rail swing); `FC_SEL[2:0]` spans **`21.17 – 25.90 MHz`** on real C+CC PEX.
-  - **Linearity & Noise ([design_aaf_bessel4_s2d.py](file:///Users/tito/Projects/sky130/scripts/design_aaf_bessel4_s2d.py)):** `HD2 = −83.9 dBc`, `HD3 = −70.5 dBc` (`SFDR = 70.5 dB` @ `2.88 Vpp-diff`); input-referred noise `224 µV_rms` (`100 kHz – 100 MHz`).
-  - **Analog Monitor Tap (`AMON_EN`):** Dedicated TGATE tap (`AMON_P / AMON_N`) routing directly to `PAD_VMON_P/N` (`3.434×` unity pass-through when `AMON_EN = 1`, `−44.3 dB` isolation when `AMON_EN = 0`).
-  - **Coupled `AAF PEX → Stage-1 ADC PEX` Co-Simulation ([sim_aaf_to_adc_pex.py](file:///Users/tito/Projects/sky130/scripts/sim_aaf_to_adc_pex.py)):** With the passive kickback absorber (`3 pF` diff + `2× 2 pF` CM), `PHI1` peak kickback dropped **`7.0×`** (`209.1 → 29.75 mV`), end-of-`PHI1` residual dropped **`12.8×`** (`187.6 → 14.64 mV`), Stage-1 MDAC gain recovered to **`1.961 V/V`** at `65 MS/s`, and end-to-end chain gain reached **`5.627 V/V`**!
+  - **Full Macro (`gigasphere_aaf_bessel4_s2d_sky130`):** **`402.30 × 214.09 µm` (`0.0861 mm²`, `−9.6%` area)** — **0 KLayout `sky130A_mr.drc`**, **strict Magic + Netgen LVS PASS (`Circuits match uniquely!`)**, **Magic C+CC PEX (`67.5 KB`)**.
+  - **Power, Noise & PDN:** **`5.787 mW`** active (`+27 °C`), `v_n,in = 216.1 µV_rms`, **`0.580 nA` (`0.0019 µW`)** in `PDN_CH = 1`.
+
+---
+
+## 8. HPGe Charge-Sensitive Amplifier, Replica Dummy CSA & Full-Chain Signoff
+
+See **[CSA & Full-Chain Post-Layout Report](CSA_AND_FULL_CHAIN_REPORT.md)** for full topology trade-offs, swing/gain co-optimization, dummy-CSA analysis, and end-to-end `65 MS/s` PEX results:
+
+- **`gigasphere_csa_sky130` ([csa_sky130.py](file:///Users/tito/Projects/sky130/generators/csa_sky130.py)):** **`268.54 × 137.49 µm` (`0.0369 mm²`)**, 2-stage NMOS-input ABBA common-centroid folded-cascode + rail-to-rail PMOS CS output stage (`W_f = 8.0 µm` uniform mirrors, `VSSA`/`VDDA3P3` perimeter MOSFET dummies, `C_F = 100 fF` MIM + `VSSA` dummy shields, charge-canceled `RST/RSTB`, cryo-safe `MP_RF1/2`). **0 DRC**, **strict LVS PASS**, C+CC & R+C+CC (`extresist`) PEX verified:
+  - `+27 °C`: $A_0 = 76.4\text{ dB}$, $t_r = 6.72\text{ ns}$ (`7.70 ns` R+C+CC), `ENC = 987 / 852 e⁻ rms` (`2 µs / 6 µs`), `13.14 mW`, **`0.948 nA` in `PDN_CH = 1`**.
+  - `−200 °C` (`73 K` cryo): **$A_0 = 99.0\text{ dB}$, `LG_UGBW = 151.4 MHz`, $t_r = 1.88\text{ ns}$, `ENC = 529 / 469 e⁻ rms` (`3.28 keV` electronic FWHM, `3.53 keV` total @ `1.332 MeV` $^{60}\text{Co}$)**, `11.64 mW`, **`0.702 nA` in `PDN_CH = 1`**.
+- **`gigasphere_csa_dummy_ref_sky130` ([csa_sky130.py](file:///Users/tito/Projects/sky130/generators/csa_sky130.py)):** **`208.32 × 175.09 µm` (`0.0365 mm²`, shared `1` per `8` channels = `0.86 mW/ch`)**, `0.25×` replica CSA + `R_SHIFT` programmable bipolar baseline offset (`+6 dB` ADC range recovery) + `RC` noise filter (`68.1 µV_rms` $\implies +0.4\ e^-$ quadrature ENC impact!) + closed-loop unity buffer; **0 DRC**, **strict LVS PASS**, **`0.344 nA` in `PDN_CH = 1`**.
+- **Complete Per-Channel Power (`CSA + Dummy/8 + AAF + 18-Stage ADC`):** **`33.93 mW/ch` (`27 °C`) / `28.93 mW/ch` (`−200 °C`)** active in ADC Mode `11_both`; **`0.235 µW/ch` (`144,000×` cut)** in `PDN_CH = 1`.
