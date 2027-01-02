@@ -283,6 +283,7 @@ def build_m3m4_diff_mim(
     n_rows_active: int,
     capm_w: float,
     has_corner_dummy: bool = True,
+    drop_f_corner_dummy: bool = False,
 ) -> tuple[gf.Component, str]:
     """Pure M3+capm+via3+M4 differential MIM array (ZERO M1/M2!) safe to stack over active M1/M2 circuits.
 
@@ -321,6 +322,8 @@ def build_m3m4_diff_mim(
         core.append([kind] * n_cols_active)
     if has_corner_dummy:
         core[-1][-1] = "D"
+    if drop_f_corner_dummy:
+        core[0][-1] = "D"
 
     n_f = sum(row.count("F") for row in core)
     n_s = sum(row.count("S") for row in core)
@@ -389,14 +392,19 @@ def build_m3m4_diff_mim(
                         _add_via3(c, vx_r, ym, L)
                         add_rect(c, x0 + cw, ym - 0.25, vx_r, ym + 0.25, L["m3"])
                     else:
-                        # Top-right active corner dummy (r=n_rows-2, col=n_cols-2): tie BOTH M3 & M4 straight UP to vy_top!
-                        add_rect(c, mx - 0.25, y0 + cw, mx + 0.25, vy_top, L["m3"])
-                        add_rect(c, mx - 0.25, y0 + cw - 0.20, mx + 0.25, vy_top, L["m4"])
+                        if r == 1 and drop_f_corner_dummy:
+                            # Bottom-right active F-row corner dummy: tie BOTH M3 & M4 horizontally EAST to col=n_cols-1 VSSA dummy!
+                            add_rect(c, x0 + cw, ym - 0.25, snap((col + 1) * p), ym + 0.25, L["m3"])
+                            add_rect(c, x0 + cw - 0.20, ym - 0.20, snap((col + 1) * p + 0.20), ym + 0.20, L["m4"])
+                        else:
+                            # Top-right active corner dummy (r=n_rows-2, col=n_cols-2): tie BOTH M3 & M4 straight UP to vy_top!
+                            add_rect(c, mx - 0.25, y0 + cw, mx + 0.25, vy_top, L["m3"])
+                            add_rect(c, mx - 0.25, y0 + cw - 0.20, mx + 0.25, vy_top, L["m4"])
 
             # Stitch active rows!
             if 1 <= r <= n_rows - 2:
                 is_f = ((r - 1) % 2 == 0)
-                end_col = (n_cols - 3) if (r == n_rows - 2 and has_corner_dummy) else (n_cols - 2)
+                end_col = (n_cols - 3) if ((r == n_rows - 2 and has_corner_dummy) or (r == 1 and drop_f_corner_dummy)) else (n_cols - 2)
                 # Top plate (M4): stitch active units col=1..end_col horizontally on M4 + extend left to x_vsum!
                 add_rect(c, snap(x_vsum - 0.24), ym - 0.22, snap(end_col * p + cw - 0.15), ym + 0.22, L["m4"])
                 # Bottom plate (M3): stitch active units col=1..end_col horizontally on M3, then step into

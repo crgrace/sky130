@@ -185,8 +185,10 @@ M8 PCASN VB_PLOAD VDD18 VDD18 sky130_fd_pr__pfet_01v8_lvt L={m7_i['l_um']:.4f} W
     return top, sp_txt
 
 
-def build_stage_tierC_1v8() -> tuple[Path, Path]:
-    """Assemble full 1.8V thin-oxide Tier-C MoA stage (Stages 4-17, single VDD18 rail, 0 HVI, 80/80 fF MIM)."""
+def build_stage_tierC_1v8(ratio_9to8: bool = True) -> tuple[Path, Path]:
+    """Assemble full 1.8V thin-oxide Tier-C MoA stage (Stages 4-17, single VDD18 rail, 0 HVI).
+    Default `ratio_9to8=True`: 9:8 MIM (92/82 fF, G_ideal = 2.125) for +1.2 bits extra resolution margin!
+    """
     name = "gigasphere_moa_stage4to17_tierC_1v8_sky130"
     gds_out = SCRATCH / f"{name}.gds"
     sp_out = CIRCUITS / f"{name}.spice"
@@ -199,8 +201,12 @@ def build_stage_tierC_1v8() -> tuple[Path, Path]:
 
     ota, ota_sp = build_ota_1v8_strip(f"{name}_ota", prefix="O18")
     cmfb, cmfb_sp = build_compact_cmfb(f"{name}_cmfb")
-    # 80 fF C_S / 80 fF C_F (n_cols=4, n_rows=2 -> 4x 20fF per cap, 0% area overhead over CTRL_M1M2!)
-    mim, mim_sp = build_m3m4_diff_mim(f"{name}_mim", 4, 2, 3.20, False)
+    if ratio_9to8:
+        # 9:8 MIM: 9x 10.2fF C_S (91.8 fF) / 8x 10.2fF C_F (81.6 fF), G_ideal = 2.125, zero extra switches!
+        mim, mim_sp = build_m3m4_diff_mim(f"{name}_mim", 9, 2, 2.26, False, drop_f_corner_dummy=True)
+    else:
+        # 8:8 MIM: 4x 20.4fF C_S (81.6 fF) / 4x 20.4fF C_F (81.6 fF), G_ideal = 2.000
+        mim, mim_sp = build_m3m4_diff_mim(f"{name}_mim", 4, 2, 3.20, False)
     sw, sw_sp, sw_ports = build_folded_switch_bank(f"{name}_sw", False, False, 4.0, 8.0)
     subadc, sub_sp = build_stacked_subadc("gigasphere_subadc_stacked_226_sky130", capm_w=2.26, export_spice=None)
 

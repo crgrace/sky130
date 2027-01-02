@@ -11,7 +11,7 @@
 | **Tier A (Front-End)** | `S1` | `3.3 V` (`VDDA3P3`) | `5V` thick-oxide (`g5v0d10v5`, `L=0.55×`) | `19:20` (`388 / 408 fF`) | `~1.94 V/V` | Symmetrically-gated dynamic-bias OTA (`20/45/35%` legs) |
 | **Tier B (Mid-End)** | `S2` | `3.3 V` (`VDDA3P3`) | `5V` thick-oxide (`g5v0d10v5`, `L=0.55×`) | `20:20` (`204 / 204 fF`) | `~1.85 V/V` | `C_S = C_F` (finite OTA gain keeps `G < 2`, overrange-safe) |
 | **Tier B (`1×` Handoff)** | `S3` | `3.3 V` (`VDDA3P3`) | `5V` thick-oxide (`g5v0d10v5`, `L=0.55×`) | `10:10` (`102 / 102 fF`) | `~0.85 V/V` | Non-flip-around (`M_INF → VCM`) attenuates `2.0 Vppd → 0.9 Vppd` for `1.8 V` back-end |
-| **Tier C (Back-End)** | `S4–S17` (`14×`) | `1.8 V` (`VDD18`) | **`1.8 V` LVT (`01v8_lvt`, `LVTN (125,44)`)** | `8:8` (`80 / 80 fF`) | `~1.82–1.90 V/V` | Cryo-proof down to `−200°C` (`73 K`); `377.70 × 194.32 µm` |
+| **Tier C (Back-End)** | `S4–S17` (`14×`) | `1.8 V` (`VDD18`) | **`1.8 V` LVT (`01v8_lvt`, `LVTN (125,44)`)** | **`9:8` (`92 / 82 fF`, `G_ideal = 2.125`)** | `1.94–1.98 V/V` (`27°C`) | Cryo-proof down to `−200°C` (`73 K`); `377.62 × 194.32 µm` (`0` DRC, LVS PASS) |
 | **Flash Back-End** | `S18` | `1.8 V` (`VDD18`) | `1.8 V` Double-Tail + series PMOS header | — | 2-bit | Crowbar-free reset (`0.12 nA` static leakage) |
 | **Internal `1.8 V` Ref Buf** | 1 / ch (or shared) | `3.3 V → 1.8 V` | `3×` Unity-Gain Miller Op-Amps (`LVTN`) | `510 fF` comp MIM | `1.35 / 0.45 / 0.90 V` | `< 1 mV` DC error (`+27°C` to `−200°C`); `0.46–0.51 mW` active; **`0.003 nA` Hi-Z defeat** |
 | **Full 18-Stage Channel** | `S1–S18` | `3.3 V` + `1.8 V` | Dual-domain MoA | — | `12.0 b` Phase-B ENOB | **`4147.89 × 639.42 µm` (`2.652 mm²`)**, `8.0–9.8 mW` active, **`0.230 µW` in `PDN_CH = 1`** |
@@ -103,3 +103,30 @@ Driven directly by `gigasphere_dyn_bias_ctrl_sky130_pex_ccc.spice` at `65 MS/s` 
 | **TOTAL 18-STAGE CHANNEL (`PDN_CH = 1`)** | **1 channel** | **`28.33 nA`** | **`75.93 nA`** | **`0.230 µW`** | **PASS (`42,586×` cut vs `9.8 mW`)** |
 
 *For an 8-channel chip with 7 channels powered down (`PDN_CH = 1`), total standby leakage of all 7 inactive channels combined is **`1.61 µW`** (`< 0.02%` of 1 active channel).*
+
+---
+
+## 5. Post-Layout C+CC vs. R+C+CC (`extresist`) & Tier-C `9:8` Upgrade (`65 MS/s`, `tt`, `27°C`)
+
+### A. Tier-C `8:8` vs. `9:8` Head-to-Head (`gigasphere_moa_stage4to17_tierC_1v8_sky130`, Real Magic PEX)
+
+> **Digital Calibration Requirement:** Because `9:8` has $G_{\text{ideal}} = 2.125$, the digital linear radix calibration weights **must allow $G > 2.0$** (no binary clamp) so `FF` / slow-clock corners never digitally overrange. Analog residue stays strictly inside $\pm 0.59\,V_{\text{ref}}$ at the comparator thresholds (`> 180 mV` offset margin on `1.8 V`).
+
+| Case (Real Magic PEX) | `G_TierC @ 65M` | `P_14` | Raw Pipeline Bits | Calibrated `SNDR` | `ENOB` | `INL` (12b) | `DNL` (12b) |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| `8:8` C+CC (`27°C`) | `1.8490` | `7.25 mW` | `16.97 b` | `79.44 dB` | `12.90 b` | `0.28 LSB` | `0.18 LSB` |
+| **`9:8` C+CC (`27°C`)** | **`1.9828`** | **`7.23 mW`** | **`18.39 b` (`+1.42 b`)** | **`79.51 dB`** | **`12.92 b`** | **`0.27 LSB`** | **`0.21 LSB`** |
+| `8:8` R+C+CC (`27°C`) | `1.7966` | `7.22 mW` | `16.39 b` | `79.36 dB` | `12.89 b` | `0.28 LSB` | `0.19 LSB` |
+| **`9:8` R+C+CC (`27°C`)** | **`1.9438`** | **`7.26 mW`** | **`17.98 b` (`+1.59 b`)** | **`79.48 dB`** | **`12.91 b`** | **`0.27 LSB`** | **`0.19 LSB`** |
+| `8:8` C+CC (`−200°C`) | `1.4894` | `4.17 mW` | `12.61 b` | `77.76 dB` | `12.63 b` | `0.45 LSB` | `0.27 LSB` |
+| **`9:8` C+CC (`−200°C`)** | **`1.6239`** | **`3.60 mW`** | **`14.35 b` (`+1.74 b`)** | **`78.97 dB`** | **`12.83 b`** | **`0.33 LSB`** | **`0.22 LSB`** |
+
+### B. 4-Mode C+CC & Lowest-Power R+C+CC (`extresist`) Full 18-Stage Results ([sim_dyn_modes_enob_inl_rcc.py](file:///Users/tito/Projects/sky130/scripts/sim_dyn_modes_enob_inl_rcc.py))
+
+| PEX / SPI Mode (`tt`, `27°C`, `65 MS/s`) | `G_S1` | `G_S2` | `P_18st` | `SNDR_B` | `SFDR_B` | `ENOB_B` | `INL` (12b) | `DNL` (12b) | Walden FoM |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| C+CC `00_static` (`1.50×`) | `1.917` | `1.853` | `17.19 mW` | `74.69 dB` | `82.1 dB` | `12.12 b` | `0.80 LSB` | `0.64 LSB` | `59.4 fJ/cs` |
+| C+CC `01_sleep` (`0.20× → 1.50×`) | `1.951` | `1.852` | `14.98 mW` | `72.80 dB` | `81.1 dB` | `11.80 b` | `0.97 LSB` | `0.90 LSB` | `64.6 fJ/cs` |
+| C+CC `10_boost` (`1.15× + 2.2×`) | `1.738` | `1.637` | `16.09 mW` | `73.67 dB` | `81.2 dB` | `11.95 b` | `0.85 LSB` | `0.62 LSB` | `62.5 fJ/cs` |
+| R+C+CC `01_sleep` (`extresist`) | `1.865` | `1.838` | `15.12 mW` | `71.67 dB` | `78.8 dB` | `11.61 b` | `1.16 LSB` | `1.04 LSB` | `74.4 fJ/cs` |
+| **R+C+CC `11_both` (`extresist`, `1.15×` settle)** | **`1.753`** | **`1.582`** | **`14.14 mW`** | **`75.36 dB`** | **`85.5 dB`** | **`12.23 b`** | **`0.70 LSB`** | **`0.81 LSB`** | **`45.3 fJ/cs`** |
